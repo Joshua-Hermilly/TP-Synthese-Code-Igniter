@@ -97,7 +97,6 @@ class DsModel extends Model
 		return $this->update($idDs, ['etat' => $etat->value]);
 	}
 
-	// À appeler après chaque modification des absences ou des rattrapages de ce DS
 	public function recalculerEtat(int $idDs): bool
 	{
 		$ds = $this->find($idDs);
@@ -105,10 +104,8 @@ class DsModel extends Model
 
 		$nbAbsents = model(AbsenceModel::class)->compterParDs($idDs);
 
-		// Refus du DE : on ne touche pas à sa décision
 		if ($ds['etat'] === Etat::REFUSE->value && $nbAbsents > 0) return true;
 
-		// Rattrapages non annulés de ce DS
 		$rattrapages = $this->db->table('rattrapage')
 								->where('id_ds', $idDs)
 								->where('etat !=', Etat::REFUSE->value)
@@ -135,26 +132,29 @@ class DsModel extends Model
 		return $this->modifierEtat($idDs, $etat);
 	}
 
-	// DS (non refusé) qui a au moins un rattrapage non annulé :
-	//  - un rattrapage aujourd'hui ou plus tard -> PREVU
-	//  - tous les rattrapages sont passés       -> TERMINE
 	public function majEtatsParDate(): void
 	{
-		$this->db->query(
-			"UPDATE ds SET etat = CASE WHEN EXISTS (SELECT 1 FROM rattrapage r
-			                                        WHERE r.id_ds = ds.id_ds
-			                                          AND r.etat <> ?
-			                                          AND r.date_rattrapage >= CURRENT_DATE)
-			                           THEN ?::etat
-			                           ELSE ?::etat
-			                      END
-			 WHERE etat <> ?
-			   AND EXISTS (SELECT 1 FROM rattrapage r
-			               WHERE r.id_ds = ds.id_ds
-			                 AND r.etat <> ?)",
-			[Etat::REFUSE->value, Etat::PREVU->value, Etat::TERMINE->value, Etat::REFUSE->value, Etat::REFUSE->value]
-		);
+		$idsAvecRattrapage = $this->getIdsAvecRattrapage(false);
+		$idsAVenir         = $this->getIdsAvecRattrapage(true);
+		$idsPasses         = array_diff($idsAvecRattrapage, $idsAVenir);
+
+		if (! empty($idsAVenir))
+		{
+			$this->whereIn('id_ds', $idsAVenir)
+				 ->where  ('etat !=', Etat::REFUSE->value)
+				 ->set    ('etat', Etat::PREVU->value)
+				 ->update();
+		}
+
+		if (! empty($idsPasses))
+		{
+			$this->whereIn('id_ds', $idsPasses)
+				 ->where  ('etat !=', Etat::REFUSE->value)
+				 ->set    ('etat', Etat::TERMINE->value)
+				 ->update();
+		}
 	}
+
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
@@ -185,6 +185,18 @@ class DsModel extends Model
 		if (! empty($filtres['date_fin'  ])) $this->where('ds.date_ds <='    , $filtres['date_fin'  ]);
 
 		return $this;
+	}
+
+	private function getIdsAvecRattrapage(bool $aVenirSeulement): array
+	{
+		$requete = $this->db->table('rattrapage')
+							->distinct()
+							->select('id_ds')
+							->where ('etat !=', Etat::REFUSE->value);
+
+		if ($aVenirSeulement) $requete->where('date_rattrapage >=', date('Y-m-d'));
+
+		return array_column($requete->get()->getResultArray(), 'id_ds');
 	}
 
 	private function formaterDuree(int $minutes): string
