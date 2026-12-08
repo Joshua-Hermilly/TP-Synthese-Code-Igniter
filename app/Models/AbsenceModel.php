@@ -14,8 +14,8 @@ class AbsenceModel extends Model
 	protected $useAutoIncrement = false;
 	protected $returnType       = 'array';
 	protected $useTimestamps    = false;
-	protected $allowedFields    = ['id_ds', 'code', 'absencejustifie', 'id_rattrapage'];
-	protected array $casts      = [ 'absencejustifie' => 'boolean'];
+	protected $allowedFields    = ['id_ds', 'code_etudiant', 'absence_justifiee', 'id_rattrapage'];
+	protected array $casts      = [ 'absence_justifiee' => 'boolean'];
 
 	/*----------------------------------*/
 	/* GET                              */
@@ -33,7 +33,7 @@ class AbsenceModel extends Model
 	public function compterJustifieesParDs(int $idDs): int
 	{
 		return $this->ByIdDs($idDs)
-					->where('absencejustifie', true)
+					->where('absence_justifiee', true)
 					->countAllResults();
 	}
 
@@ -48,9 +48,9 @@ class AbsenceModel extends Model
 	public function ajouter(int $idDs, string $codeEtudiant, bool $justifiee = false): bool
 	{
 		$absence = [
-			'id_ds'           => $idDs,
-			'code'            => $codeEtudiant,
-			'absencejustifie' => $justifiee,
+			'id_ds'             => $idDs,
+			'code_etudiant'     => $codeEtudiant,
+			'absence_justifiee' => $justifiee,
 		];
 
 		return $this->insert($absence, false);
@@ -62,9 +62,9 @@ class AbsenceModel extends Model
 		foreach ($absents as $code)
 		{
 			$lignes[] = [
-				'id_ds'           => $idDs,
-				'code'            => $code,
-				'absencejustifie' => in_array($code, $justifies),
+				'id_ds'             => $idDs,
+				'code_etudiant'     => $code,
+				'absence_justifiee' => in_array($code, $justifies),
 			];
 		}
 
@@ -79,13 +79,13 @@ class AbsenceModel extends Model
 
 	public function supprimer(int $idDs, string $codeEtudiant): bool
 	{
-		return $this->deLEtudiant($idDs, $codeEtudiant)->delete();
+		return $this->ByEtdEtDs($idDs, $codeEtudiant)->delete();
 	}
 
 	public function modifierJustification(int $idDs, string $codeEtudiant, bool $justifiee): bool
 	{
 		return $this->ByEtdEtDs($idDs, $codeEtudiant)
-					->set('absencejustifie', $justifiee)
+					->set('absence_justifiee', $justifiee)
 					->update();
 	}
 
@@ -97,7 +97,7 @@ class AbsenceModel extends Model
 		if ($codesEtudiants === []) return;
 
 		$this->ByIdDs($idDs)
-			 ->whereIn('code', $codesEtudiants)
+			 ->whereIn('code_etudiant', $codesEtudiants)
 			 ->set('id_rattrapage', $idRattrapage)
 			 ->update();
 	}
@@ -108,7 +108,7 @@ class AbsenceModel extends Model
 
 		$this->where('id_rattrapage', $idRattrapage);
 
-		if ($codesEtudiants !== null) $this->whereIn('code', $codesEtudiants);
+		if ($codesEtudiants !== null) $this->whereIn('code_etudiant', $codesEtudiants);
 
 		$this->set('id_rattrapage', null)->update();
 	}
@@ -134,6 +134,6 @@ class AbsenceModel extends Model
 	private function ByEtdEtDs(int $idDs, string $codeEtudiant): static
 	{
 		return $this->where('id_ds', $idDs)
-					->where('code' , $codeEtudiant);
+					->where('code_etudiant', $codeEtudiant);
 	}
 }

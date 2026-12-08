@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>rattrapage<?= $this->endSection(); ?>
 
@@ -88,14 +89,14 @@ MySGRDS | Rattrapage
                 <?php if (!empty($rattrapagesList)): ?>
                     <?php foreach ($rattrapagesList as $rattrapage): ?>
                         <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($rattrapage['coderessource']) ?></td>
+                            <td><?= esc($rattrapage['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></td>
                             <td><?= esc(substr($rattrapage['heure_debut'], 0, 5)) ?></td>
                             <td><?= esc($rattrapage['duree_formatee']) ?></td>
                             <td><?= esc($rattrapage['salle']) ?></td>
-                            <td><?= esc(ucfirst(strtolower($rattrapage['type_exam']))) ?></td>
+                            <td><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></td>
                             <td>
                                 <?php
                                 switch ($rattrapage['etat']) {

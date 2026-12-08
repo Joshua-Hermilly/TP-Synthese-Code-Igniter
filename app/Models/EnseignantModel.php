@@ -14,7 +14,7 @@ class EnseignantModel extends Model
     protected $useAutoIncrement = false;
     protected $returnType       = 'array';
     protected $useTimestamps    = false;
-    protected $allowedFields    = ['code', 'nom', 'prenom', 'email', 'password', 'fonction', 'reset_token', 'reset_expires', 'photo'];
+    protected $allowedFields    = ['code', 'nom', 'prenom', 'email', 'motdepasse', 'fonction', 'reset_token', 'reset_expires', 'remember_token', 'remember_expires_at', 'photo'];
     protected array $casts      = [ 'reset_expires' => '?datetime'];
 
     /*----------------------------------*/
@@ -70,40 +70,40 @@ class EnseignantModel extends Model
     public function getByRessource(string $codeRessource): array
     {
         return $this->avecNomComplet()
-                    ->join ('enseignant_ressource er', 'er.codeenseignant = enseignant.code')
-                    ->where('er.coderessource', $codeRessource)
+                    ->join ('enseignantRessource er', 'er.code_enseignant = enseignant.code')
+                    ->where('er.code_ressource', $codeRessource)
                     ->ordreAlphabetique()
                     ->findAll();
     }
 
     public function getByRessourceSelect(string $codeRessource): array
     {
-        $enseignants = $this->getParRessource($codeRessource);
-        if (empty($enseignants)) $enseignants = $this->getAll();
+        $enseignants = $this->getByRessource($codeRessource);
+        if (empty($enseignants)) $enseignants = $this->getPourSelect();
 
         return array_column($enseignants, 'nom_complet', 'code');
     }
 
     public function getRessources(string $codeEnseignant): array
     {
-        return $this->db->table  ('enseignant_ressource er')
-                        ->select ('r.coderessource, r.nomressource, r.id_semestre')
-                        ->join   ('ressource r', 'r.coderessource = er.coderessource')
-                        ->where  ('er.codeenseignant', $codeEnseignant)
-                        ->orderBy('r.coderessource', 'ASC')
+        return $this->db->table  ('enseignantRessource er')
+                        ->select ('r.code_ressource, r.nom_ressource, r.id_semestre')
+                        ->join   ('ressource r', 'r.code_ressource = er.code_ressource')
+                        ->where  ('er.code_enseignant', $codeEnseignant)
+                        ->orderBy('r.code_ressource', 'ASC')
                         ->get()
                         ->getResultArray();
     }
 
     public function getRessourcesBySemestre(string $codeEnseignant): array
     {
-        $ressources = $this->db->table  ('enseignant_ressource er')
-                               ->select ('s.code AS semestre_code, r.coderessource, r.nomressource')
-                               ->join   ('ressource r', 'r.coderessource = er.coderessource')
+        $ressources = $this->db->table  ('enseignantRessource er')
+                               ->select ('s.code AS semestre_code, r.code_ressource, r.nom_ressource')
+                               ->join   ('ressource r', 'r.code_ressource = er.code_ressource')
                                ->join   ('semestre s' , 's.id_semestre = r.id_semestre')
-                               ->where  ('er.codeenseignant', $codeEnseignant)
+                               ->where  ('er.code_enseignant', $codeEnseignant)
                                ->orderBy('s.code', 'ASC')
-                               ->orderBy('r.coderessource', 'ASC')
+                               ->orderBy('r.code_ressource', 'ASC')
                                ->get()
                                ->getResultArray();
 
@@ -134,24 +134,24 @@ class EnseignantModel extends Model
     public function ajouterRessource(string $codeEnseignant, string $codeRessource): bool
     {
         $lien = [
-            'codeenseignant' => $codeEnseignant,
-            'coderessource'  => $codeRessource,
+            'code_enseignant' => $codeEnseignant,
+            'code_ressource'  => $codeRessource,
         ];
 
-        $dejaPresent = $this->db->table('enseignant_ressource')
+        $dejaPresent = $this->db->table('enseignantRessource')
                                 ->where($lien)
                                 ->countAllResults() > 0;
 
         if ($dejaPresent) return false;
 
-        return $this->db->table('enseignant_ressource')->insert($lien);
+        return $this->db->table('enseignantRessource')->insert($lien);
     }
 
     public function retirerRessource(string $codeEnseignant, string $codeRessource): bool
     {
-        return $this->db->table('enseignant_ressource')
-                        ->where('codeenseignant', $codeEnseignant)
-                        ->where('coderessource' , $codeRessource)
+        return $this->db->table('enseignantRessource')
+                        ->where('code_enseignant', $codeEnseignant)
+                        ->where('code_ressource' , $codeRessource)
                         ->delete();
     }
 
@@ -161,20 +161,20 @@ class EnseignantModel extends Model
         foreach (array_unique($codesRessources) as $codeRessource)
         {
             $lignes[] = [
-                'codeenseignant' => $codeEnseignant,
-                'coderessource'  => $codeRessource,
+                'code_enseignant' => $codeEnseignant,
+                'code_ressource'  => $codeRessource,
             ];
         }
 
         $this->db->transStart();
 
-        $this->db->table('enseignant_ressource')
-                 ->where('codeenseignant', $codeEnseignant)
+        $this->db->table('enseignantRessource')
+                 ->where('code_enseignant', $codeEnseignant)
                  ->delete();
 
         if (! empty($lignes))
         {
-            $this->db->table('enseignant_ressource')->insertBatch($lignes);
+            $this->db->table('enseignantRessource')->insertBatch($lignes);
         }
 
         $this->db->transComplete();
