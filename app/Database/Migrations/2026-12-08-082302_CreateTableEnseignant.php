@@ -10,15 +10,17 @@ class CreateTableEnseignant extends Migration
     {
 
         $this->forge->addField([
-			'code'    => [ 'type' => 'VARCHAR', 'constraint' => '10' ],
-			'nom'     => [ 'type' => 'VARCHAR', 'constraint' => '100', 'null' => false],
-			'prenom'  => [ 'type' => 'VARCHAR', 'constraint' => '100', 'null' => false],
-			'email'   => [ 'type' => 'VARCHAR', 'constraint' => '100', 'null' => false , 'unique' => true],
-			'password'=> [ 'type' => 'VARCHAR', 'constraint' => '255', 'null' => false],
-			'fonction'=> [ 'type' => 'VARCHAR', 'constraint' => '10' , 'null' => false],
-			"CONSTRAINT check_fonction CHECK (fonction IN ('Ens', 'DE'))",
-			'reset_token'   => [ 'type' => 'VARCHAR', 'constraint' => '100' , 'null' => false],
-			'reset_expires' => ['type' => 'TIMESTAMP' , 'null' => true]
+			'code'          => ['type' =>   'VARCHAR', 'constraint' => '10' ],
+			'nom'           => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
+			'prenom'        => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
+			'email'         => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false , 'unique' => true],
+			'motdepasse'    => ['type' =>   'VARCHAR', 'constraint' => '255', 'null' => false],
+			'fonction'      => ['type' =>   'VARCHAR', 'constraint' => '10' , 'null' => false],
+			'reset_token'   => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
+			'reset_expires' => ['type' => 'TIMESTAMP', 'null' => true],
+			'remeber_token' => ['type' =>   'VARCHAR', 'null' => true],
+
+			"CONSTRAINT check_fonction CHECK (fonction IN ('Ens', 'DE'))"
  
 		]);
 
@@ -31,6 +33,6 @@ class CreateTableEnseignant extends Migration
 
     public function down()
     {
-        $this->forge->dropTable('enseignant');
+        $this->forge->dropTable('enseignant', true);
     }
 }
