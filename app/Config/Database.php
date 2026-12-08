@@ -26,28 +26,23 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => '163.5.141.42',
-        'username'     => 'page10',
-        'password'     => 'page10',
-        'database'     => 'ci4',
+        'hostname'     => 'localhost',
+        'username'     => '',        // rempli par le .env
+        'password'     => '',        // rempli par le .env
+        'database'     => 'sgrds',
+        'schema'       => 'public',
         'DBDriver'     => 'Postgre',
         'DBPrefix'     => '',
         'pConnect'     => false,
         'DBDebug'      => true,
         'charset'      => 'utf8',
-        'DBCollat'     => 'utf8_general_ci',
         'swapPre'      => '',
-        'encrypt'      => false,
-        'compress'     => false,
-        'strictOn'     => false,
         'failover'     => [],
         'port'         => 5432,
-        'numberNative' => false,
-        'foundRows' => false,
-        'dateFormat' => [
-            'date' => 'Y-m-d',
+        'dateFormat'   => [
+            'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
-            'time' => 'H:i:s',
+            'time'     => 'H:i:s',
         ],
     ];
 
