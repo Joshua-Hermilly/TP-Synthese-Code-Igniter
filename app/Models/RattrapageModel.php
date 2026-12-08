@@ -16,7 +16,7 @@ class RattrapageModel extends Model
 	protected $returnType       = 'array';
 	protected $useTimestamps    = false;
 	protected $allowedFields    = [ 'id_ds', 'code_enseignant', 'date_rattrapage', 'heure_debut', 'duree_minutes', 'salle', 'type_exam', 'etat', 'mail_envoye', 'date_creation'];
-	protected array $casts      = [ 'mail_envoye' => 'boolean' ];
+	protected array $casts      = [ 'mail_envoye' => '?boolean' ];
 
 	/*----------------------------------*/
 	/* ATTRIBUTS                        */
