@@ -12,10 +12,13 @@ class MailController extends BaseController
         $email->setSubject($subject);
         $email->setMessage($message);
 
-        if ($email->send()) {
+        if ($email->send(false)) {
             echo 'E-mail envoyé avec succès.';
         } else {
-            echo 'Échec de l\'envoi de l\'e-mail. Erreur : ' . $email->printDebugger(['headers']);
+            log_message('error', 'Échec de l\'envoi de l\'e-mail : {debug}', [
+                'debug' => $email->printDebugger(['headers']),
+            ]);
+            echo 'Échec de l\'envoi de l\'e-mail. Veuillez réessayer plus tard.';
         }
     }
 }

@@ -227,7 +227,10 @@ class Auth extends BaseController
             "Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message."
         );
 
-        if (! $emailService->send()) {
+        if (! $emailService->send(false)) {
+            log_message('error', 'Échec de l\'envoi de l\'e-mail de réinitialisation : {debug}', [
+                'debug' => $emailService->printDebugger(['headers']),
+            ]);
 
             return view('auth/forgot_password', [
                 'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
