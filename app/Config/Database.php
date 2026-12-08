@@ -24,32 +24,32 @@ class Database extends Config
      *
      * @var array<string, mixed>
      */
-    public array $default = [
-        'DSN'          => '',
-        'hostname'     => 'localhost',
-        'username'     => 'kessin',
-        'password'     => 'Bleouk_/12345',
-        'database'     => 'kessin',
-        'DBDriver'     => 'Postgre',
-        'DBPrefix'     => '',
-        'pConnect'     => false,
-        'DBDebug'      => true,
-        'charset'      => 'utf8',
-        'DBCollat'     => 'utf8_general_ci',
-        'swapPre'      => '',
-        'encrypt'      => false,
-        'compress'     => false,
-        'strictOn'     => false,
-        'failover'     => [],
-        'port'         => 5432,
-        'numberNative' => false,
-        'foundRows' => false,
-        'dateFormat' => [
-            'date' => 'Y-m-d',
-            'datetime' => 'Y-m-d H:i:s',
-            'time' => 'H:i:s',
-        ],
-    ];
+    //public array $default = [
+    //    'DSN'          => '',
+    //    'hostname'     => 'localhost',
+    //    'username'     => 'kessin',
+    //    'password'     => 'Bleouk_/12345',
+    //    'database'     => 'kessin',
+    //    'DBDriver'     => 'Postgre',
+    //    'DBPrefix'     => '',
+    //    'pConnect'     => false,
+    //    'DBDebug'      => true,
+    //    'charset'      => 'utf8',
+    //    'DBCollat'     => 'utf8_general_ci',
+    //    'swapPre'      => '',
+    //    'encrypt'      => false,
+    //    'compress'     => false,
+    //    'strictOn'     => false,
+    //    'failover'     => [],
+    //    'port'         => 5432,
+    //    'numberNative' => false,
+    //    'foundRows' => false,
+    //    'dateFormat' => [
+    //        'date' => 'Y-m-d',
+    //        'datetime' => 'Y-m-d H:i:s',
+    //        'time' => 'H:i:s',
+    //    ],
+    //];
 
     //    /**
     //     * Sample database connection for SQLite3.
