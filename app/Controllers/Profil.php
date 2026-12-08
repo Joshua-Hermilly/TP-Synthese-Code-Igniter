@@ -152,7 +152,7 @@ class Profil extends BaseController
 
         $rules = [
             'current_password' => 'required',
-            'new_password'     => 'required|min_length[6]',
+            'new_password'     => 'required|min_length[8]',
             'confirm_password' => 'required|matches[new_password]',
         ];
 
