@@ -20,7 +20,6 @@ class DS extends BaseController
     protected $studentModel;
     protected $absentModel;
     protected $authController;
-    protected $emailController;
 
     public function __construct()
     {
@@ -33,7 +32,6 @@ class DS extends BaseController
         $this->studentModel = new StudentsModel();
         $this->absentModel = new AbsentModel();
         $this->authController = new Auth();
-        $this->emailController = new MailController(); 
         
         session()->set('role', $this->teacherModel->getRole());
     }
@@ -223,27 +221,28 @@ class DS extends BaseController
             $this->absentModel->markAbsent($dsId, $studentCode, $isJustified);
         }
 
-        $message = "<p>Bonjour " . $this->teacherModel->find($teacherCode)['prenom'] . ",</p>"
-            . "<p>Un nouveau DS a été ajouté avec succès.</p>"
-            . "<p><b>Détails de l'examen :</b><br>"
-            . "Date : " . $date . "<br>"
-            . "Ressource : " . $resourceCode . "<br>"
-            . "Type : " . $type . "<br>"
-            . "Durée : " . $dureeMinutes . " minutes<br><br>"
-            . "Lien vers le DS : <a href=\"" . base_url('ds/detail/' . $dsId) . "\">Cliquez ici</a></p><br>"
-            . "<p>Les participants aux rattrapages sont :</p><br>";
-
-        foreach ($absents as $studentCode => $value) {
-            $message .= "<p> - " . $this->studentModel->getNameByCode($studentCode) . "</p><br>";
-        }
-        $message .= "<p>Cordialement,<br>L'équipe MYSGRDS.</p>";
-
-        $this->emailController->sendMail($this->teacherModel->getEmailByCode($teacherCode), 'Nouveau DS Ajouté', $message);
-
         $etatInitial = (count($absents) === 0) ? 'REFUSE' : 'EN ATTENTE';
         $this->dsModel->setEtat($dsId, $etatInitial);
 
-        return redirect()->to('ds/detail/' . $dsId)->with('success', 'DS ajouté avec succès');
+        // Envoi du mail à l'enseignant via le Notifier (le HTML est dans app/Views/emails/nouveau_ds.php)
+        $teacher = $this->teacherModel->find($teacherCode);
+        $mailOk = service('notifier')->notifierNouveauDs(
+            $this->teacherModel->getEmailByCode($teacherCode),
+            $teacher['prenom'],
+            [
+                'id'             => $dsId,
+                'date_ds'        => $date,
+                'ressource_code' => $resourceCode,
+                'type_exam'      => $type,
+                'duree_minutes'  => $dureeMinutes,
+            ],
+            $this->nomsDesAbsents($absents)
+        );
+
+        return $this->redirectionAvecAvertissementMail(
+            redirect()->to('ds/detail/' . $dsId)->with('success', 'DS ajouté avec succès'),
+            $mailOk
+        );
     }
 
 
@@ -357,24 +356,24 @@ class DS extends BaseController
         $etatInitial = (count($absents) === 0) ? 'REFUSE' : 'EN ATTENTE';
         $this->dsModel->setEtat($id, $etatInitial);
 
-        $message ="<p>Bonjour " . $ds['enseignant_nom'] . ",</p>"
-            . "<p>Le DS prévu le " . $ds['date_ds'] . " a été modifié.</p>"
-            . "<p><b>Nouveaux détails de l'examen :</b><br>"
-            . "Date : " . $post['date'] . "<br>"
-            . "Type : " . $post['type'] . "<br>"
-            . "Durée : " . $dureeMinutes . " minutes<br><br>"
-            . "Lien vers le DS : <a href=\"" . base_url('ds/detail/' . $id) . "\">Cliquez ici</a></p><br>"
-            . "<p>Les participants aux rattrapages sont :</p><br>";
-        foreach ($absents as $studentCode => $value) {
-            $message .= "<p> - " . $this->studentModel->getNameByCode($studentCode) . "</p><br>";
-        }
-        $message .= "<p>Cordialement,<br>L'équipe MYSGRDS.</p>";
-
-        $this->emailController->sendMail(
+        // Envoi du mail à l'enseignant via le Notifier (le HTML est dans app/Views/emails/ds_modifie.php)
+        $mailOk = service('notifier')->notifierDsModifie(
             $this->teacherModel->getEmailByCode($ds['enseignant_code']),
-            'DS Modifié',$message);
+            $ds['enseignant_complet'],
+            ['date_ds' => $ds['date_ds']],
+            [
+                'id'            => $id,
+                'date_ds'       => $post['date'],
+                'type_exam'     => $post['type'],
+                'duree_minutes' => $dureeMinutes,
+            ],
+            $this->nomsDesAbsents($absents)
+        );
 
-        return redirect()->to('ds/detail/' . $id)->with('success', 'DS modifié avec succès');
+        return $this->redirectionAvecAvertissementMail(
+            redirect()->to('ds/detail/' . $id)->with('success', 'DS modifié avec succès'),
+            $mailOk
+        );
     }
 
     /**
@@ -464,5 +463,28 @@ class DS extends BaseController
         $keyword = $this->request->getGet('keyword') ?? '';
         $students = $this->studentModel->getStudentsBySemesterForAjax($semester, $keyword);
         return $this->response->setJSON($students);
+    }
+
+    /**
+     * Transforme le tableau POST des absents [codeEtudiant => valeur] en liste de noms.
+     */
+    private function nomsDesAbsents(array $absents): array
+    {
+        return array_map(
+            fn ($code) => $this->studentModel->getNameByCode($code),
+            array_keys($absents)
+        );
+    }
+
+    /**
+     * Ajoute un message flash "warning" si l'e-mail n'a pas pu être envoyé.
+     */
+    private function redirectionAvecAvertissementMail(\CodeIgniter\HTTP\RedirectResponse $redirect, bool $mailOk)
+    {
+        if ($mailOk) {
+            return $redirect;
+        }
+
+        return $redirect->with('warning', "L'opération a réussi mais l'e-mail à l'enseignant n'a pas pu être envoyé.");
     }
 }

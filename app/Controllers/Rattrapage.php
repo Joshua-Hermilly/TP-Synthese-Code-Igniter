@@ -22,7 +22,6 @@ class Rattrapage extends BaseController
     protected $resourceModel;
     protected $absenceModel;
     protected $authController;
-    protected $emailControl;
 
     public function __construct()
     {
@@ -38,7 +37,6 @@ class Rattrapage extends BaseController
         $this->resourceModel = new RessourceModel();
         $this->absenceModel = new AbsentModel();
         $this->authController = new Auth();
-        $this->emailControl = new MailController();
         
         session()->set('role', $this->teacherModel->getRole());
     }
@@ -203,22 +201,13 @@ class Rattrapage extends BaseController
             'salle' => $informations['room']
         ];
 
+        $etudiantsANotifier = [];
         foreach ($students as $student) {
             $codeEtudiant = $student['id'];
             $justified = ($post['justify'][$codeEtudiant] === 'on') ? 1 : 0;
             $this->absenceModel->markForMakeup((int) $idDs, $codeEtudiant, $justified);
-            if ($justified === 1){
-                 $message = "<p>Bonjour " . $student['prenom'] . " " . $student['nom'] . ",</p>"
-                        . "<p>Un rattrapage a été programmé pour le DS initialement prévu le " . $dsInformation['date_ds'] . ".</p>"
-                        . "<p><b>Détails du rattrapage :</b><br>"
-                        . "Date : " . $informations['date'] . "<br>"
-                        . "Heure : " . $informations['hour'] . "<br>"
-                        . "Durée : " . $informations['duration'] . "<br>"
-                        . "Salle : " . $informations['room'] . "<br>"
-                        . "Type : " . $informations['type'] . "</p>"
-                        . "<p>Veuillez vous présenter à l'heure indiquée.</p>"
-                        . "<p>Cordialement,<br>L'équipe MySGRDS</p>";
-                $this->emailControl->sendMail($student['email'], 'Nouveau Rattrapage le ' . $informations['date'], $message );
+            if ($justified === 1) {
+                $etudiantsANotifier[] = $student;
             }
         }
 
@@ -233,8 +222,27 @@ class Rattrapage extends BaseController
             return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
         }
 
-        return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
-    
+        // Les mails ne partent qu'une fois le rattrapage réellement enregistré
+        $notifier = service('notifier');
+        $detailsRattrapage = [
+            'date'  => $informations['date'],
+            'heure' => $informations['hour'],
+            'duree' => $informations['duration'],
+            'salle' => $informations['room'],
+            'type'  => $informations['type'],
+        ];
+        $echecs = 0;
+        foreach ($etudiantsANotifier as $student) {
+            if (!$notifier->notifierNouveauRattrapage($student, $dsInformation, $detailsRattrapage)) {
+                $echecs++;
+            }
+        }
+
+        return $this->redirectionAvecAvertissementMail(
+            redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès'),
+            $echecs
+        );
+
     }
 
     //A appler quand on annule un rattrapage
@@ -261,16 +269,19 @@ class Rattrapage extends BaseController
 
         $students = $this->studentModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
 
+        $notifier = service('notifier');
+        $echecs = 0;
         foreach ($students as $student) {
             $this->absenceModel->markForMakeup($rattrapage['id_ds'], $student['id'], 0);
-            $this->emailControl->sendMail($student['email'], 'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'], 
-                "<p>Bonjour " . $student['prenom'] . " " . $student['nom'] . ",</p>"
-                . "<p>Le rattrapage initialement prévu le " . $rattrapage['date_rattrapage'] . " pour le DS du " . $rattrapage['date_ds'] . " a été annulé.</p>"
-                . "<p>Cordialement,<br>L'équipe MySGRDS</p>"
-            );
+            if (!$notifier->notifierRattrapageAnnule($student, $rattrapage)) {
+                $echecs++;
+            }
         }
 
-        return redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.');
+        return $this->redirectionAvecAvertissementMail(
+            redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.'),
+            $echecs
+        );
     }
     /**
      * Détail d'un rattrapage
@@ -395,28 +406,42 @@ class Rattrapage extends BaseController
         $rattrapage = $this->rattrapageModel->getRattrapageWithDetails($id);
         
         $students = $this->studentModel->getPaginatedStudentsByDSiD($rattrapage['id_ds'], 1000, null);
-        
+
+        $notifier = service('notifier');
+        $detailsRattrapage = [
+            'ressource' => $rattrapage['coderessource'] . ' ' . $rattrapage['nomressource'],
+            'date'      => $post['date'],
+            'heure'     => $post['hour'],
+            'duree'     => $post['duration'],
+            'salle'     => $post['room'],
+            'type'      => $post['type'],
+        ];
+        $echecs = 0;
+
         foreach ($students as $student) {
             $codeEtudiant = $student['id'];
             $rattrape = isset($rattrapes[$codeEtudiant]) ? 1 : 0;
             $this->absenceModel->markForMakeup($rattrapage['id_ds'], $codeEtudiant, $rattrape);
-            $this->emailControl->sendMail($student['email'], 'Modification Rattrapage le ' . $post['date'], 
-                "<p>Bonjour " . $student['prenom'] . " " . $student['nom'] . ",</p>"
-                . "<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>"
-                . "<p><b>Détails du rattrapage :</b><br>"
-                . "Ressource : " . $rattrapage['coderessource'] . ' ' . $rattrapage['nomressource'] . "<br>"
-                . "Date : " . $post['date'] . "<br>"
-                . "Heure : " . $post['hour'] . "<br>"
-                . "Durée : " . $post['duration'] . "<br>"
-                . "Salle : " . $post['room'] . "<br>"
-                . "Type : " . $post['type'] . "</p>"
-                . "<p>Veuillez vous présenter à l'heure indiquée.</p>"
-                . "<p>Cordialement,<br>L'équipe MySGRDS</p>"
-            );
+            if (!$notifier->notifierRattrapageModifie($student, $detailsRattrapage)) {
+                $echecs++;
+            }
         }
 
-        
+        return $this->redirectionAvecAvertissementMail(
+            redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès'),
+            $echecs
+        );
+    }
 
-        return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
+    /**
+     * Ajoute un message flash "warning" si des e-mails n'ont pas pu être envoyés.
+     */
+    private function redirectionAvecAvertissementMail(\CodeIgniter\HTTP\RedirectResponse $redirect, int $echecs)
+    {
+        if ($echecs === 0) {
+            return $redirect;
+        }
+
+        return $redirect->with('warning', $echecs . " e-mail(s) n'ont pas pu être envoyés. Consultez les logs.");
     }
 }

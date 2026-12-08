@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\TeachersModel;
 use CodeIgniter\I18n\Time;
-use Config\Services;
 
 class Auth extends BaseController
 {
@@ -213,25 +212,9 @@ class Auth extends BaseController
             'reset_expires' => $expires->toDateTimeString(),
         ]);
 
-        $emailService = Services::email();
-
         $resetLink = site_url('reinitialiser/' . $token);
 
-        $emailService->setTo($user['email']);
-        $emailService->setSubject('Réinitialisation de votre mot de passe');
-        $emailService->setMessage(
-            'Bonjour ' . esc($user['prenom']) . ' ' . esc($user['nom']) . ",<br><br>" .
-            'Vous avez demandé la réinitialisation de votre mot de passe.<br>' .
-            'Cliquez sur le lien ci-dessous (valable 1 heure) :<br><br>' .
-            '<a href="' . $resetLink . '">Réinitialiser mon mot de passe</a><br><br>' .
-            "Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message."
-        );
-
-        if (! $emailService->send(false)) {
-            log_message('error', 'Échec de l\'envoi de l\'e-mail de réinitialisation : {debug}', [
-                'debug' => $emailService->printDebugger(['headers']),
-            ]);
-
+        if (! service('notifier')->notifierReinitialisationMdp($user, $resetLink)) {
             return view('auth/forgot_password', [
                 'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
             ]);
