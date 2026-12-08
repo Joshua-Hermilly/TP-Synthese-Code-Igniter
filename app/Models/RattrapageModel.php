@@ -15,7 +15,7 @@ class RattrapageModel extends Model
 	protected $useAutoIncrement = true;
 	protected $returnType       = 'array';
 	protected $useTimestamps    = false;
-	protected $allowedFields    = [ 'id_ds', 'code', 'date_rattrapage', 'heure_debut', 'duree_minutes', 'salle', 'type_exam', 'etat', 'mail_envoye', 'date_creation'];
+	protected $allowedFields    = [ 'id_ds', 'code_enseignant', 'date_rattrapage', 'heure_debut', 'duree_minutes', 'salle', 'type_exam', 'etat', 'mail_envoye', 'date_creation'];
 	protected array $casts      = [ 'mail_envoye' => 'boolean' ];
 
 	/*----------------------------------*/
@@ -31,9 +31,9 @@ class RattrapageModel extends Model
 								      rattrapage.salle,
 								      rattrapage.type_exam,
 								      rattrapage.etat,
-								      ressource.coderessource,
-								      ressource.nomressource,
-								      rattrapage.code   AS enseignant_code,
+								      ressource.code_ressource,
+								      ressource.nom_ressource,
+								      rattrapage.code_enseignant   AS enseignant_code,
 								      enseignant.nom    AS enseignant_nom,
 								      enseignant.prenom AS enseignant_prenom,
 								      semestre.code     AS semestre_code,
@@ -56,9 +56,9 @@ class RattrapageModel extends Model
 		$rattrapage = $this->select('rattrapage.*,
 								     ds.date_ds,
 								     ds.type_exam      AS ds_type_exam,
-								     ressource.coderessource,
-								     ressource.nomressource,
-								     rattrapage.code   AS enseignant_code,
+								     ressource.code_ressource,
+								     ressource.nom_ressource,
+								     rattrapage.code_enseignant   AS enseignant_code,
 								     enseignant.nom    AS enseignant_nom,
 								     enseignant.prenom AS enseignant_prenom,
 								     enseignant.email  AS enseignant_email,
@@ -124,8 +124,8 @@ class RattrapageModel extends Model
 	private function avecDetails(): static
 	{
 		return $this->join('ds'        , 'ds.id_ds = rattrapage.id_ds')
-					->join('ressource' , 'ressource.coderessource = ds.coderessource')
-					->join('enseignant', 'enseignant.code = rattrapage.code')
+					->join('ressource' , 'ressource.code_ressource = ds.code_ressource')
+					->join('enseignant', 'enseignant.code = rattrapage.code_enseignant')
 					->join('semestre'  , 'semestre.id_semestre = ds.id_semestre');
 	}
 
@@ -134,16 +134,16 @@ class RattrapageModel extends Model
 		if (! empty($filtres['keyword']))
 		{
 			$this->groupStart()
-				 ->like  ('ressource.nomressource' , $filtres['keyword'])
-				 ->orLike('ressource.coderessource', $filtres['keyword'])
+				 ->like  ('ressource.nom_ressource' , $filtres['keyword'])
+				 ->orLike('ressource.code_ressource', $filtres['keyword'])
 				 ->orLike('enseignant.nom'         , $filtres['keyword'])
 				 ->orLike('enseignant.prenom'      , $filtres['keyword'])
 				 ->groupEnd();
 		}
 
-		if (! empty($filtres['resource']))   $this->where('ds.coderessource'             , $filtres['resource']);
+		if (! empty($filtres['resource']))   $this->where('ds.code_ressource'            , $filtres['resource']);
 		if (! empty($filtres['semester']))   $this->where('semestre.code'                , $filtres['semester']);
-		if (! empty($filtres['teacher']))    $this->where('rattrapage.code'              , $filtres['teacher']);
+		if (! empty($filtres['teacher']))    $this->where('rattrapage.code_enseignant'   , $filtres['teacher']);
 		if (! empty($filtres['etat']))       $this->where('rattrapage.etat'              , $filtres['etat']);
 		if (! empty($filtres['date_debut'])) $this->where('rattrapage.date_rattrapage >=', $filtres['date_debut']);
 		if (! empty($filtres['date_fin']))   $this->where('rattrapage.date_rattrapage <=', $filtres['date_fin']);

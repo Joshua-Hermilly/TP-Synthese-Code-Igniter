@@ -15,7 +15,7 @@ class DsModel extends Model
 	protected $useAutoIncrement = true;
 	protected $returnType       = 'array';
 	protected $useTimestamps    = false;
-	protected $allowedFields    = ['id_semestre','coderessource','codeenseignant','date_ds','duree_minutes','type_exam','etat','commentaire'];
+	protected $allowedFields    = ['id_semestre','code_ressource','code_enseignant','date_ds','duree_minutes','type_exam','etat'];
 
 	/*----------------------------------*/
 	/* DS ( GET )                       */
@@ -28,11 +28,11 @@ class DsModel extends Model
 								 ds.duree_minutes,
 								 ds.type_exam,
 								 ds.etat,
-								 ressource.coderessource,
-								 ressource.nomressource,
-								 ds.codeenseignant AS enseignant_code,
-								 personne.nom      AS enseignant_nom,
-								 personne.prenom   AS enseignant_prenom,
+								 ressource.code_ressource,
+								 ressource.nom_ressource,
+								 ds.code_enseignant AS enseignant_code,
+								 enseignant.nom    AS enseignant_nom,
+								 enseignant.prenom AS enseignant_prenom,
 								 semestre.code     AS semestre_code,
 								 (SELECT COUNT(*) FROM absence WHERE absence.id_ds = ds.id_ds) AS nb_absences', 
 								 false)
@@ -56,12 +56,12 @@ class DsModel extends Model
 						     ds.duree_minutes,
 						     ds.type_exam,
 						     ds.etat,
-						     ressource.coderessource,
-						     ressource.nomressource,
-						     ds.codeenseignant AS enseignant_code,
-						     personne.nom      AS enseignant_nom,
-						     personne.prenom   AS enseignant_prenom,
-						     personne.email    AS enseignant_email,
+						     ressource.code_ressource,
+						     ressource.nom_ressource,
+						     ds.code_enseignant AS enseignant_code,
+						     enseignant.nom    AS enseignant_nom,
+						     enseignant.prenom AS enseignant_prenom,
+						     enseignant.email  AS enseignant_email,
 						     semestre.id_semestre,
 						     semestre.code     AS semestre_code,
 						     EXISTS (SELECT 1 FROM rattrapage r WHERE r.id_ds = ds.id_ds) AS a_rattrapage', false)
@@ -92,34 +92,69 @@ class DsModel extends Model
 		return $this->update($idDs, $donnees);
 	}
 
-	public function majEtatsByAbsences(): void
+	public function modifierEtat(int $idDs, Etat $etat): bool
+	{
+		return $this->update($idDs, ['etat' => $etat->value]);
+	}
+
+	// À appeler après chaque modification des absences ou des rattrapages de ce DS
+	public function recalculerEtat(int $idDs): bool
+	{
+		$ds = $this->find($idDs);
+		if ($ds === null) return false;
+
+		$nbAbsents = model(AbsenceModel::class)->compterParDs($idDs);
+
+		// Refus du DE : on ne touche pas à sa décision
+		if ($ds['etat'] === Etat::REFUSE->value && $nbAbsents > 0) return true;
+
+		// Rattrapages non annulés de ce DS
+		$rattrapages = $this->db->table('rattrapage')
+								->where('id_ds', $idDs)
+								->where('etat !=', Etat::REFUSE->value)
+								->get()
+								->getResultArray();
+
+		if ($nbAbsents === 0)
+		{
+			$etat = Etat::REFUSE;
+		}
+		elseif (empty($rattrapages))
+		{
+			$etat = Etat::EN_ATTENTE;
+		}
+		else
+		{
+			$etat = Etat::TERMINE;
+			foreach ($rattrapages as $rattrapage)
+			{
+				if ($rattrapage['date_rattrapage'] >= date('Y-m-d')) $etat = Etat::PREVU;
+			}
+		}
+
+		return $this->modifierEtat($idDs, $etat);
+	}
+
+	// DS « prévu » dont tous les rattrapages sont passés -> TERMINE
+	public function majEtatsParDate(): void
 	{
 		$this->db->query(
-			"UPDATE ds SET etat = 'REFUSE'
-			 WHERE etat <> 'REFUSE'
-			   AND NOT EXISTS (SELECT 1 FROM absence a WHERE a.id_ds = ds.id_ds)"
+			"UPDATE ds SET etat = ?
+			 WHERE etat = ?
+			   AND NOT EXISTS (SELECT 1 FROM rattrapage r
+			                   WHERE r.id_ds = ds.id_ds
+			                     AND r.etat <> ?
+			                     AND r.date_rattrapage >= CURRENT_DATE)",
+			[Etat::TERMINE->value, Etat::PREVU->value, Etat::REFUSE->value]
 		);
-	}
-
-	public function majEtatsByDate(): void
-	{
-		$this->where('etat', Etat::PREVU->value)
-			 ->where('date_rattrapage <', date('Y-m-d'))
-			 ->set  ('etat', Etat::TERMINE->value)
-			 ->update();
-	}
-
-	public function modifierEtat(int $idRattrapage, Etat $etat): bool
-	{
-		return $this->update($idRattrapage, ['etat' => $etat->value]);
 	}
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
 	private function avecDetails(): static
 	{
-		return $this->join('ressource', 'ressource.coderessource = ds.coderessource')
-					->join('personne' , 'personne.code = ds.codeenseignant'         )
+		return $this->join('ressource', 'ressource.code_ressource = ds.code_ressource')
+					->join('enseignant', 'enseignant.code = ds.code_enseignant'       )
 					->join('semestre' , 'semestre.id_semestre = ds.id_semestre'     );
 	}
 
@@ -128,16 +163,16 @@ class DsModel extends Model
 		if (! empty($filtres['keyword']))
 		{
 			$this->groupStart()
-				   ->like  ('ressource.nomressource' , $filtres['keyword'])
-				   ->orLike('ressource.coderessource', $filtres['keyword'])
-				   ->orLike('personne.nom'           , $filtres['keyword'])
-				   ->orLike('personne.prenom'        , $filtres['keyword'])
+				   ->like  ('ressource.nom_ressource' , $filtres['keyword'])
+				   ->orLike('ressource.code_ressource', $filtres['keyword'])
+				   ->orLike('enseignant.nom'         , $filtres['keyword'])
+				   ->orLike('enseignant.prenom'      , $filtres['keyword'])
 				 ->groupEnd();
 		}
 
-		if (! empty($filtres['resource'  ])) $this->where('ds.coderessource' , $filtres['resource'  ]);
+		if (! empty($filtres['resource'  ])) $this->where('ds.code_ressource' , $filtres['resource'  ]);
 		if (! empty($filtres['semester'  ])) $this->where('semestre.code'    , $filtres['semester'  ]);
-		if (! empty($filtres['teacher'   ])) $this->where('ds.codeenseignant', $filtres['teacher'   ]);
+		if (! empty($filtres['teacher'   ])) $this->where('ds.code_enseignant', $filtres['teacher'   ]);
 		if (! empty($filtres['etat'      ])) $this->where('ds.etat'          , $filtres['etat'      ]);
 		if (! empty($filtres['date_debut'])) $this->where('ds.date_ds >='    , $filtres['date_debut']);
 		if (! empty($filtres['date_fin'  ])) $this->where('ds.date_ds <='    , $filtres['date_fin'  ]);

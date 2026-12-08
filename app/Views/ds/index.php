@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>ds<?= $this->endSection(); ?>
 
@@ -81,37 +82,16 @@ MySGRDS | DS
                 <?php if (!empty($dsList)): ?>
                     <?php foreach ($dsList as $ds): ?>
                         <tr onclick="window.location='<?= base_url('ds/detail/' . $ds['id_ds']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($ds['coderessource']) ?></td>
+                            <td><?= esc($ds['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></td>
                             <td><?= esc($ds['duree_formatee']) ?></td>
-                            <td><?= esc(ucfirst(strtolower($ds['type_exam']))) ?></td>
+                            <td><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></td>
                             <td><?= esc($ds['nb_absences']) ?></td>
                             <td>
-                                <?php
-                                // Traduire l'état pour afficher un texte compréhensible et associer une classe CSS
-                                switch ($ds['etat']) {
-                                    case 'PREVU':
-                                        $etatTexte = 'Rattrapage organisé';
-                                        $etatClass = 'etat-prevu';
-                                        break;
-                                    case 'REFUSE':
-                                        $etatTexte = 'Non-rattrapé';
-                                        $etatClass = 'etat-refuse';
-                                        break;
-                                    case 'TERMINE':
-                                        $etatTexte = 'Rattrapé';
-                                        $etatClass = 'etat-termine';
-                                        break;
-                                    case 'EN ATTENTE':
-                                    default:
-                                        $etatTexte = 'En attente';
-                                        $etatClass = 'etat-en-attente';
-                                        break;
-                                }
-                                ?>
-                                <span class="etat-badge <?= $etatClass ?>">
-                                    <?= esc($etatTexte) ?>
+                                <?php $etat = Etat::tryFrom($ds['etat'] ?? '') ?? Etat::EN_ATTENTE; ?>
+                                <span class="etat-badge <?= $etat->classeCss() ?>">
+                                    <?= esc($etat->libelle()) ?>
                                 </span>
                             </td>
                         </tr>
