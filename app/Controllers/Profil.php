@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\EnseignantModel;
 use App\Models\TeachersModel;
 use App\Models\RessourceModel;
 use App\Controllers\AuthController;
@@ -25,7 +26,7 @@ class Profil extends BaseController
 
         $session = session();
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         $user = $model->find($code);
 
@@ -48,7 +49,7 @@ class Profil extends BaseController
         }
 
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         $user = $model->find($code);
 
@@ -71,7 +72,7 @@ class Profil extends BaseController
         }
 
         $code  = $session->get('code');
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
         $user  = $model->find($code);
         
         $rules = [
@@ -169,7 +170,7 @@ class Profil extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
         $code  = $session->get('code');
         $user  = $model->find($code);
 
@@ -231,7 +232,7 @@ class Profil extends BaseController
             ]);
         }
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         // Préparation des données
         $data = [
@@ -253,7 +254,7 @@ class Profil extends BaseController
         $session = session();
         $teacherCode = $session->get('code');
 
-        $teachersModel = new TeachersModel();
+        $teachersModel = new EnseignantModel();
         $ressourceModel = new RessourceModel();
 
         // Récupérer les ressources associées à l'enseignant (toutes, pas seulement d'un semestre)
@@ -270,7 +271,7 @@ class Profil extends BaseController
     {
         $session = session();
         $teacherCode = $session->get('code');
-        $teachersModel = new TeachersModel();
+        $teachersModel = new EnseignantModel();
         $db = db_connect();
         
         $selectedResources = $this->request->getPost('resources') ?? [];

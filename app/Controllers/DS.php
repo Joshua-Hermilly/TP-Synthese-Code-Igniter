@@ -3,13 +3,12 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\StudentsModel;
-use App\Models\SemestersModel;
-use App\Models\RessourceModel;
-use App\Models\TeachersModel;
+use App\Models\AbsenceModel;
 use App\Models\DsModel;
-use App\Models\AbsentModel;
-use App\Controllers\Auth;
+use App\Models\EnseignantModel;
+use App\Models\EtudiantModel;
+use App\Models\RessourceModel;
+use App\Models\SemestreModel;
 
 class DS extends BaseController
 {
@@ -26,16 +25,16 @@ class DS extends BaseController
     {
         helper(['form']);
         
-        $this->dsModel = new DsModel();
-        $this->semesterModel = new SemestersModel();
-        $this->resourceModel = new RessourceModel();
-        $this->teacherModel = new TeachersModel();
-        $this->studentModel = new StudentsModel();
-        $this->absentModel = new AbsentModel();
-        $this->authController = new Auth();
+        $this->dsModel         = new DsModel();
+        $this->semesterModel   = new SemestreModel();
+        $this->resourceModel   = new RessourceModel();
+        $this->teacherModel    = new EnseignantModel();
+        $this->studentModel    = new EtudiantModel();
+        $this->absentModel     = new AbsenceModel();
+        $this->authController  = new Auth();
         $this->emailController = new MailController(); 
         
-        session()->set('role', $this->teacherModel->getRole());
+        session()->set('role', $this->teacherModel->getFonction(session()->get('code')));
     }
 
     /**
@@ -43,29 +42,31 @@ class DS extends BaseController
      */
     public function index()
     {
-        if ($this->authController->isConnected()) {
+        if ($this->authController->isConnected()) 
+        {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
-        $this->dsModel->updateEtatByAbsences();
-        $this->dsModel->updateEtatByRattrapageDate();
+        $this->dsModel->majEtatsByAbsences();
+        //$this->dsModel->majEtatsByDate();
+
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         
         $filters = [
-            'keyword' => $this->request->getGet('keyword') ?? '',
-            'resource' => $this->request->getGet('resource') ?? '',
-            'semester' => $this->request->getGet('semester') ?? '',
-            'teacher' => $this->request->getGet('teacher') ?? '',
+            'keyword'    => $this->request->getGet('keyword'   ) ?? '',
+            'resource'   => $this->request->getGet('resource'  ) ?? '',
+            'semester'   => $this->request->getGet('semester'  ) ?? '',
+            'teacher'    => $this->request->getGet('teacher'   ) ?? '',
             'date_debut' => $this->request->getGet('date_debut') ?? '',
-            'date_fin' => $this->request->getGet('date_fin') ?? ''
+            'date_fin'   => $this->request->getGet('date_fin'  ) ?? ''
         ];
 
-        $data['dsList'] = $this->dsModel->getPaginatedDS($perPage, $filters);
-        $data['pager'] = $this->dsModel->pager;
+        $data['dsList' ] = $this->dsModel->getPagines($perPage, $filters);
+        $data['pager'  ] = $this->dsModel->pager;
         $data['filters'] = $filters;
 
-        $data['semesters'] = $this->semesterModel->getAllSemestersForDropdown();
-        $data['resources'] = $this->resourceModel->getAllResourcesForDropdown();
-        $data['teachers'] = $this->teacherModel->getAllTeachersForDropdown();
+        $data['semesters'] = $this->semesterModel->getPourSelect();
+        $data['resources'] = $this->resourceModel->getPourSelect();
+        $data['teachers' ] = $this->teacherModel ->getPourSelect();
 
         return view('ds/index', $data);
     }
@@ -75,28 +76,29 @@ class DS extends BaseController
      */
     public function detail($id = null)
     {
-        if ($this->authController->isConnected()) {
+        if ($this->authController->isConnected()) 
+        {
             session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
-
-        if (!$id) {
+        if (!$id) 
+        {
             return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
         }
 
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
 
-        $ds = $this->dsModel->getDsWithDetails($id);
-        
-        if (!$ds) {
+        $ds = $this->dsModel->getAvecDetails($id);
+        if (!$ds) 
+        {
             return redirect()->to('ds')->with('error', 'DS non trouvé');
         }
 
-        $data['students'] = $this->studentModel->getAbsentStudentsForDs($id, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
-        $data['keyword'] = $keyword;
-        $data['ds'] = $ds;
+        $data['students'] = $this->studentModel->getAbsentsDuDs($id, $perPage, $keyword);
+        $data['pager'   ] = $this->studentModel->pager;
+        $data['keyword' ] = $keyword;
+        $data['ds'      ] = $ds;
 
         return view('ds/detail', $data);
     }
@@ -153,7 +155,7 @@ class DS extends BaseController
     /**
      * Sauvegarde d'un nouveau DS
      */
-   public function save()
+    public function save()
     {
         if ($this->authController->isConnected()) {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
@@ -253,29 +255,29 @@ class DS extends BaseController
      */
     public function modifier($id)
     {
-        if ($this->authController->isConnected()) {
+        if ($this->authController->isConnected()) 
+        {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
-
-        // Vérifier si l'utilisateur est directeur des études
-        if ($this->authController->isDE()) {
+        if ($this->authController->isDE()) 
+        {
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
-        $ds = $this->dsModel->getDsWithDetails($id);
 
-        if (!$ds) {
+        $ds = $this->dsModel->getAvecDetails($id);
+        if (!$ds) 
+        {
             return redirect()->to('DS')->with('error', 'DS non trouvé');
         }
 
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
 
-        // Récupérer tous les étudiants du semestre avec leur statut d'absence pour ce DS
-        $data['students'] = $this->studentModel->getStudentsWithAbsenceForDsBySemester($ds['semestre_code'],$id, $perPage, $keyword);
-        $data['pager'] = $this->studentModel->pager;
-        $data['keyword'] = $keyword;
-        $data['ds'] = $ds;
-        $data['types'] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
+        $data['students'  ] = $this->studentModel->getEtudiantsDuSemestreAvecAbsencePagines($ds['semestre_code'],$id, $perPage, $keyword);
+        $data['pager'     ] = $this->studentModel->pager;
+        $data['keyword'   ] = $keyword;
+        $data['ds'        ] = $ds;
+        $data['types'     ] = ['MACHINE' => 'Machine', 'ORAL' => 'Oral', 'PAPIER' => 'Papier'];
         $data['validation'] = \Config\Services::validation();
 
         return view('ds/modifier', $data);

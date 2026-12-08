@@ -6,91 +6,78 @@ use CodeIgniter\Model;
 
 class RessourceModel extends Model
 {
-    protected $table = 'ressource';
-    protected $primaryKey = 'coderessource';
-    protected $allowedFields = ['nomressource'];
+	/*----------------------------------*/
+	/* ATTRIBUTS                        */
+	/*----------------------------------*/
+	protected $table            = 'ressource';
+	protected $primaryKey       = 'coderessource';
+	protected $useAutoIncrement = false;
+	protected $returnType       = 'array';
+	protected $useTimestamps    = false;
+	protected $allowedFields    = ['coderessource', 'id_semestre', 'nomressource'];
 
-    protected $returnType = 'array';
-    protected $useSoftDeletes = false;
-    protected $useTimestamps = false;
+	/*----------------------------------*/
+	/* GET                              */
+	/*----------------------------------*/
+	public function getParSemestre(string $codeSemestre): array
+	{
+		return $this->select ('ressource.coderessource, ressource.nomressource, ressource.id_semestre')
+					->joinSemestre($codeSemestre)
+					->orderBy('ressource.coderessource', 'ASC')
+					->findAll();
+	}
 
-    public function getAllResourcesBySemesters(string $semesterCode)
-    {
-        // Extraire numéro semestre S1 → 1, S2 → 2, etc
-        $numSemestre = substr($semesterCode, 1);
+	public function getPourSelect(): array
+	{
+		$ressources = $this->select ('coderessource, nomressource')
+						   ->orderBy('coderessource', 'ASC')
+						   ->findAll();
 
-        return $this->select('ressource.coderessource, ressource.nomressource')
-                    ->like('ressource.coderessource', 'R' . $numSemestre . '.', 'after') // filtre par préfixe R1., R2., etc
-                    ->findAll();
-    }
+		return array_column($ressources, 'nomressource', 'coderessource');
+	}
 
+	public function getParSemestrePourSelect(string $codeSemestre): array
+	{
+		$ressources = $this->select ("ressource.coderessource, ressource.coderessource || ' - ' || ressource.nomressource AS libelle", false)
+						   ->joinSemestre($codeSemestre)
+						   ->orderBy('ressource.coderessource', 'ASC')
+						   ->findAll();
 
-    /**
-     * Récupère toutes les ressources pour un dropdown
-     */
-    public function getAllResourcesForDropdown(): array
-    {
-        $resources = $this->select('coderessource, nomressource')->orderBy('coderessource', 'ASC')->findAll();
-        $dropdown = [];
-        foreach ($resources as $resource) {
-            $dropdown[$resource['coderessource']] = $resource['nomressource'];
-        }
-        return $dropdown;
-    }
+		return array_column($ressources, 'libelle', 'coderessource');
+	}
 
-    /**
-     * Récupère tous les codes de ressources pour la validation
-     */
-    public function getAllResourceCodes(): array
-    {
-        $resources = $this->select('coderessource')->findAll();
-        return array_column($resources, 'coderessource');
-    }
+	public function getParSemestrePourAjax(string $codeSemestre): array
+	{
+		return $this->select ('ressource.coderessource AS code, ressource.nomressource AS nom')
+					->joinSemestre($codeSemestre)
+					->orderBy('ressource.coderessource', 'ASC')
+					->findAll();
+	}
 
-    /**
-     * Récupère les ressources par semestre pour un dropdown
-     */
-    public function getResourcesBySemesterForDropdown(string $semesterCode): array
-    {
-        $resources = $this->getAllResourcesBySemesters($semesterCode);
-        
-        if (empty($resources)) {
-            return $this->getAllResourcesForDropdown();
-        }
-        
-        $dropdown = [];
-        foreach ($resources as $resource) {
-            // NE PAS concaténer ici, juste nom de ressource brut
-            $dropdown[$resource['coderessource']] = $resource['nomressource'];
-        }
-        return $dropdown;
-    }
+	public function getCodes(): array
+	{
+		return array_column($this->select('coderessource')->findAll(), 'coderessource');
+	}
 
+	public function getNom(string $codeRessource): ?string
+	{
+		return $this->find($codeRessource)['nomressource'] ?? null;
+	}
 
-    /**
-     * Récupère les ressources par semestre pour AJAX
-     */
-    public function getResourcesBySemesterForAjax(string $semesterCode): array
-    {
-        $resources = $this->getAllResourcesBySemesters($semesterCode);
-        
-        if (empty($resources)) {
-            $resources = $this->findAll();
-        }
-        
-        $result = [];
-        foreach ($resources as $resource) {
-            $result[] = [
-                'code' => $resource['coderessource'],
-                'nom' => $resource['nomressource'], // Pas de concaténation ici non plus
-            ];
-        }
-        return $result;
-    
-    }
-    public function getNameByCode(string $code): ?string
-    {
-        $resource = $this->where('coderessource', $code)->first();
-        return $resource ? $resource['nomressource'] : null;
-    }
+	public function appartientAuSemestre(string $codeRessource, string $codeSemestre): bool
+	{
+		return $this->joinSemestre($codeSemestre)
+					->where('ressource.coderessource', $codeRessource)
+					->countAllResults() > 0;
+	}
+
+	/*----------------------------------*/
+	/* UTILITAIRES                      */
+	/*----------------------------------*/
+	private function joinSemestre(string $codeSemestre): static
+	{
+		return $this->join ('semestre s', 's.id_semestre = ressource.id_semestre')
+					->where('s.code', $codeSemestre);
+	}
+
 }
