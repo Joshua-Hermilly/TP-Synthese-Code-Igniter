@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Controllers\BaseController;
 use App\Models\EnseignantModel;
 use CodeIgniter\I18n\Time;
 use Config\Services;
@@ -52,7 +51,7 @@ class AuthController extends BaseController
 		if ($rememberToken)
 		{
 			$hashRememberToken = hash('sha256', $rememberToken);
-            $model             = new TeachersModel();
+            $model             = new EnseignantModel();
             $user              = $model->where('remember_token', $hashRememberToken)
 				                       ->where('remember_expires_at >', gmdate('Y-m-d H:i:s'))->first();
 
@@ -332,7 +331,7 @@ class AuthController extends BaseController
      */
     public function logout()
     {
-		$model = new TeachersModel();
+		$model = new EnseignantModel();
 		$user  = $model->where('code', session()->get('code'))->first();
 		$model->update($user['code'], [
 			'remember_token' => null,
