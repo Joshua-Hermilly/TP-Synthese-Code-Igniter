@@ -4,9 +4,6 @@ namespace App\Database\Seeds;
 
 use CodeIgniter\Database\Seeder;
 
-/**
- * DS de test du semestre S1.
- */
 class DsSeeder extends Seeder
 {
 	public function run()

@@ -129,7 +129,7 @@ MySGRDS | Modifier DS
                                     echo form_checkbox(
                                         'justifie[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie']),
+                                        set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie'] ?? false),
                                         'id="justifie_' . esc($student['id']) . '" ' . $isDisabled
                                     ); 
                                 ?>

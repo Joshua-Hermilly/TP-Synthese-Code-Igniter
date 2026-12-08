@@ -2,6 +2,8 @@
 
 namespace App\Database\Seeds;
 
+use App\Models\DsModel;
+use App\Models\RattrapageModel;
 use CodeIgniter\Database\Seeder;
 
 /**
@@ -32,6 +34,10 @@ class RattrapageSeeder extends Seeder
 			         ->where('absence_justifiee', true)
 			         ->update(['id_rattrapage' => $idRattrapage]);
 		}
+
+		/* États cohérents avec les dates : rattrapages passés -> TERMINE, puis état des DS */
+		model(RattrapageModel::class)->majEtats();
+		model(DsModel::class)->majEtatsParDate();
 	}
 
 	/*----------------------------------*/

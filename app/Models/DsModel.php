@@ -135,17 +135,24 @@ class DsModel extends Model
 		return $this->modifierEtat($idDs, $etat);
 	}
 
-	// DS « prévu » dont tous les rattrapages sont passés -> TERMINE
+	// DS (non refusé) qui a au moins un rattrapage non annulé :
+	//  - un rattrapage aujourd'hui ou plus tard -> PREVU
+	//  - tous les rattrapages sont passés       -> TERMINE
 	public function majEtatsParDate(): void
 	{
 		$this->db->query(
-			"UPDATE ds SET etat = ?
-			 WHERE etat = ?
-			   AND NOT EXISTS (SELECT 1 FROM rattrapage r
-			                   WHERE r.id_ds = ds.id_ds
-			                     AND r.etat <> ?
-			                     AND r.date_rattrapage >= CURRENT_DATE)",
-			[Etat::TERMINE->value, Etat::PREVU->value, Etat::REFUSE->value]
+			"UPDATE ds SET etat = CASE WHEN EXISTS (SELECT 1 FROM rattrapage r
+			                                        WHERE r.id_ds = ds.id_ds
+			                                          AND r.etat <> ?
+			                                          AND r.date_rattrapage >= CURRENT_DATE)
+			                           THEN ?::etat
+			                           ELSE ?::etat
+			                      END
+			 WHERE etat <> ?
+			   AND EXISTS (SELECT 1 FROM rattrapage r
+			               WHERE r.id_ds = ds.id_ds
+			                 AND r.etat <> ?)",
+			[Etat::REFUSE->value, Etat::PREVU->value, Etat::TERMINE->value, Etat::REFUSE->value, Etat::REFUSE->value]
 		);
 	}
 	/*----------------------------------*/

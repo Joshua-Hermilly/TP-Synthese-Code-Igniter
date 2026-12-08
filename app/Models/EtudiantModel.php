@@ -15,7 +15,7 @@ class EtudiantModel extends Model
 	protected $returnType       = 'array';
 	protected $useTimestamps    = false;
 	protected $allowedFields    = ['code_etudiant', 'nom', 'prenom', 'email', 'classe', 'id_semestre'];
-	protected array $casts      = ['absent'   => 'boolean','justifie' => 'boolean'];
+	protected array $casts      = ['absent' => 'boolean', 'justifie' => '?boolean'];
 
 	/*----------------------------------*/
 	/* GET                              */
