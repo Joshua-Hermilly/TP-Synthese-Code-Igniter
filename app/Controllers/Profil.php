@@ -233,19 +233,41 @@ class Profil extends BaseController
 
         $model = new TeachersModel();
 
+		$token   = bin2hex(random_bytes(16));
+		$expires = \CodeIgniter\I18n\Time::now()->addHours(48);
+
         // Préparation des données
         $data = [
-            'code'     => $this->request->getPost('username'),
-            'nom'      => $this->request->getPost('nom'),
-            'prenom'   => $this->request->getPost('prenom'),
-            'email'    => $this->request->getPost('email'),
-            'fonction' => 'ENS',
-            'password' => password_hash('changeme123', PASSWORD_DEFAULT),
+            'code'     		=> $this->request->getPost('username'),
+            'nom'      		=> $this->request->getPost('nom'),
+            'prenom'   		=> $this->request->getPost('prenom'),
+            'email'    		=> $this->request->getPost('email'),
+            'fonction' 		=> 'ENS',
+            'password' 		=> password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
+			'reset_token'   => $token,
+    		'reset_expires' => $expires->toDateTimeString(),
         ];
+
+		$emailService = \Config\Services::email();
+		$link = site_url('reinitialiser/' . $token);
+
+		$emailService->setTo($data['email']);
+		$emailService->setSubject('Création de votre compte');
+		$emailService->setMessage(
+			'Bonjour ' . esc($data['prenom']) . ' ' . esc($data['nom']) . ',<br><br>' .
+			'Un compte a été créé pour vous (identifiant : ' . esc($data['code']) . ').<br>' .
+			'Cliquez sur le lien ci-dessous pour définir votre mot de passe (valable 48 heures) :<br><br>' .
+			'<a href="' . $link . '">Définir mon mot de passe</a>'
+		);
+
+		if (! $emailService->send()) {
+			return redirect()->to(site_url('profil'))
+				->with('error', "Enseignant créé, mais l'email n'a pas pu être envoyé.");
+		}
 
         $model->insert($data);
 
-        return redirect()->to(site_url('profil'))->with('message', 'Enseignant créé avec succès (Mdp: changeme123).');
+        return redirect()->to(site_url('profil'))->with('message', 'Enseignant créé. Un email lui a été envoyé pour définir son mot de passe.');
     }
 
     public function gestionRessources()
