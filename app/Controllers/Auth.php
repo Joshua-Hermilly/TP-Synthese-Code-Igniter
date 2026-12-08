@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\TeachersModel;
+use App\Models\EnseignantModel;
 use CodeIgniter\I18n\Time;
 use Config\Services;
 
@@ -47,7 +47,7 @@ class Auth extends BaseController
         // Auto-login via cookie "remember_code"
         $rememberCode = get_cookie('remember_code');
         if ($rememberCode) {
-            $model = new TeachersModel();
+            $model = new EnseignantModel();
             $user  = $model->where('code', $rememberCode)->first();
 
             if ($user) {
@@ -115,7 +115,7 @@ class Auth extends BaseController
         $password = $this->request->getPost('password');
         $remember = $this->request->getPost('remember');
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         // Login par code OU par email
         $user = $model
@@ -190,7 +190,7 @@ class Auth extends BaseController
             ]);
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new EnseignantModel();
 
         $user = $model
             ->groupStart()
@@ -250,7 +250,7 @@ class Auth extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new EnseignantModel();
         $user  = $model->where('reset_token', $token)->first();
 
         if (! $user) {
@@ -286,7 +286,7 @@ class Auth extends BaseController
             return redirect()->to(site_url('reinitialiser/' . $token));
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new EnseignantModel();
         $user  = $model->where('reset_token', $token)->first();
 
         if (! $user) {

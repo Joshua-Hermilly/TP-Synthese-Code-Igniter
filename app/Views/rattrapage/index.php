@@ -46,15 +46,14 @@ MySGRDS | Rattrapage
                         <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
                     <?php endforeach; ?>
                 </select>
-                
-                <select name="teacher" class="filter-select">
-                    <option value="">Enseignant</option>
-                    <?php foreach ($teachers as $nom => $fullname): ?>
-                        <option value="<?= esc($nom) ?>" <?= ($filters['teacher'] ?? '') === $nom ? 'selected' : '' ?>><?= esc($fullname) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            
+
+                <?= form_dropdown(
+                    'teacher',
+                    ['' => 'Enseignant'] + array_column($teachers, 'nom_complet', 'code'),
+                    $filters['teacher'] ?? '',
+                    ['class' => 'filter-select']
+                ) ?>
+                </div>
             <div class="date-filters">
                 <label>Fin :</label>
                 <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">

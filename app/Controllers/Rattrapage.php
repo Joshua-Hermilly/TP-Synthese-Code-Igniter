@@ -3,14 +3,13 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\AbsentModel;
+use App\Models\AbsenceModel;
 use App\Models\DsModel;
-use App\Models\TeachersModel;
-use App\Models\StudentsModel;
+use App\Models\EnseignantModel;
+use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
-use App\Models\SemestersModel;
 use App\Models\RessourceModel;
-use App\Controllers\AuthController;
+use App\Models\SemestreModel;
 
 class Rattrapage extends BaseController
 {
@@ -27,20 +26,18 @@ class Rattrapage extends BaseController
     public function __construct()
     {
         helper(['form']);
-
-        
         
         $this->rattrapageModel = new RattrapageModel();
-        $this->dsModel = new DsModel();
-        $this->teacherModel = new TeachersModel();
-        $this->studentModel = new StudentsModel();
-        $this->semesterModel = new SemestersModel();
-        $this->resourceModel = new RessourceModel();
-        $this->absenceModel = new AbsentModel();
-        $this->authController = new Auth();
-        $this->emailControl = new MailController();
+        $this->dsModel         = new DsModel();
+        $this->teacherModel    = new EnseignantModel();
+        $this->studentModel    = new EtudiantModel();
+        $this->semesterModel   = new SemestreModel();
+        $this->resourceModel   = new RessourceModel();
+        $this->absenceModel    = new AbsenceModel();
+        $this->authController  = new Auth();
+        $this->emailControl    = new MailController();
         
-        session()->set('role', $this->teacherModel->getRole());
+        session()->set('role', $this->teacherModel->getFonction(session()->get('code')));
     }
 
     /**
@@ -48,31 +45,31 @@ class Rattrapage extends BaseController
      */
     public function index()
     {
-
-        if ($this->authController->isConnected()) {
+        if ($this->authController->isConnected()) 
+        {
             return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
         }
 
-        $this->rattrapageModel->updateEtatByDate();
+        $this->rattrapageModel->majEtats();
 
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         
         $filters = [
-            'keyword' => $this->request->getGet('keyword') ?? '',
-            'resource' => $this->request->getGet('resource') ?? '',
-            'semester' => $this->request->getGet('semester') ?? '',
-            'teacher' => $this->request->getGet('teacher') ?? '',
+            'keyword'    => $this->request->getGet('keyword'   ) ?? '',
+            'resource'   => $this->request->getGet('resource'  ) ?? '',
+            'semester'   => $this->request->getGet('semester'  ) ?? '',
+            'teacher'    => $this->request->getGet('teacher'   ) ?? '',
             'date_debut' => $this->request->getGet('date_debut') ?? '',
-            'date_fin' => $this->request->getGet('date_fin') ?? ''
+            'date_fin'   => $this->request->getGet('date_fin'  ) ?? ''
         ];
 
-        $data['rattrapagesList'] = $this->rattrapageModel->getPaginatedRattrapages($perPage, $filters);
-        $data['pager'] = $this->rattrapageModel->pager;
-        $data['filters'] = $filters;
+        $data['rattrapagesList'] = $this->rattrapageModel->getPagines($perPage, $filters);
+        $data['pager'          ] = $this->rattrapageModel->pager;
+        $data['filters'        ] = $filters;
 
-        $data['semesters'] = $this->semesterModel->getAllSemestersForDropdown();
-        $data['resources'] = $this->resourceModel->getAllResourcesForDropdown();
-        $data['teachers'] = $this->teacherModel->getAllTeachersForDropdown();
+        $data['semesters'] = $this->semesterModel->getPourSelect();
+        $data['resources'] = $this->resourceModel->getPourSelect();
+        $data['teachers' ] = $this->teacherModel ->getPourSelect();
 
         return view('rattrapage/index', $data);
     }
@@ -131,7 +128,7 @@ class Rattrapage extends BaseController
         $request = \Config\Services::request();
         $post = $request->getPost();
 
-        $studentModel = new StudentsModel();
+        $studentModel = new EtudiantModel();
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
         $keyword = $this->request->getGet('keyword') ?? '';
         $students = $studentModel->getPaginatedStudentsByDSiD($idDs, $perPage, $keyword);
