@@ -26,6 +26,6 @@ application/logs/*
 .vs/TP-Synthese-Code-Igniter/v18/.wsuo
 .vs/TP-Synthese-Code-Igniter/v18/*.json
 .vs/TP-Synthese-Code-Igniter/v18/*.bin
-writable/debugbar/*
+writable/debugbar/*.*.json
 writable/logs/*.log
 writable/session/*
