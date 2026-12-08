@@ -9,7 +9,7 @@ use App\Models\RessourceModel;
 use App\Models\TeachersModel;
 use App\Models\DsModel;
 use App\Models\AbsentModel;
-use App\Controllers\Auth;
+use App\Controllers\AuthController;
 
 class DS extends BaseController
 {
@@ -32,7 +32,7 @@ class DS extends BaseController
         $this->teacherModel = new TeachersModel();
         $this->studentModel = new StudentsModel();
         $this->absentModel = new AbsentModel();
-        $this->authController = new Auth();
+        $this->authController = new AuthController();
         $this->emailController = new MailController(); 
         
         session()->set('role', $this->teacherModel->getRole());

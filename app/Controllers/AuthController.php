@@ -7,7 +7,7 @@ use App\Models\TeachersModel;
 use CodeIgniter\I18n\Time;
 use Config\Services;
 
-class Auth extends BaseController
+class AuthController extends BaseController
 {
     /**
      * Initialise la session pour un enseignant.
@@ -27,7 +27,7 @@ class Auth extends BaseController
     }
 
     /**
-     * Page de login + auto-login via cookie remember_code
+     * Page de login + auto-login via cookie remember_token
      */
     public function login()
     {
@@ -36,24 +36,32 @@ class Auth extends BaseController
         $session = session();
 
         // Déjà connecté → accueil rattrapage
-        if ($session->get('connected')) {
+        if ($session->get('connected'))
+		{
             $redirectUrl = session()->getTempdata('redirect_after_login');
-            if ($redirectUrl) {
+            if ($redirectUrl)
+			{
                 return redirect()->to(site_url($redirectUrl));
             }
             return redirect()->to(site_url('rattrapage'));
         }
 
-        // Auto-login via cookie "remember_code"
-        $rememberCode = get_cookie('remember_code');
-        if ($rememberCode) {
-            $model = new TeachersModel();
-            $user  = $model->where('code', $rememberCode)->first();
+        // Auto-login via cookie "remember_token"
+		$rememberToken = get_cookie('remember_token');
 
-            if ($user) {
+		if ($rememberToken)
+		{
+			$hashRememberToken = hash('sha256', $rememberToken);
+            $model             = new TeachersModel();
+            $user              = $model->where('remember_token', $hashRememberToken)
+				                       ->where('remember_expires_at >', gmdate('Y-m-d H:i:s'))->first();
+
+            if ($user)
+			{
                 $this->startSessionForUser($user);
                 $redirectUrl = session()->getTempdata('redirect_after_login');
-                if ($redirectUrl) {
+                if ($redirectUrl)
+				{
                     return redirect()->to(site_url($redirectUrl));
                 }
                 return redirect()->to(site_url('rattrapage'));
@@ -66,21 +74,44 @@ class Auth extends BaseController
             'message' => session()->getFlashdata('message'),
         ]);
     }
+	private function updateToken($user,$model)
+	{
+		$remember_token  = bin2hex(random_bytes(16));
+		$date_expiration = time() + (60 * 60 * 24 * 30);
+		setcookie(
+			'remember_token',
+			$remember_token,
+			[
+				'expires'  => $date_expiration,
+				'path'     => '/',
+				'domain'   => '',
+				'secure'   => true,
+				'httponly' => true,
+				'samesite' => 'Lax',
+			]
+		);
+		$model->update($user['code'],
+							['remember_token' => hash('sha256', $remember_token),
+							'remember_expires_at' => gmdate('Y-m-d H:i:s', $date_expiration),
+							]);
+	}
 
-    public function isConnected() {
+    public function isConnected()
+	{
         $session = session();
-        if (!$session->get('connected')) {
+        if (!$session->get('connected'))
+		{
             return true;
         }
         return false;
     }
 
-    public function isDE() {
+    public function isDE()
+	{
         $session = session();
-        $role = $session->get('fonction');
-        if ($role !== 'DE') {
-            return true;
-        }
+        $role    = $session->get('fonction');
+
+        if ($role !== 'DE') { return true; }
         return false;
     }
 
@@ -135,22 +166,12 @@ class Auth extends BaseController
         $this->startSessionForUser($user);
 
         // "Se souvenir de moi"
-        if ($remember) {
-            setcookie(
-                'remember_code',
-                $user['code'],
-                [
-                    'expires'  => time() + (60 * 60 * 24 * 30),
-                    'path'     => '/',
-                    'domain'   => '',
-                    'secure'   => false,
-                    'httponly' => true,
-                    'samesite' => 'Lax',
-                ]
-            );
+        if ($remember)
+		{
+			$this->updateToken($user,$model);
         } else {
             // Supprimer le cookie
-            setcookie('remember_code', '', time() - 3600, '/');
+            setcookie('remember_token', '', time() - 3600, '/');
         }
 
         // Redirection intelligente après login
@@ -190,7 +211,7 @@ class Auth extends BaseController
             ]);
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new TeachersModel();
 
         $user = $model
             ->groupStart()
@@ -250,7 +271,7 @@ class Auth extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new TeachersModel();
         $user  = $model->where('reset_token', $token)->first();
 
         if (! $user) {
@@ -286,7 +307,7 @@ class Auth extends BaseController
             return redirect()->to(site_url('reinitialiser/' . $token));
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new TeachersModel();
         $user  = $model->where('reset_token', $token)->first();
 
         if (! $user) {
@@ -306,6 +327,8 @@ class Auth extends BaseController
             'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
             'reset_token'   => null,
             'reset_expires' => null,
+			'remember_token' => null,
+			'remember_expires_at' => null,
         ]);
 
         session()->setFlashdata('message', 'Mot de passe modifié, vous pouvez vous connecter.');
@@ -317,7 +340,13 @@ class Auth extends BaseController
      */
     public function logout()
     {
-        setcookie('remember_code', '', time() - 3600, '/');
+		$model = new TeachersModel();
+		$user  = $model->where('code', session()->get('code'))->first();
+		$model->update($user['code'], [
+			'remember_token' => null,
+			'remember_expires_at' => null,
+		]);
+        setcookie('remember_token', '', time() - 3600, '/');
         session()->destroy();
 
         return redirect()->to('/connecter');

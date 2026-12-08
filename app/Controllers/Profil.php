@@ -14,7 +14,7 @@ class Profil extends BaseController
     {
         helper(['form']);
 
-        $this->authController = new Auth();
+        $this->authController = new AuthController();
     }
 
     public function index()
