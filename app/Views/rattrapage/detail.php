@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>rattrapage<?= $this->endSection(); ?>
 
@@ -38,7 +39,7 @@ MySGRDS | Visionner Rattrapage
 
             <div class="info-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($rattrapage['coderessource']) ?> <?= esc($rattrapage['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($rattrapage['code_ressource']) ?> <?= esc($rattrapage['nom_ressource']) ?></div>
             </div>
 
             <div class="info-group">
@@ -66,7 +67,7 @@ MySGRDS | Visionner Rattrapage
             <div class="info-group-row">
                 <div class="info-group half">
                     <label>Type</label>
-                    <div class="info-value"><?= esc(ucfirst(strtolower($rattrapage['type_exam']))) ?></div>
+                    <div class="info-value"><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></div>
                 </div>
 
                 <div class="info-group half">

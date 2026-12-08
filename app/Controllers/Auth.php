@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\TeachersModel;
+use App\Models\EnseignantModel;
 use CodeIgniter\I18n\Time;
 use Config\Services;
 
@@ -47,8 +47,8 @@ class Auth extends BaseController
         // Auto-login via cookie "remember_code"
         $rememberCode = get_cookie('remember_code');
         if ($rememberCode) {
-            $model = new TeachersModel();
-            $user  = $model->where('code', $rememberCode)->first();
+            $model = new EnseignantModel();
+            $user  = $model->find($rememberCode);
 
             if ($user) {
                 $this->startSessionForUser($user);
@@ -115,17 +115,12 @@ class Auth extends BaseController
         $password = $this->request->getPost('password');
         $remember = $this->request->getPost('remember');
 
-        $model = new TeachersModel();
+        $model = new EnseignantModel();
 
         // Login par code OU par email
-        $user = $model
-            ->groupStart()
-                ->where('code', $username)
-                ->orWhere('email', $username)
-            ->groupEnd()
-            ->first();
+        $user = $model->getByCodeOrMail($username);
 
-        if (! $user || ! password_verify($password, $user['password'])) {
+        if (! $user || ! password_verify($password, $user['motdepasse'])) {
             return view('auth/login', [
                 'error' => 'Identifiant ou mot de passe incorrect.',
             ]);
@@ -190,14 +185,9 @@ class Auth extends BaseController
             ]);
         }
 
-        $model = new \App\Models\TeachersModel();
+        $model = new EnseignantModel();
 
-        $user = $model
-            ->groupStart()
-                ->where('code', $login)
-                ->orWhere('email', $login)
-            ->groupEnd()
-            ->first();
+        $user = $model->getByCodeOrMail($login);
 
         if (! $user) {
             return view('auth/forgot_password', [
@@ -208,9 +198,10 @@ class Auth extends BaseController
         $token   = bin2hex(random_bytes(16));
         $expires = Time::now()->addHours(1);
 
-        $model->update($user['code'], [
+        // reset_expires est casté en datetime dans le modèle : on passe l'objet Time, pas une chaîne
+        $model->modifier($user['code'], [
             'reset_token'   => $token,
-            'reset_expires' => $expires->toDateTimeString(),
+            'reset_expires' => $expires,
         ]);
 
         $emailService = Services::email();
@@ -250,8 +241,8 @@ class Auth extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-        $model = new \App\Models\TeachersModel();
-        $user  = $model->where('reset_token', $token)->first();
+        $model = new EnseignantModel();
+        $user  = $model->getByJeton($token);
 
         if (! $user) {
             session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
@@ -286,8 +277,8 @@ class Auth extends BaseController
             return redirect()->to(site_url('reinitialiser/' . $token));
         }
 
-        $model = new \App\Models\TeachersModel();
-        $user  = $model->where('reset_token', $token)->first();
+        $model = new EnseignantModel();
+        $user  = $model->getByJeton($token);
 
         if (! $user) {
             session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
@@ -302,8 +293,8 @@ class Auth extends BaseController
 
         $newPassword = $this->request->getPost('password');
 
-        $model->update($user['code'], [
-            'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
+        $model->modifier($user['code'], [
+            'motdepasse'    => password_hash($newPassword, PASSWORD_DEFAULT),
             'reset_token'   => null,
             'reset_expires' => null,
         ]);
