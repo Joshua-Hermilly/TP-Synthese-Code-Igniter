@@ -17,3 +17,15 @@ application/logs/*
 /vendor/
 
 .env
+
+.vs/slnx.sqlite
+.vs/tasks.vs.json
+.vs/VSWorkspaceState.json
+.vs/TP-Synthese-Code-Igniter/config/applicationhost.config
+.vs/TP-Synthese-Code-Igniter/FileContentIndex/*.vsidx
+.vs/TP-Synthese-Code-Igniter/v18/.wsuo
+.vs/TP-Synthese-Code-Igniter/v18/*.json
+.vs/TP-Synthese-Code-Igniter/v18/*.bin
+writable/debugbar/*.*.json
+writable/logs/*.log
+writable/session/*
