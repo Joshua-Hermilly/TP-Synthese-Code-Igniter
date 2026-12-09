@@ -217,7 +217,7 @@ class RattrapageController extends BaseController
             return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
         }
 
-        $id = (int) $id;
+        $id         = (int) $id;
         $rattrapage = $this->service->getRattrapageAvecDetails($id);
         if (! $rattrapage) 
         {
@@ -259,13 +259,8 @@ class RattrapageController extends BaseController
         return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
     }
 
-    private function donneesAjout(
-        array $ds,
-        int $perPage,
-        string $keyword,
-        $validation = null,
-        array $justifications = []
-    ): array {
+    private function donneesAjout(array $ds, int $perPage, string $keyword,$validation = null, array $justifications = [] ): array 
+    {
         $etudiants = $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $perPage, $keyword);
         $data = [
             'DSInformation' => [
@@ -284,20 +279,17 @@ class RattrapageController extends BaseController
             'types'    => TypeExam::pourSelect(),
         ];
 
-        if ($validation !== null) {
-            $data['validation'] = $validation;
+        if ($validation !== null) 
+        {
+            $data['validation' ] = $validation;
             $data['old_justify'] = $justifications;
         }
 
         return $data;
     }
 
-    private function donneesModification(
-        array $rattrapage,
-        int $perPage,
-        string $keyword,
-        $validation
-    ): array {
+    private function donneesModification(array $rattrapage, int $perPage, string $keyword, $validation): array 
+    {
         $etudiants = $this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], $perPage, $keyword);
 
         return [
