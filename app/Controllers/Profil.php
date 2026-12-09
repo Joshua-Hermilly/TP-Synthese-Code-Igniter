@@ -19,10 +19,6 @@ public function __construct()
 
 public function index()
 {
-    if ($this->authController->isConnected()) {
-        return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-    }
-
     $session = session();
     $code  = $session->get('code');
     $model = new EnseignantModel();
@@ -43,10 +39,6 @@ public function edit()
 {
     $session = session();
 
-    if ($this->authController->isConnected()) {
-        return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-    }
-
     $code  = $session->get('code');
     $model = new EnseignantModel();
 
@@ -65,10 +57,6 @@ public function edit()
 public function update()
 {
     $session = session();
-
-    if ($this->authController->isConnected()) {
-        return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-    }
 
     $code  = $session->get('code');
     $model = new EnseignantModel();
@@ -132,23 +120,12 @@ public function update()
 
 public function change_password()
 {
-    $session = session();
-
-    // Sécurité de base
-    if ($this->authController->isConnected()) {
-        return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-    }
-
     return view('profil/modifier_mdp');
 }
 
 public function save_password()
 {
     $session = session();
-
-    if ($this->authController->isConnected()) {
-        return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-    }
 
     $rules = [
         'current_password' => 'required',

@@ -15,9 +15,6 @@ class AuthController extends BaseController
 		$this->authService = Services::authentification();
 	}
 
-	/**
-     * Initialise la session pour un enseignant.
-     */
     private function startSessionForUser(array $user): void
     {
         $session = session();
@@ -32,9 +29,6 @@ class AuthController extends BaseController
         ]);
     }
 
-    /**
-     * Page de login + auto-login via cookie remember_token
-     */
     public function login()
     {
         helper(['form', 'cookie']);
@@ -99,37 +93,6 @@ class AuthController extends BaseController
 		$this->authService->majTokenRemember($user['code'], $remember_token, $date_expiration);
 	}
 
-    public function isConnected()
-	{
-        $session = session();
-        if (!$session->get('connected'))
-		{
-            return true;
-        }
-        return false;
-    }
-
-    public function isDE(): bool
-	{
-        $session = session();
-        $role    = $session->get('fonction');
-
-        if ($role !== 'DE') { return true; }
-        return false;
-    }
-
-    public function isENS(): bool
-    {
-        $session = session();
-        $role    = $session->get('fonction');
-
-        if ($role !== 'ENS') { return true; }
-        return false;
-    }
-
-    /**
-     * Traitement du formulaire de login
-     */
     public function doLogin()
     {
         helper(['form', 'cookie']);
@@ -165,11 +128,9 @@ class AuthController extends BaseController
 			$this->updateToken($user);
         } else
 		{
-            // Supprimer le cookie
             setcookie('remember_token', '', time() - 3600, '/');
         }
-
-        // Redirection intelligente après login
+		
         $redirectUrl = session()->getTempdata('redirect_after_login');
         if ($redirectUrl)
 		{
