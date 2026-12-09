@@ -53,7 +53,7 @@ class DS extends BaseController
 
         // Rattrapages passés -> TERMINE, puis les DS concernés suivent
         model(RattrapageModel::class)->majEtats();
-        $this->dsModel->majEtatsParDate();
+        $this->dsModel->majEtats();
 
         $perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 

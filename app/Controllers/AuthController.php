@@ -150,7 +150,7 @@ class AuthController extends BaseController
 
         // Login par code OU par email
         $user = $model->getByCodeOrMail($username);
-
+    
         if (! $user || ! password_verify($password, $user['motdepasse'])) {
             return view('auth/login', [
                 'error' => 'Identifiant ou mot de passe incorrect.',
@@ -315,7 +315,7 @@ class AuthController extends BaseController
         $newPassword = $this->request->getPost('password');
 
         $model->modifier($user['code'], [
-            'motdepasse'    => password_hash($newPassword, PASSWORD_DEFAULT),
+            'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
             'reset_token'   => null,
             'reset_expires' => null,
 			'remember_token' => null,
