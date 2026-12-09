@@ -125,9 +125,7 @@ class Notifier
         {
             return true;
         }
-
-        log_message('error', 'Échec de l\'envoi du mail à {to} : {debug}', ['to' => $to, 'debug' => $email->printDebugger(['headers'])]);
-
+		
         return false;
     }
 }
