@@ -81,11 +81,6 @@ class ProfilService
 	/*----------------------------------*/
 	/* ENSEIGNANTS ( DE )               */
 	/*----------------------------------*/
-	/**
-	 * Crée l'enseignant avec un mot de passe aléatoire (inconnu de tous)
-	 * et un jeton qui lui servira à définir son propre mot de passe.
-	 * Retourne le jeton, ou null si l'insertion a échoué.
-	 */
 	public function creerEnseignant(array $infos): ?string
 	{
 		$jeton = bin2hex(random_bytes(16));
@@ -140,7 +135,6 @@ class ProfilService
 	/*----------------------------------*/
 	public function remplacerRessources(string $code, array $codesRessources): bool
 	{
-		// On ne garde que les codes qui existent vraiment
 		$codesValides = array_intersect($codesRessources, $this->ressourceModel->getCodes());
 
 		return $this->enseignantModel->remplacerRessources($code, $codesValides);

@@ -119,11 +119,7 @@ class Auth extends BaseController
 
         // Login par code OU par email
         $user = $model->getByCodeOrMail($username);
-<<<<<<< HEAD
-
-=======
-    
->>>>>>> d55261054603dbfd178acf79a0304926b999031d
+        
         if (! $user || ! password_verify($password, $user['motdepasse'])) {
             return view('auth/login', [
                 'error' => 'Identifiant ou mot de passe incorrect.',
