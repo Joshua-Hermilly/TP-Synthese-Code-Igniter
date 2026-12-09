@@ -27,22 +27,16 @@ class DsServices extends BaseService
 	private EtudiantModel   $etudiantModel;
 	private AbsenceModel    $absenceModel;
 
-	public function __construct(
-		?SemestreModel   $semestreModel   = null,
-		?RessourceModel  $ressourceModel  = null,
-		?EnseignantModel $enseignantModel = null,
-		?DsModel         $dsModel         = null,
-		?EtudiantModel   $etudiantModel   = null,
-		?AbsenceModel    $absenceModel    = null ) 
+	public function __construct() 
 	{
 		parent::__construct();
 
-		$this->semestreModel   = $semestreModel   ?? model(  SemestreModel::class);
-		$this->ressourceModel  = $ressourceModel  ?? model( RessourceModel::class);
-		$this->enseignantModel = $enseignantModel ?? model(EnseignantModel::class);
-		$this->dsModel         = $dsModel         ?? model(        DsModel::class);
-		$this->etudiantModel   = $etudiantModel   ?? model(  EtudiantModel::class);
-		$this->absenceModel    = $absenceModel    ?? model(   AbsenceModel::class);
+		$this->semestreModel   = new   SemestreModel();
+		$this->ressourceModel  = new  RessourceModel();
+		$this->enseignantModel = new EnseignantModel();
+		$this->dsModel         = new         DsModel();
+		$this->etudiantModel   = new   EtudiantModel();
+		$this->absenceModel    = new    AbsenceModel();
 	}
 
 	/*---------------------------------------------------*/
