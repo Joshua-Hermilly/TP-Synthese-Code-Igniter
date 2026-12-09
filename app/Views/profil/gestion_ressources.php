@@ -12,7 +12,7 @@
 
 <?php if(session()->getFlashdata('message')): ?>
 <div class="alert alert-success">
-    <?= session()->getFlashdata('message') ?>
+    <?= esc(session()->getFlashdata('message')) ?>
 </div>
 <?php endif; ?>
 
@@ -28,20 +28,18 @@
     </select>
 </div>
 
-<form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form">
+<form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form"
+      data-url-ressources="<?= site_url('profil/getResourcesBySemester') ?>"
+      data-ressources="<?= esc(json_encode($enseignantRessource), 'attr') ?>">
+
+    <ul id="resources-list"></ul>
+
     <button type="submit" class="btn btn-primary">Enregistrer</button>
 </form>
 
 <?= $this->endSection() ?>
 
+
 <?= $this->section('scripts') ?>
-
-<script>
-    document.body.setAttribute('data-base-url', '<?= base_url() ?>');
-    const enseignantRessource = <?= json_encode($enseignantRessource) ?>;
-</script>
-
-<script src="<?= base_url('assets/js/gestion-ressources.js') ?>"></script>
-
-
+    <script src="<?= base_url('assets/js/gestion-ressources.js') ?>"></script>
 <?= $this->endSection() ?>
