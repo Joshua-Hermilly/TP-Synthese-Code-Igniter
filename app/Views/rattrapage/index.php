@@ -8,6 +8,7 @@ Liste des Rattrapages
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-index.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -88,40 +89,44 @@ MySGRDS | Rattrapage
             <tbody>
                 <?php if (!empty($rattrapagesList)): ?>
                     <?php foreach ($rattrapagesList as $rattrapage): ?>
-                        <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($rattrapage['code_ressource']) ?></td>
-                            <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
-                            <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></td>
-                            <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></td>
-                            <td><?= esc(substr($rattrapage['heure_debut'], 0, 5)) ?></td>
-                            <td><?= esc($rattrapage['duree_formatee']) ?></td>
-                            <td><?= esc($rattrapage['salle']) ?></td>
-                            <td><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></td>
+                        <?php
+                        $lien = base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']);
+
+                        switch ($rattrapage['etat'])
+                        {
+                            case 'PREVU':
+                                $etatTexte = 'Prévu';
+                                $etatClass = 'etat-prevu';
+                                break;
+                            case 'REFUSE':
+                                $etatTexte = 'Annulé';
+                                $etatClass = 'etat-refuse';
+                                break;
+                            case 'TERMINE':
+                                $etatTexte = 'Terminé';
+                                $etatClass = 'etat-termine';
+                                break;
+                            case 'EN ATTENTE':
+                            default:
+                                $etatTexte = 'En attente';
+                                $etatClass = 'etat-en-attente';
+                                break;
+                        }
+                        ?>
+                        <!-- Chaque cellule est un lien : toute la ligne est cliquable sans JS -->
+                        <tr class="ligne-cliquable">
+                            <td><a href="<?= $lien ?>"><?= esc($rattrapage['code_ressource']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(substr($rattrapage['heure_debut'], 0, 5)) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($rattrapage['duree_formatee']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($rattrapage['salle']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></a></td>
                             <td>
-                                <?php
-                                switch ($rattrapage['etat']) {
-                                    case 'PREVU':
-                                        $etatTexte = 'Prévu';
-                                        $etatClass = 'etat-prevu';
-                                        break;
-                                    case 'REFUSE':
-                                        $etatTexte = 'Annulé';
-                                        $etatClass = 'etat-refuse';
-                                        break;
-                                    case 'TERMINE':
-                                        $etatTexte = 'Terminé';
-                                        $etatClass = 'etat-termine';
-                                        break;
-                                    case 'EN ATTENTE':
-                                    default:
-                                        $etatTexte = 'En attente';
-                                        $etatClass = 'etat-en-attente';
-                                        break;
-                                }
-                                ?>
-                                <span class="etat-badge <?= $etatClass ?>">
-                                    <?= esc($etatTexte) ?>
-                                </span>
+                                <a href="<?= $lien ?>">
+                                    <span class="etat-badge <?= $etatClass ?>"><?= esc($etatTexte) ?></span>
+                                </a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -150,9 +155,5 @@ MySGRDS | Rattrapage
     </div>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/rattrapage-index.js') ?>"></script>
 <?= $this->endSection() ?>
 

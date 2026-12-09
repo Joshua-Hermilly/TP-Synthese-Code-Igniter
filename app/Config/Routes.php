@@ -59,5 +59,6 @@ $routes->post('rattrapage/sauvegarder/(:num)', 'RattrapageController::save/$1');
 $routes->get('rattrapage/detail/(:num)', 'RattrapageController::detail/$1');
 $routes->get('rattrapage/modifier/(:num)', 'RattrapageController::modifier/$1');
 $routes->post('rattrapage/modifier/(:num)', 'RattrapageController::update/$1');
-$routes->get('rattrapage/refuser/(:num)', 'RattrapageController::refuser/$1');
+$routes->get('rattrapage/annuler/(:num)', 'RattrapageController::confirmerAnnulation/$1');
+$routes->post('rattrapage/refuser/(:num)', 'RattrapageController::refuser/$1');
 
