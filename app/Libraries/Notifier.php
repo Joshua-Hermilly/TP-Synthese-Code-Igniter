@@ -4,12 +4,6 @@ namespace App\Libraries;
 
 class Notifier
 {
-    /**
-     * Prévient l'enseignant qu'un DS a été créé.
-     *
-     * @param array    $ds      id, date_ds, ressource_code, type_exam, duree_minutes
-     * @param string[] $absents noms des étudiants absents
-     */
     public function notifierNouveauDs(?string $to, string $prenom, array $ds, array $absents): bool
     {
         $message = '<p>Bonjour ' . esc($prenom) . ',</p>'

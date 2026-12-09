@@ -6,7 +6,7 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = 'mysgrds@gmail.com';
+    public string $fromEmail  = '';
     public string $fromName   = 'MYSGRDS Support';
     public string $recipients = '';
 
