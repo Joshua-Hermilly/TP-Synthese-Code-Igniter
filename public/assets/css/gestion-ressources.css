@@ -1,9 +1,11 @@
-.form-group {
+.form-group
+{
     width: 300px;
     margin-bottom: 25px;
 }
 
-label {
+label
+{
     font-weight: 600;
     display: block;
     margin-bottom: 6px;
@@ -12,7 +14,8 @@ label {
     font-size: 1.1rem;
 }
 
-select.form-select {
+select.form-select
+{
     width: 100%;
     padding: 8px 12px;
     border-radius: 8px;
@@ -24,12 +27,14 @@ select.form-select {
     transition: border-color 0.3s;
 }
 
-select.form-select:focus {
+select.form-select:focus
+{
     border-color: var(--secondary-color, #FF9800);
     outline: none;
 }
 
-#resources-list {
+#resources-list
+{
     list-style: none;
     padding-left: 0;
     max-width: 400px;
@@ -40,7 +45,8 @@ select.form-select:focus {
     font-family: 'Itim', cursive;
 }
 
-#resources-list li {
+#resources-list li
+{
     padding: 10px 15px;
     border-bottom: 1px solid #eee;
     font-size: 1.1rem;
@@ -49,18 +55,21 @@ select.form-select:focus {
     align-items: center;
 }
 
-#resources-list li:last-child {
+#resources-list li:last-child
+{
     border-bottom: none;
 }
 
-#resources-list li label {
+#resources-list li label
+{
     cursor: pointer;
     width: 100%;
     display: flex;
     align-items: center;
 }
 
-input[type="checkbox"] {
+input[type="checkbox"]
+{
     width: 20px;
     height: 20px;
     margin-right: 12px;
@@ -68,7 +77,8 @@ input[type="checkbox"] {
     accent-color: var(--button-color, #5ABD89);
 }
 
-.btn-primary {
+.btn-primary
+{
     background-color: var(--button-color, #5ABD89);
     border: none;
     color: white;
@@ -85,11 +95,13 @@ input[type="checkbox"] {
     margin: 0 auto;
 }
 
-.btn-primary:hover {
+.btn-primary:hover
+{
     background-color: var(--button-hover, #45a049);
 }
 
-.alert-success {
+.alert-success
+{
     max-width: 400px;
     margin: 0 auto 25px;
     padding: 10px 15px;
@@ -101,19 +113,21 @@ input[type="checkbox"] {
     text-align: center;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px)
+{
     .form-group,
     #resources-list,
-    .btn-primary {
+    .btn-primary
+    {
         width: 100%;
         max-width: 100%;
     }
-
-    #resources-list li {
+    #resources-list li
+    {
         font-size: 1rem;
     }
-
-    .btn-primary {
+    .btn-primary
+    {
         padding: 12px 20px;
         font-size: 1.2rem;
     }
