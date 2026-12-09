@@ -13,23 +13,22 @@ $routes->post('connecter', 'Auth::doLogin');
 
 $routes->get('deconnecter', 'Auth::logout');
 
-// Profile
-$routes->get('profil', 'Profil::index');
-$routes->post('profil', 'Profil::update');
+// Profil
+$routes->get('profil', 'ProfilController::afficher');
+$routes->post('profil', 'ProfilController::mettreAJour');
 
-$routes->get('profil/modifier', 'Profil::edit');
-$routes->post('profil/mettre-a-jour', 'Profil::update');
+$routes->get('profil/modifier', 'ProfilController::modifier');
+$routes->post('profil/mettre-a-jour', 'ProfilController::mettreAJour');
 
-$routes->get('profil/modifier-mot-de-passe', 'Profil::change_password');
-$routes->post('profil/sauvegarder', 'Profil::save_password');
+$routes->get('profil/modifier-mot-de-passe', 'ProfilController::modifierMotDePasse');
+$routes->post('profil/sauvegarder', 'ProfilController::sauvegarderMotDePasse');
 
-$routes->get('profil/creer-enseignant', 'Profil::create_teacher');
-$routes->post('profil/sauvegarder-enseignant', 'Profil::store_teacher');
+$routes->get('profil/creer-enseignant', 'ProfilController::creerEnseignant');
+$routes->post('profil/sauvegarder-enseignant', 'ProfilController::sauvegarderEnseignant');
 
-$routes->get('profil/gestion-ressources', 'Profil::gestionRessources');
-$routes->post('profil/update-ressources', 'Profil::updateRessources');
-$routes->get('profil/getResourcesBySemester', 'Profil::getResourcesBySemester');
-
+$routes->get('profil/gestion-ressources', 'ProfilController::gererRessources');
+$routes->post('profil/update-ressources', 'ProfilController::mettreAJourRessources');
+$routes->get('profil/getResourcesBySemester', 'ProfilController::getRessourcesParSemestre');
 
 // Mot de passe oublié
 $routes->get('mot-de-passe-oublie', 'Auth::forgotPassword');
