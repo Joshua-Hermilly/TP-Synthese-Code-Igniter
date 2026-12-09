@@ -4,11 +4,6 @@ namespace App\Libraries;
 
 use CodeIgniter\Email\Email;
 
-/**
- * Centralise l'envoi des e-mails de l'application.
- * Les méthodes ne produisent aucune sortie : elles renvoient true/false
- * et c'est au contrôleur de décider quoi afficher à l'utilisateur.
- */
 class Notifier
 {
     public function __construct(private Email $email)
@@ -106,20 +101,22 @@ class Notifier
         );
     }
 
-    /** Point d'envoi unique : pas d'echo, on journalise et on renvoie un booléen. */
     private function envoyer(?string $to, string $sujet, string $vue, array $data): bool
     {
-        if (empty($to)) {
+        if (empty($to))
+        {
             log_message('error', 'Envoi du mail "{sujet}" impossible : destinataire vide.', ['sujet' => $sujet]);
             return false;
         }
 
-        $this->email->clear();   // important : on réutilise l'instance dans les boucles
+        // On réutilise l'instance dans les boucles : il faut la vider avant chaque envoi
+        $this->email->clear();
         $this->email->setTo($to);
         $this->email->setSubject($sujet);
         $this->email->setMessage(view($vue, $data));
 
-        if ($this->email->send(false)) {
+        if ($this->email->send(false))
+        {
             return true;
         }
 

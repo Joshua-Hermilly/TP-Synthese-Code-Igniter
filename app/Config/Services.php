@@ -21,7 +21,8 @@ class Services extends BaseService
 {
     public static function notifier(bool $getShared = true): \App\Libraries\Notifier
 	{
-		if ($getShared) {
+		if ($getShared)
+		{
 			return static::getSharedInstance('notifier');
 		}
 		return new \App\Libraries\Notifier(static::email());

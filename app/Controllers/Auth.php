@@ -205,8 +205,8 @@ class Auth extends BaseController
 
         $resetLink = site_url('reinitialiser/' . $token);
 
-        // Envoi via le Notifier (le HTML est dans app/Views/emails/reinitialisation_mdp.php)
-        if (! service('notifier')->notifierReinitialisationMdp($user, $resetLink)) {
+        if (! service('notifier')->notifierReinitialisationMdp($user, $resetLink))
+        {
             return view('auth/forgot_password', [
                 'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
             ]);

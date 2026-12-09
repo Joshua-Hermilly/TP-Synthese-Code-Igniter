@@ -203,10 +203,10 @@ class DS extends BaseController
         $this->absentModel->remplacerPourDs($dsId, $absents, $justifies);
         $this->dsModel->recalculerEtat($dsId);
 
-        // Mail à l'enseignant via le Notifier (le HTML est dans app/Views/emails/nouveau_ds.php)
+        // Mail à l'enseignant
         $enseignant = $this->teacherModel->find($teacherCode);
 
-        $mailOk = service('notifier')->notifierNouveauDs(
+        service('notifier')->notifierNouveauDs(
             $enseignant['email'] ?? null,
             $enseignant['prenom'] ?? '',
             [
@@ -219,10 +219,7 @@ class DS extends BaseController
             $this->studentModel->getNomsComplets($absents)
         );
 
-        return $this->redirectionAvecAvertissementMail(
-            redirect()->to('ds/detail/' . $dsId)->with('success', 'DS ajouté avec succès'),
-            $mailOk
-        );
+        return redirect()->to('ds/detail/' . $dsId)->with('success', 'DS ajouté avec succès');
     }
 
     /**
@@ -322,8 +319,8 @@ class DS extends BaseController
         $this->absentModel->remplacerPourDs($id, $absents, $justifies);
         $this->dsModel->recalculerEtat($id);
 
-        // Mail à l'enseignant via le Notifier (le HTML est dans app/Views/emails/ds_modifie.php)
-        $mailOk = service('notifier')->notifierDsModifie(
+        // Mail à l'enseignant
+        service('notifier')->notifierDsModifie(
             $ds['enseignant_email'] ?? null,
             $ds['enseignant_prenom'] ?? '',
             ['date_ds' => $ds['date_ds']],
@@ -336,10 +333,7 @@ class DS extends BaseController
             $this->studentModel->getNomsComplets($absents)
         );
 
-        return $this->redirectionAvecAvertissementMail(
-            redirect()->to('ds/detail/' . $id)->with('success', 'DS modifié avec succès'),
-            $mailOk
-        );
+        return redirect()->to('ds/detail/' . $id)->with('success', 'DS modifié avec succès');
     }
 
     /**
@@ -432,19 +426,6 @@ class DS extends BaseController
         $students = $this->studentModel->getEtudiantsDuSemestrePourAjax($semester, $keyword);
 
         return $this->response->setJSON($students);
-    }
-
-    /**
-     * Ajoute un message flash "warning" si l'e-mail n'a pas pu être envoyé.
-     */
-    private function redirectionAvecAvertissementMail(\CodeIgniter\HTTP\RedirectResponse $redirect, bool $mailOk)
-    {
-        if ($mailOk)
-        {
-            return $redirect;
-        }
-
-        return $redirect->with('warning', "L'opération a réussi mais l'e-mail à l'enseignant n'a pas pu être envoyé.");
     }
 
     /**

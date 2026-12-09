@@ -137,9 +137,7 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
 		}
 
-		return $this->redirectionAvecAvertissementMail(
-			redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès')
-		);
+		return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
 	}
 
 	public function refuser($id)
@@ -161,9 +159,7 @@ class RattrapageController extends BaseController
 
 		$this->service->refuser($rattrapage);
 
-		return $this->redirectionAvecAvertissementMail(
-			redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.')
-		);
+		return redirect()->to('rattrapage')->with('success', 'Rattrapage annulé avec succès.');
 	}
 
 	public function detail($id)
@@ -269,24 +265,7 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
 		}
 
-		return $this->redirectionAvecAvertissementMail(
-			redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès')
-		);
-	}
-
-	/**
-	 * Ajoute un message flash "warning" si des e-mails n'ont pas pu être envoyés
-	 * lors de la dernière opération du service.
-	 */
-	private function redirectionAvecAvertissementMail(\CodeIgniter\HTTP\RedirectResponse $redirect)
-	{
-		$echecs = $this->service->getEchecsMail();
-		if ($echecs === 0)
-		{
-			return $redirect;
-		}
-
-		return $redirect->with('warning', $echecs . " e-mail(s) n'ont pas pu être envoyés. Consultez les logs.");
+		return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
 	}
 
 	private function donneesAjout(array $ds, int $perPage, string $keyword,$validation = null, array $justifications = [] ): array 

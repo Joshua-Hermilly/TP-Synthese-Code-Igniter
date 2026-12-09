@@ -8,7 +8,6 @@ use App\Models\AbsenceModel;
 use App\Models\DsModel;
 use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
-use App\Libraries\Notifier;
 use CodeIgniter\Pager\Pager;
 use DateInterval;
 use DateTime;
@@ -19,18 +18,6 @@ class RattrapageService extends BaseService
 	private DsModel $dsModel;
 	private AbsenceModel $absenceModel;
 	private EtudiantModel $etudiantModel;
-
-	/** Nombre d'e-mails non envoyés lors de la dernière opération (creer / refuser / modifier). */
-	private int $echecsMail = 0;
-
-	/**
-	 * Nombre d'e-mails qui n'ont pas pu être envoyés lors de la dernière opération.
-	 * Le contrôleur s'en sert pour avertir l'utilisateur.
-	 */
-	public function getEchecsMail(): int
-	{
-		return $this->echecsMail;
-	}
 
 	public function __construct()
 	{
@@ -123,12 +110,7 @@ class RattrapageService extends BaseService
 		$this->absenceModel->convoquer($idRattrapage, (int) $ds['id_ds'], $codesConvoques);
 		$this->dsModel->recalculerEtat((int) $ds['id_ds']);
 		$this->notifierCreation($idRattrapage, $ds, $donnees);
-
-		// On ne marque le rattrapage "mail envoyé" que si tous les mails sont partis
-		if ($this->echecsMail === 0)
-		{
-			$this->rattrapageModel->marquerMailEnvoye($idRattrapage);
-		}
+		$this->rattrapageModel->marquerMailEnvoye($idRattrapage);
 
 		return $idRattrapage;
 	}
@@ -142,18 +124,11 @@ class RattrapageService extends BaseService
 		$this->absenceModel->deconvoquer($idRattrapage);
 		$this->dsModel->recalculerEtat((int) $rattrapage['id_ds']);
 
-		// Mails aux anciens convoqués (le HTML est dans app/Views/emails/rattrapage_annule.php)
-		$this->echecsMail = 0;
-		$notifier = $this->notifier();
-
 		foreach ($convoques as $etudiant)
 		{
 			if (empty($etudiant['email'])) continue;
 
-			if (! $notifier->notifierRattrapageAnnule($etudiant, $rattrapage))
-			{
-				$this->echecsMail++;
-			}
+			service('notifier')->notifierRattrapageAnnule($etudiant, $rattrapage);
 		}
 	}
 
@@ -178,49 +153,30 @@ class RattrapageService extends BaseService
 		return true;
 	}
 
-	/**
-	 * Mails aux convoqués d'un nouveau rattrapage (le HTML est dans app/Views/emails/rattrapage_nouveau.php)
-	 */
 	private function notifierCreation(int $idRattrapage, array $ds, array $donnees): void
 	{
-		$this->echecsMail = 0;
-		$notifier = $this->notifier();
-		$details  = $this->detailsRattrapage($donnees);
+		$details = $this->detailsRattrapage($donnees);
 
 		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant)
 		{
 			if (empty($etudiant['email'])) continue;
 
-			if (! $notifier->notifierNouveauRattrapage($etudiant, $ds, $details))
-			{
-				$this->echecsMail++;
-			}
+			service('notifier')->notifierNouveauRattrapage($etudiant, $ds, $details);
 		}
 	}
 
-	/**
-	 * Mails aux convoqués d'un rattrapage modifié (le HTML est dans app/Views/emails/rattrapage_modifie.php)
-	 */
 	private function notifierModification(int $idRattrapage, array $rattrapage, array $donnees): void
 	{
-		$this->echecsMail = 0;
-		$notifier = $this->notifier();
-		$details  = $this->detailsRattrapage($donnees, $rattrapage['code_ressource'] . ' ' . $rattrapage['nom_ressource']);
+		$details = $this->detailsRattrapage($donnees, $rattrapage['code_ressource'] . ' ' . $rattrapage['nom_ressource']);
 
 		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant)
 		{
 			if (empty($etudiant['email'])) continue;
 
-			if (! $notifier->notifierRattrapageModifie($etudiant, $details))
-			{
-				$this->echecsMail++;
-			}
+			service('notifier')->notifierRattrapageModifie($etudiant, $details);
 		}
 	}
 
-	/**
-	 * Détails du rattrapage (depuis le formulaire) dans le format attendu par les vues de mail
-	 */
 	private function detailsRattrapage(array $donnees, ?string $ressource = null): array
 	{
 		return [
@@ -231,10 +187,5 @@ class RattrapageService extends BaseService
 			'salle'     => $donnees['room'    ],
 			'type'      => TypeExam::from($donnees['type'])->libelle(),
 		];
-	}
-
-	private function notifier(): Notifier
-	{
-		return service('notifier');
 	}
 }

@@ -100,10 +100,6 @@ if ($session->get('connected')) {
         <?php if (session()->getFlashdata('error')): ?>
             alert('<?= addslashes(session()->getFlashdata('error')) ?>');
         <?php endif; ?>
-        // Avertissements (ex. : e-mails non envoyés)
-        <?php if (session()->getFlashdata('warning')): ?>
-            alert('<?= addslashes(session()->getFlashdata('warning')) ?>');
-        <?php endif; ?>
     </script>
     
     <?= $this->renderSection('scripts') ?>
