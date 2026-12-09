@@ -34,12 +34,16 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		$routes->get('modifier-mot-de-passe', 'ProfilController::modifierMotDePasse');
 		$routes->post('sauvegarder', 'ProfilController::sauvegarderMotDePasse');
 
-		$routes->get('creer-enseignant', 'ProfilController::creerEnseignant');
-		$routes->post('sauvegarder-enseignant', 'ProfilController::sauvegarderEnseignant');
-
 		$routes->get('gestion-ressources', 'ProfilController::gererRessources');
 		$routes->post('update-ressources', 'ProfilController::mettreAJourRessources');
 		$routes->get('getResourcesBySemester', 'ProfilController::getRessourcesParSemestre');
+
+		$routes->group('', ['filter' => 'estDE'], function ($routes)
+		{
+			$routes->get('creer-enseignant', 'ProfilController::creerEnseignant');
+			$routes->post('sauvegarder-enseignant', 'ProfilController::sauvegarderEnseignant');
+		});
+
 	});
 
 	$routes->group('ds', function ($routes)

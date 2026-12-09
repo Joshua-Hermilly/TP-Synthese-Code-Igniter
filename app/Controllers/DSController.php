@@ -2,20 +2,17 @@
 
 namespace App\Controllers;
 
-use App\Controllers\BaseController;
 use App\Enums\TypeExam;
 use App\Services\DsServices;
 
 class DsController extends BaseController
 {
-	protected Auth       $authController;
 	protected DsServices $dsService;
 
 	public function __construct()
 	{
 		helper(['form']);
 
-		$this->authController = new Auth();
 		$this->dsService      = new DsServices();
 
 		session()->set('role', $this->dsService->fonctionEnseignant(session()->get('code') ?? ''));
@@ -26,11 +23,6 @@ class DsController extends BaseController
 	 */
 	public function index()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		$this->dsService->majEtats();
 
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
@@ -58,12 +50,6 @@ class DsController extends BaseController
 	 */
 	public function detail($id = null)
 	{
-		if ($this->authController->isConnected())
-		{
-			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		if (! $id)
 		{
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
@@ -91,15 +77,6 @@ class DsController extends BaseController
 	 */
 	public function ajout()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
 
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
@@ -120,16 +97,6 @@ class DsController extends BaseController
 	 */
 	public function save()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		if (! $this->validate($this->dsService->reglesAjout()))
 		{
 			return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -149,16 +116,6 @@ class DsController extends BaseController
 	 */
 	public function modifier($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
 		if (! $ds)
 		{
@@ -176,15 +133,6 @@ class DsController extends BaseController
 	 */
 	public function update($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
 		if (! $ds)
 		{
@@ -212,15 +160,6 @@ class DsController extends BaseController
 	 */
 	public function validerRattrapage($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		// TODO: Implémenter la validation de rattrapage
 		return redirect()->to('ds/detail/' . $id)->with('success', 'Rattrapage validé');
 	}
@@ -230,16 +169,6 @@ class DsController extends BaseController
 	 */
 	public function refuserRattrapage($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isENS())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		if (! $id)
 		{
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
