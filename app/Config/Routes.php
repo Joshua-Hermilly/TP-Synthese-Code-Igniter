@@ -38,17 +38,17 @@ $routes->get('reinitialiser/(:segment)', 'Auth::resetPassword/$1');
 $routes->post('reinitialiser/(:segment)', 'Auth::doResetPassword/$1');
 
 // DS
-$routes->get('ds', 'DS::index');
-$routes->get('ds/ajouter', 'DS::ajout');
-$routes->post('ds/sauvegarder', 'DS::save');
-$routes->get('ds/detail/(:num)', 'DS::detail/$1');
-$routes->get('ds/valider/(:num)', 'DS::validerRattrapage/$1');
-$routes->get('ds/refuser/(:num)', 'DS::refuserRattrapage/$1');
-$routes->get('ds/modifier/(:num)', 'DS::modifier/$1');
-$routes->post('ds/modifier/(:num)', 'DS::update/$1');
-$routes->get('ds/getResourcesBySemester', 'DS::getResourcesBySemester');
-$routes->get('ds/getTeachersByResource', 'DS::getTeachersByResource');
-$routes->get('ds/getStudentsBySemester', 'DS::getStudentsBySemester');
+$routes->get('ds', 'DsController::index');
+$routes->get('ds/ajouter', 'DsController::ajout');
+$routes->post('ds/sauvegarder', 'DsController::save');
+$routes->get('ds/detail/(:num)', 'DsController::detail/$1');
+$routes->get('ds/valider/(:num)', 'DsController::validerRattrapage/$1');
+$routes->get('ds/refuser/(:num)', 'DsController::refuserRattrapage/$1');
+$routes->get('ds/modifier/(:num)', 'DsController::modifier/$1');
+$routes->post('ds/modifier/(:num)', 'DsController::update/$1');
+$routes->get('ds/getResourcesBySemester', 'DsController::getResourcesBySemester');
+$routes->get('ds/getTeachersByResource', 'DsController::getTeachersByResource');
+$routes->get('ds/getStudentsBySemester', 'DsController::getStudentsBySemester');
 
 
 // Rattrapage
