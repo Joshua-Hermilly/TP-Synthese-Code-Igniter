@@ -25,6 +25,6 @@ class Services extends BaseService
 		{
 			return static::getSharedInstance('notifier');
 		}
-		return new \App\Libraries\Notifier(static::email());
+		return new \App\Libraries\Notifier();
 	}
 }

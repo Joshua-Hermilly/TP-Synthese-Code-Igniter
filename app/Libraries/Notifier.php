@@ -2,14 +2,8 @@
 
 namespace App\Libraries;
 
-use CodeIgniter\Email\Email;
-
 class Notifier
 {
-    public function __construct(private Email $email)
-    {
-    }
-
     /**
      * Prévient l'enseignant qu'un DS a été créé.
      *
@@ -34,7 +28,12 @@ class Notifier
      */
     public function notifierDsModifie(?string $to, string $nom, array $ancienDs, array $nouveauDs, array $absents): bool
     {
-        return $this->envoyer($to, 'DS modifié', 'emails/ds_modifie', compact('nom', 'ancienDs', 'nouveauDs', 'absents'));
+        return $this->envoyer($to, 'DS modifié', 'emails/ds_modifie', [
+            'nom'       => $nom,
+            'ancienDs'  => $ancienDs,
+            'nouveauDs' => $nouveauDs,
+            'absents'   => $absents,
+        ]);
     }
 
     /**
@@ -46,12 +45,11 @@ class Notifier
      */
     public function notifierNouveauRattrapage(array $etudiant, array $ds, array $rattrapage): bool
     {
-        return $this->envoyer(
-            $etudiant['email'],
-            'Nouveau rattrapage le ' . $rattrapage['date'],
-            'emails/rattrapage_nouveau',
-            compact('etudiant', 'ds', 'rattrapage')
-        );
+        return $this->envoyer($etudiant['email'], 'Nouveau rattrapage le ' . $rattrapage['date'], 'emails/rattrapage_nouveau', [
+            'etudiant'   => $etudiant,
+            'ds'         => $ds,
+            'rattrapage' => $rattrapage,
+        ]);
     }
 
     /**
@@ -62,12 +60,10 @@ class Notifier
      */
     public function notifierRattrapageAnnule(array $etudiant, array $rattrapage): bool
     {
-        return $this->envoyer(
-            $etudiant['email'],
-            'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'],
-            'emails/rattrapage_annule',
-            compact('etudiant', 'rattrapage')
-        );
+        return $this->envoyer($etudiant['email'], 'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'], 'emails/rattrapage_annule', [
+            'etudiant'   => $etudiant,
+            'rattrapage' => $rattrapage,
+        ]);
     }
 
     /**
@@ -78,12 +74,10 @@ class Notifier
      */
     public function notifierRattrapageModifie(array $etudiant, array $rattrapage): bool
     {
-        return $this->envoyer(
-            $etudiant['email'],
-            'Modification du rattrapage le ' . $rattrapage['date'],
-            'emails/rattrapage_modifie',
-            compact('etudiant', 'rattrapage')
-        );
+        return $this->envoyer($etudiant['email'], 'Modification du rattrapage le ' . $rattrapage['date'], 'emails/rattrapage_modifie', [
+            'etudiant'   => $etudiant,
+            'rattrapage' => $rattrapage,
+        ]);
     }
 
     /**
@@ -93,37 +87,29 @@ class Notifier
      */
     public function notifierReinitialisationMdp(array $utilisateur, string $lien): bool
     {
-        return $this->envoyer(
-            $utilisateur['email'],
-            'Réinitialisation de votre mot de passe',
-            'emails/reinitialisation_mdp',
-            compact('utilisateur', 'lien')
-        );
+        return $this->envoyer($utilisateur['email'], 'Réinitialisation de votre mot de passe', 'emails/reinitialisation_mdp', [
+            'utilisateur' => $utilisateur,
+            'lien'        => $lien,
+        ]);
     }
 
     private function envoyer(?string $to, string $sujet, string $vue, array $data): bool
     {
         if (empty($to))
         {
-            log_message('error', 'Envoi du mail "{sujet}" impossible : destinataire vide.', ['sujet' => $sujet]);
             return false;
         }
 
-        // On réutilise l'instance dans les boucles : il faut la vider avant chaque envoi
-        $this->email->clear();
-        $this->email->setTo($to);
-        $this->email->setSubject($sujet);
-        $this->email->setMessage(view($vue, $data));
+        $email = service('email', null, false);
+        $email->setTo($to);
+        $email->setSubject($sujet);
+        $email->setMessage(view($vue, $data));
 
-        if ($this->email->send(false))
+        if ($email->send())
         {
             return true;
         }
 
-        log_message('error', 'Échec envoi mail à {to} : {debug}', [
-            'to'    => $to,
-            'debug' => $this->email->printDebugger(['headers']),
-        ]);
         return false;
     }
 }
