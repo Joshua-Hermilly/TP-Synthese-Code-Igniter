@@ -122,7 +122,3 @@ MySGRDS | DS
 </div>
 
 <?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/ds-index.js') ?>"></script>
-<?= $this->endSection() ?>
