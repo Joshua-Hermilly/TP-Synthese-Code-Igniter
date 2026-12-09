@@ -14,6 +14,7 @@ MySGRDS | Visionner Rattrapage
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -28,7 +29,7 @@ MySGRDS | Visionner Rattrapage
 
 <div class="ds-detail-container">
     <div class="ds-detail-layout">
-        <!-- Colonne gauche: Évaluation -->
+
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
@@ -89,13 +90,13 @@ MySGRDS | Visionner Rattrapage
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
             
             <div class="search-input-group">
-                <?php echo form_open('rattrapage/detail/' . $rattrapage['id_rattrapage'], ['method' => 'get']); ?>
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>" onchange="this.form.submit()">
+                <?php echo form_open('rattrapage/detail/' . $rattrapage['id_rattrapage'], ['method' => 'get', 'class' => 'form-recherche']); ?>
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>">
+                <button type="submit" class="btn-recherche">Rechercher</button>
                 <?php echo form_close(); ?>
             </div>
 
@@ -148,7 +149,6 @@ MySGRDS | Visionner Rattrapage
         </div>
     </div>
 
-    <!-- Bouton d'action -->
     <?php if (session()->get('fonction') === 'ENS'): ?>
     <div class="action-buttons">
         <a href="<?= base_url('rattrapage/modifier/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-validate">

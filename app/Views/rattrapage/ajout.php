@@ -9,6 +9,7 @@ Ajouter Rattrapage
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -18,11 +19,14 @@ MySGRDS | Ajouter Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
+    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
+    <?php echo form_close(); ?>
+
     <?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
     <?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
     
     <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
+
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
@@ -116,18 +120,20 @@ MySGRDS | Ajouter Rattrapage
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
+
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
             
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    form="form-recherche"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword ?? '') ?>"
-                    onkeyup="filterStudents()"
                 >
+                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -190,7 +196,6 @@ MySGRDS | Ajouter Rattrapage
         </div>
     </div>
 
-    <!-- Bouton Submit -->
     <div class="submit-container">
         <?php echo form_submit('submit', '+ Ajouter le Rattrapage', 'class="btn-submit"'); ?>
     </div>
@@ -198,8 +203,4 @@ MySGRDS | Ajouter Rattrapage
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/rattrapage-ajout.js') ?>"></script>
 <?= $this->endSection() ?>

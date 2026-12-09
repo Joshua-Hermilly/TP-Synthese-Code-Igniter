@@ -149,6 +149,26 @@ class RattrapageController extends BaseController
 		return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
 	}
 
+	public function confirmerAnnulation($id)
+	{
+		if ($this->authController->isConnected())
+		{
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		}
+		if ($this->authController->isENS())
+		{
+			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
+		}
+
+		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
+		if (! $rattrapage)
+		{
+			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
+
+		return view('rattrapage/annuler', ['rattrapage' => $rattrapage]);
+	}
+
 	public function refuser($id)
 	{
 		if ($this->authController->isConnected()) 
