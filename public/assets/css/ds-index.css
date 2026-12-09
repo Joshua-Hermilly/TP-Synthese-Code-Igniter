@@ -1,11 +1,12 @@
 /* DS Index Page Styles */
-
-.ds-index-container {
+.ds-index-container
+{
     width: 100%;
 }
 
 /* Section Filtres */
-.filters-section {
+.filters-section
+{
     background-color: #FFC227;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -13,26 +14,30 @@
     margin-bottom: 20px;
 }
 
-.filters-form {
+.filters-form
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-.filters-row {
+.filters-row
+{
     display: flex;
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
 }
 
-.search-box {
+.search-box
+{
     position: relative;
     flex: 1;
     max-width: 350px;
 }
 
-.search-box input {
+.search-box input
+{
     width: 100%;
     padding: 10px 15px 10px 40px;
     border: none;
@@ -41,7 +46,8 @@
     background-color: white;
 }
 
-.search-box .search-icon {
+.search-box .search-icon
+{
     position: absolute;
     left: 15px;
     top: 50%;
@@ -49,12 +55,14 @@
     font-size: 1rem;
 }
 
-.dropdown-filters {
+.dropdown-filters
+{
     display: flex;
     gap: 10px;
 }
 
-.filter-select {
+.filter-select
+{
     padding: 8px 12px;
     border: none;
     border-radius: 5px;
@@ -64,34 +72,39 @@
     min-width: 120px;
 }
 
-.date-filters {
+.date-filters
+{
     display: flex;
     align-items: center;
     gap: 10px;
     margin-left: auto;
 }
 
-.date-filters label {
+.date-filters label
+{
     font-weight: 700;
     color: #333;
 }
 
-.date-filters input[type="date"] {
+.date-filters input[type="date"]
+{
     padding: 8px 12px;
     border: none;
     border-radius: 5px;
     font-size: 0.9rem;
 }
 
-/* Boutons de filtre - Styles déplacés dans default.css */
-.filter-buttons {
+/* Boutons de filtre  */
+.filter-buttons
+{
     display: flex;
     gap: 10px;
     margin-left: auto;
 }
 
 /* Section Tableau */
-.table-section {
+.table-section
+{
     background-color: #FFC227;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -99,7 +112,8 @@
     padding: 15px;
 }
 
-.ds-table {
+.ds-table
+{
     width: 100%;
     border-collapse: collapse;
     background-color: white;
@@ -107,12 +121,14 @@
     overflow: hidden;
 }
 
-.ds-table thead {
+.ds-table thead
+{
     background-color: #5ABD89;
     color: white;
 }
 
-.ds-table th {
+.ds-table th
+{
     padding: 15px 10px;
     text-align: center;
     font-weight: 600;
@@ -120,11 +136,13 @@
     border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.ds-table th:last-child {
+.ds-table th:last-child
+{
     border-right: none;
 }
 
-.ds-table td {
+.ds-table td
+{
     padding: 12px 10px;
     text-align: center;
     border-bottom: 1px solid #ddd;
@@ -132,23 +150,28 @@
     font-size: 0.95rem;
 }
 
-.ds-table td:last-child {
+.ds-table td:last-child
+{
     border-right: none;
 }
 
-.ds-table tbody tr:nth-child(even) {
+.ds-table tbody tr:nth-child(even)
+{
     background-color: #f9f9f9;
 }
 
-.ds-table tbody tr:hover:not(.empty-row) {
+.ds-table tbody tr:hover:not(.empty-row)
+{
     background-color: #e8f5e9;
 }
 
-.empty-row td {
+.empty-row td
+{
     height: 45px;
 }
 
-.no-data {
+.no-data
+{
     text-align: center;
     padding: 30px !important;
     color: #666;
@@ -156,7 +179,8 @@
 }
 
 /* Badge État */
-.etat-badge {
+.etat-badge
+{
     display: inline-block;
     padding: 5px 15px;
     border-radius: 5px;
@@ -166,30 +190,30 @@
 }
 
 /* Couleurs spécifiques par état */
-.etat-prevu {
-    background-color: #007bff;
-    /* Bleu vif */
+.etat-prevu
+{
+    background-color: #007bff; /* Bleu vif */
 }
 
-.etat-refuse {
-    background-color: #dc3545;
-    /* Rouge vif */
+.etat-refuse
+{
+    background-color: #dc3545; /* Rouge vif */
 }
 
-.etat-termine {
-    background-color: #28a745;
-    /* Vert */
+.etat-termine
+{
+    background-color: #28a745; /* Vert */
 }
 
-.etat-en-attente {
-    background-color: #ffc107;
-    /* Jaune / orange */
-    color: #333;
-    /* texte plus sombre pour lisibilité */
+.etat-en-attente
+{
+    background-color: #ffc107; /* Jaune / orange */
+    color: #333;               /* texte plus sombre pour lisibilité */
 }
 
 /* Pagination */
-.pagination-container {
+.pagination-container
+{
     display: flex;
     justify-content: center;
     align-items: center;
@@ -197,7 +221,8 @@
     padding: 15px;
 }
 
-.pagination-container .pagination {
+.pagination-container .pagination
+{
     display: flex;
     gap: 5px;
     list-style: none;
@@ -206,7 +231,8 @@
 }
 
 .pagination-container .pagination li a,
-.pagination-container .pagination li span {
+.pagination-container .pagination li span
+{
     display: flex;
     align-items: center;
     justify-content: center;
@@ -221,52 +247,59 @@
     transition: background-color 0.2s;
 }
 
-.pagination-container .pagination li a:hover {
+.pagination-container .pagination li a:hover
+{
     background-color: #009371;
 }
 
-.pagination-container .pagination li.active span {
+.pagination-container .pagination li.active span
+{
     background-color: #009371;
     font-size: 1.3rem;
 }
 
-.pagination-container .pagination li.disabled span {
+.pagination-container .pagination li.disabled span
+{
     background-color: #ccc;
     cursor: not-allowed;
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
-    .filters-row {
+@media (max-width: 1024px)
+{
+    .filters-row
+    {
         flex-direction: column;
         align-items: stretch;
     }
-
-    .search-box {
+    .search-box
+    {
         max-width: 100%;
     }
-
-    .dropdown-filters {
+    .dropdown-filters
+    {
         flex-wrap: wrap;
     }
-
-    .date-filters {
+    .date-filters
+    {
         margin-left: 0;
     }
-
-    .filter-buttons {
+    .filter-buttons
+    {
         margin-left: 0;
         justify-content: center;
     }
 }
 
-@media (max-width: 768px) {
-    .ds-table {
+@media (max-width: 768px)
+{
+    .ds-table
+    {
         font-size: 0.85rem;
     }
-
     .ds-table th,
-    .ds-table td {
+    .ds-table td
+    {
         padding: 8px 5px;
     }
 }

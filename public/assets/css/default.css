@@ -1,10 +1,12 @@
-body {
+body
+{
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 
-main.container {
+main.container
+{
     flex: 1 0 auto;
     background: none;
     box-shadow: none;
@@ -12,8 +14,8 @@ main.container {
     padding: 0;
 }
 
-/* Search Box Container */
-.search-container {
+.search-container
+{
     background-color: #FFC227;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -22,31 +24,36 @@ main.container {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.search-columns {
+.search-columns
+{
     display: flex;
     gap: 20px;
     justify-content: space-between;
     align-items: center;
 }
 
-.search-row {
+.search-row
+{
     flex-direction: row;
     align-items: flex-end;
     gap: 15px;
 }
 
-.search-col {
+.search-col
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-.search-input-group {
+.search-input-group
+{
     position: relative;
     width: 100%;
 }
 
-.search-input-group input {
+.search-input-group input
+{
     width: 100%;
     border-radius: 20px;
     border: none;
@@ -56,7 +63,8 @@ main.container {
     color: #aaa;
 }
 
-.search-icon {
+.search-icon
+{
     position: absolute;
     left: 15px;
     top: 50%;
@@ -65,7 +73,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-group {
+.date-group
+{
     display: flex;
     align-items: center;
     gap: 10px;
@@ -74,7 +83,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-input {
+.date-input
+{
     border-radius: 5px;
     border: none;
     padding: 5px 10px;
@@ -83,13 +93,15 @@ main.container {
     width: 100px;
 }
 
-.filter-row {
+.filter-row
+{
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
 
-.filter-select {
+.filter-select
+{
     background-color: white;
     border: none;
     border-radius: 5px;
@@ -105,7 +117,8 @@ main.container {
     padding-right: 1.5em;
 }
 
-.btn-filter-action {
+.btn-filter-action
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -116,7 +129,8 @@ main.container {
     cursor: pointer;
 }
 
-.btn-filter-reset {
+.btn-filter-reset
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -127,7 +141,8 @@ main.container {
     cursor: pointer;
 }
 
-.table-container {
+.table-container
+{
     background-color: #f0f0f0;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -136,7 +151,8 @@ main.container {
     margin-bottom: 20px;
 }
 
-.table-underground {
+.table-underground
+{
     padding: 20px;
     background-color: #FFC227;
     display: flex;
@@ -144,7 +160,8 @@ main.container {
     gap: 20px;
 }
 
-.custom-table {
+.custom-table
+{
     width: 100%;
     border-collapse: collapse;
     background-color: white;
@@ -152,23 +169,27 @@ main.container {
     overflow: hidden;
 }
 
-.custom-table thead {
+.custom-table thead
+{
     background-color: #5ABD89;
     color: white;
 }
 
-.custom-table th {
+.custom-table th
+{
     padding: 15px;
     text-align: center;
     font-weight: 600;
     border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.custom-table th:last-child {
+.custom-table th:last-child
+{
     border-right: none;
 }
 
-.custom-table td {
+.custom-table td
+{
     padding: 12px;
     text-align: center;
     border-bottom: 1px solid #ddd;
@@ -176,23 +197,27 @@ main.container {
     font-weight: 500;
 }
 
-.custom-table td:last-child {
+.custom-table td:last-child
+{
     border-right: none;
 }
 
-.custom-table tbody tr:nth-child(even) {
+.custom-table tbody tr:nth-child(even)
+{
     background-color: #f9f9f9;
 }
 
 /* Pagination */
-.pagination-container {
+.pagination-container
+{
     padding: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.pagination-btn {
+.pagination-btn
+{
     background-color: #5ABD89;
     box-shadow: -2px -2px 0 #009371;
     color: white;
@@ -209,40 +234,47 @@ main.container {
     text-decoration: none;
 }
 
-.pagination-btn.active {
+.pagination-btn.active
+{
     color: #5ABD89;
     background-color: transparent;
     font-size: 1.2rem;
 }
 
-.pagination-btn:hover:not(.active) {
+.pagination-btn:hover:not(.active)
+{
     background-color: #009371;
 }
 
-.navbar-profile-img {
+.navbar-profile-img
+{
     width: 40px;
     height: 40px;
     border-radius: 50%;
 }
 
-.search-row {
+.search-row
+{
     flex-direction: row;
     align-items: flex-end;
     gap: 15px;
 }
 
-.search-col {
+.search-col
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-.search-input-group {
+.search-input-group
+{
     position: relative;
     width: 100%;
 }
 
-.search-input-group input {
+.search-input-group input
+{
     width: 100%;
     border-radius: 20px;
     border: none;
@@ -252,7 +284,8 @@ main.container {
     color: #aaa;
 }
 
-.search-icon {
+.search-icon
+{
     position: absolute;
     left: 15px;
     top: 50%;
@@ -261,7 +294,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-group {
+.date-group
+{
     display: flex;
     align-items: center;
     gap: 10px;
@@ -270,7 +304,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-input {
+.date-input
+{
     border-radius: 5px;
     border: none;
     padding: 5px 10px;
@@ -279,13 +314,15 @@ main.container {
     width: 100px;
 }
 
-.filter-row {
+.filter-row
+{
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
 
-.filter-select {
+.filter-select
+{
     background-color: white;
     border: none;
     border-radius: 5px;
@@ -301,7 +338,8 @@ main.container {
     padding-right: 1.5em;
 }
 
-.btn-filter-action {
+.btn-filter-action
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -312,7 +350,8 @@ main.container {
     cursor: pointer;
 }
 
-.btn-filter-reset {
+.btn-filter-reset
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -323,7 +362,8 @@ main.container {
     cursor: pointer;
 }
 
-.table-container {
+.table-container
+{
     background-color: #f0f0f0;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -332,7 +372,8 @@ main.container {
     margin-bottom: 20px;
 }
 
-.table-underground {
+.table-underground
+{
     padding: 20px;
     background-color: #FFC227;
     display: flex;
@@ -340,7 +381,8 @@ main.container {
     gap: 20px;
 }
 
-.custom-table {
+.custom-table
+{
     width: 100%;
     border-collapse: collapse;
     background-color: white;
@@ -348,23 +390,27 @@ main.container {
     overflow: hidden;
 }
 
-.custom-table thead {
+.custom-table thead
+{
     background-color: #5ABD89;
     color: white;
 }
 
-.custom-table th {
+.custom-table th
+{
     padding: 15px;
     text-align: center;
     font-weight: 600;
     border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.custom-table th:last-child {
+.custom-table th:last-child
+{
     border-right: none;
 }
 
-.custom-table td {
+.custom-table td
+{
     padding: 12px;
     text-align: center;
     border-bottom: 1px solid #ddd;
@@ -372,23 +418,27 @@ main.container {
     font-weight: 500;
 }
 
-.custom-table td:last-child {
+.custom-table td:last-child
+{
     border-right: none;
 }
 
-.custom-table tbody tr:nth-child(even) {
+.custom-table tbody tr:nth-child(even)
+{
     background-color: #f9f9f9;
 }
 
 /* Pagination */
-.pagination-container {
+.pagination-container
+{
     padding: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.pagination-btn {
+.pagination-btn
+{
     background-color: #5ABD89;
     box-shadow: -2px -2px 0 #009371;
     color: white;
@@ -405,40 +455,47 @@ main.container {
     text-decoration: none;
 }
 
-.pagination-btn.active {
+.pagination-btn.active
+{
     color: #5ABD89;
     background-color: transparent;
     font-size: 1.2rem;
 }
 
-.pagination-btn:hover:not(.active) {
+.pagination-btn:hover:not(.active)
+{
     background-color: #009371;
 }
 
-.navbar-profile-img {
+.navbar-profile-img
+{
     width: 40px;
     height: 40px;
     border-radius: 50%;
 }
 
-.search-row {
+.search-row
+{
     flex-direction: row;
     align-items: flex-end;
     gap: 15px;
 }
 
-.search-col {
+.search-col
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-.search-input-group {
+.search-input-group
+{
     position: relative;
     width: 100%;
 }
 
-.search-input-group input {
+.search-input-group input
+{
     width: 100%;
     border-radius: 20px;
     border: none;
@@ -448,7 +505,8 @@ main.container {
     color: #aaa;
 }
 
-.search-icon {
+.search-icon
+{
     position: absolute;
     left: 15px;
     top: 50%;
@@ -457,7 +515,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-group {
+.date-group
+{
     display: flex;
     align-items: center;
     gap: 10px;
@@ -466,7 +525,8 @@ main.container {
     font-size: 1.2rem;
 }
 
-.date-input {
+.date-input
+{
     border-radius: 5px;
     border: none;
     padding: 5px 10px;
@@ -475,13 +535,15 @@ main.container {
     width: 100px;
 }
 
-.filter-row {
+.filter-row
+{
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
 
-.filter-select {
+.filter-select
+{
     background-color: white;
     border: none;
     border-radius: 5px;
@@ -497,7 +559,8 @@ main.container {
     padding-right: 1.5em;
 }
 
-.btn-filter-action {
+.btn-filter-action
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -508,7 +571,8 @@ main.container {
     cursor: pointer;
 }
 
-.btn-filter-reset {
+.btn-filter-reset
+{
     background-color: #5ABD89;
     color: white;
     border: none;
@@ -519,7 +583,8 @@ main.container {
     cursor: pointer;
 }
 
-.table-container {
+.table-container
+{
     background-color: #f0f0f0;
     border: 4px solid #FF9800;
     border-radius: 10px;
@@ -528,7 +593,8 @@ main.container {
     margin-bottom: 20px;
 }
 
-.table-underground {
+.table-underground
+{
     padding: 20px;
     background-color: #FFC227;
     display: flex;
@@ -536,7 +602,8 @@ main.container {
     gap: 20px;
 }
 
-.custom-table {
+.custom-table
+{
     width: 100%;
     border-collapse: collapse;
     background-color: white;
@@ -544,23 +611,27 @@ main.container {
     overflow: hidden;
 }
 
-.custom-table thead {
+.custom-table thead
+{
     background-color: #5ABD89;
     color: white;
 }
 
-.custom-table th {
+.custom-table th
+{
     padding: 15px;
     text-align: center;
     font-weight: 600;
     border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.custom-table th:last-child {
+.custom-table th:last-child
+{
     border-right: none;
 }
 
-.custom-table td {
+.custom-table td
+{
     padding: 12px;
     text-align: center;
     border-bottom: 1px solid #ddd;
@@ -568,23 +639,27 @@ main.container {
     font-weight: 500;
 }
 
-.custom-table td:last-child {
+.custom-table td:last-child
+{
     border-right: none;
 }
 
-.custom-table tbody tr:nth-child(even) {
+.custom-table tbody tr:nth-child(even)
+{
     background-color: #f9f9f9;
 }
 
 /* Pagination */
-.pagination-container {
+.pagination-container
+{
     padding: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.pagination-btn {
+.pagination-btn
+{
     background-color: #5ABD89;
     box-shadow: -2px -2px 0 #009371;
     color: white;
@@ -601,17 +676,20 @@ main.container {
     text-decoration: none;
 }
 
-.pagination-btn.active {
+.pagination-btn.active
+{
     color: #5ABD89;
     background-color: transparent;
     font-size: 1.2rem;
 }
 
-.pagination-btn:hover:not(.active) {
+.pagination-btn:hover:not(.active)
+{
     background-color: #009371;
 }
 
-.btn-custom-profile {
+.btn-custom-profile
+{
     padding: 0;
     margin-left: 10px;
     border: none;
@@ -621,7 +699,6 @@ main.container {
 }
 
 /* Global Button Styles */
-
 .btn-action,
 .btn-filter,
 .btn-search,
@@ -629,7 +706,8 @@ main.container {
 .btn-filter-reset,
 .btn-filter-action,
 .profil-btn,
-.btn-create-teacher {
+.btn-create-teacher
+{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -651,12 +729,14 @@ main.container {
 .btn-filter-reset:hover,
 .btn-filter-action:hover,
 .profil-btn:hover,
-.btn-create-teacher:hover {
+.btn-create-teacher:hover
+{
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.btn-icon {
+.btn-icon
+{
     font-size: 1.3rem;
     font-weight: bold;
 }
@@ -670,7 +750,8 @@ main.container {
 .btn-creer,
 .profil-btn-primary,
 .btn-create-teacher,
-.btn-filter {
+.btn-filter
+{
     background-color: #5ABD89;
     box-shadow: -4px -4px 0 #009371;
     color: white;
@@ -684,7 +765,8 @@ main.container {
 .btn-creer:hover,
 .profil-btn-primary:hover,
 .btn-create-teacher:hover,
-.btn-filter:hover {
+.btn-filter:hover
+{
     background-color: #4aa878;
     color: white;
 }
@@ -695,7 +777,8 @@ main.container {
 .btn-reset,
 .btn-annuler,
 .profil-btn-danger,
-.btn-filter-reset {
+.btn-filter-reset
+{
     background-color: #dc3545;
     box-shadow: -4px -4px 0 #c82333;
     color: white;
@@ -706,21 +789,24 @@ main.container {
 .btn-reset:hover,
 .btn-annuler:hover,
 .profil-btn-danger:hover,
-.btn-filter-reset:hover {
+.btn-filter-reset:hover
+{
     background-color: #c82333;
     color: white;
 }
 
 /* Grey Button (Cancel/Back) */
 .btn-secondary,
-.profil-btn-secondary {
+.profil-btn-secondary
+{
     background-color: #6c757d;
     box-shadow: -4px -4px 0 #495057;
     color: white;
 }
 
 .btn-secondary:hover,
-.profil-btn-secondary:hover {
+.profil-btn-secondary:hover
+{
     background-color: #5a6268;
     color: white;
 }

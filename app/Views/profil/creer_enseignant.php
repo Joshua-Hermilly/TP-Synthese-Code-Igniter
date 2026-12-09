@@ -4,22 +4,12 @@
     <meta charset="UTF-8">
     <title>Créer un enseignant</title>
     <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
-    <style>
-        /* Petit ajout pour centrer le bouton retour */
-        .btn-back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #555;
-            text-decoration: none;
-        }
-        .btn-back:hover { text-decoration: underline; }
-    </style>
 </head>
 <body>
 
 <div class="auth-container">
     <h1 class="logo-text">Ajouter un Enseignant</h1>
-    <p class="subtitle">Le mot de passe sera : <strong>changeme123</strong></p>
+    <p class="subtitle">L'enseignant va recevoir un email de réinitialisation de mot de passe.</p>
 
     <?php
     helper('form');
