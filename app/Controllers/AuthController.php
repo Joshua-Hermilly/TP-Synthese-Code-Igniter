@@ -35,7 +35,6 @@ class AuthController extends BaseController
 
         $session = session();
 
-        // Déjà connecté → accueil rattrapage
         if ($session->get('connected'))
 		{
             $redirectUrl = session()->getTempdata('redirect_after_login');
@@ -46,7 +45,6 @@ class AuthController extends BaseController
             return redirect()->to(site_url('rattrapage'));
         }
 
-        // Auto-login via cookie "remember_token"
 		$rememberToken = get_cookie('remember_token');
 
 		if ($rememberToken)
@@ -65,7 +63,6 @@ class AuthController extends BaseController
             }
         }
 
-        // Simple affichage du formulaire
         return view('auth/login', [
             'error'   => session()->getFlashdata('error'),
             'message' => session()->getFlashdata('message'),
@@ -111,7 +108,6 @@ class AuthController extends BaseController
         $password = $this->request->getPost('password');
         $remember = $this->request->getPost('remember');
 
-        // Login par code OU par email
         $user = $this->authService->getUtilisateur($username);
 
         if (! $user || ! password_verify($password, $user['motdepasse']))
@@ -119,10 +115,8 @@ class AuthController extends BaseController
             return view('auth/login', ['error' => 'Identifiant ou mot de passe incorrect.',]);
         }
 
-        // OK → session
         $this->startSessionForUser($user);
 
-        // "Se souvenir de moi"
         if ($remember)
 		{
 			$this->updateToken($user);
@@ -250,7 +244,6 @@ class AuthController extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-        // Vérifier expiration
         if (! empty($user['reset_expires']) && Time::now()->isAfter($user['reset_expires'])) {
             session()->setFlashdata('error', 'Lien de réinitialisation expiré.');
             return redirect()->to(site_url('connecter'));
