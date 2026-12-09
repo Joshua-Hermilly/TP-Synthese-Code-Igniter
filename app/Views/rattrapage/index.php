@@ -18,7 +18,7 @@ MySGRDS | Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-index-container">
-    <!-- Section Filtres -->
+
     <div class="filters-section">
         <?php echo form_open('rattrapage', ['method' => 'get', 'class' => 'filters-form']); ?>
         
@@ -70,7 +70,6 @@ MySGRDS | Rattrapage
         <?php echo form_close(); ?>
     </div>
 
-    <!-- Section Tableau -->
     <div class="table-section">
         <table class="ds-table">
             <thead>
@@ -113,7 +112,6 @@ MySGRDS | Rattrapage
                                 break;
                         }
                         ?>
-                        <!-- Chaque cellule est un lien : toute la ligne est cliquable sans JS -->
                         <tr class="ligne-cliquable">
                             <td><a href="<?= $lien ?>"><?= esc($rattrapage['code_ressource']) ?></a></td>
                             <td><a href="<?= $lien ?>"><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></a></td>
@@ -149,7 +147,6 @@ MySGRDS | Rattrapage
         </table>
     </div>
 
-    <!-- Pagination -->
     <div class="pagination-container">
         <?= $pager->links('default', 'default_full') ?>
     </div>

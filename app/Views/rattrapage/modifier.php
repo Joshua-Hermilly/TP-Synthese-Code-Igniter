@@ -104,7 +104,7 @@ MySGRDS | Modifier Rattrapage
                         'class' => 'form-input',
                         'value' => set_value('room', $rattrapage['salle']),
                         'required' => true,
-                        'maxlength' => 3
+                        'maxlength' => 10
                     ]); ?>
                     <?= validation_show_error('room') ?>
                 </div>
@@ -166,6 +166,7 @@ MySGRDS | Modifier Rattrapage
                                 <td><?= esc($student['classe']) ?></td>
                                 <td><?= $student['justifie'] ? 'Oui' : 'Non' ?></td>
                                 <td>
+                                    <?php echo form_hidden('affiches[]', $student['id']); ?>
                                     <?php echo form_checkbox(
                                         'rattrape[' . esc($student['id']) . ']',
                                         '1',
@@ -182,10 +183,6 @@ MySGRDS | Modifier Rattrapage
                         <?php endif; ?>
                     </tbody>
                 </table>
-
-                <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
-                </div>
             </div>
         </div>
     </div>

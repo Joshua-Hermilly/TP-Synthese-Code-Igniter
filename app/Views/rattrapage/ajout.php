@@ -23,7 +23,6 @@ MySGRDS | Ajouter Rattrapage
     <?php echo form_close(); ?>
 
     <?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
-    <?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
     
     <div class="ds-ajout-layout">
 
@@ -33,19 +32,16 @@ MySGRDS | Ajouter Rattrapage
             <div class="form-group">
                 <label>Semestre</label>
                 <div class="info-value"><?= esc($DSInformation['semester']) ?></div>
-                <?php echo form_hidden('semester', $DSInformation['semester']); ?>
             </div>
 
             <div class="form-group">
                 <label>Ressource</label>
                 <div class="info-value info-value-long"><?= esc($DSInformation['resource']) ?></div>
-                <?php echo form_hidden('resource', $DSInformation['resource']); ?>
             </div>
 
             <div class="form-group">
                 <label>Professeur</label>
                 <div class="info-value"><?= esc($DSInformation['teacher']) ?></div>
-                <?php echo form_hidden('teacher', $DSInformation['teacher']); ?>
             </div>
 
             <div class="form-group">
@@ -99,7 +95,7 @@ MySGRDS | Ajouter Rattrapage
                         'value' => set_value('room'),
                         'required' => true,
                         'placeholder' => '707',
-                        'maxlength' => 3
+                        'maxlength' => 10
                     ]); ?>
                     <?= validation_show_error('room') ?>
                 </div>
@@ -187,11 +183,6 @@ MySGRDS | Ajouter Rattrapage
 
                     </tbody>
                 </table>
-                <div class="pagination-container">
-                    <?php if (isset($pager)): ?>
-                        <?= $pager->links('default', 'default_full') ?>
-                    <?php endif; ?>
-                </div>
             </div>
         </div>
     </div>

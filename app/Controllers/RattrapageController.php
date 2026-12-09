@@ -69,10 +69,9 @@ class RattrapageController extends BaseController
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
 
-		return view('rattrapage/ajout', $this->donneesAjout($ds, $perPage, $keyword));
+		return view('rattrapage/ajout', $this->donneesAjout($ds, $keyword));
 	}
 
 	public function save($idDs)
@@ -104,7 +103,7 @@ class RattrapageController extends BaseController
 			'hour'      => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'      => 'required|in_list[' . TypeExam::pourInList() . ']',
 			'duration'  => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-			'room'      => 'required|alpha_numeric|exact_length[3]',
+			'room'      => 'required|alpha_numeric|max_length[10]',
 			'justify.*' => 'in_list[on,off]',
 		];
 
@@ -119,12 +118,10 @@ class RattrapageController extends BaseController
 
 		if (! $this->validate($rules)) 
 		{
-			$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 			$keyword = $this->request->getGet('keyword') ?? '';
 
 			return view('rattrapage/ajout', $this->donneesAjout(
 				$ds,
-				$perPage,
 				$keyword,
 				$this->validator,
 				$justifications
@@ -224,12 +221,10 @@ class RattrapageController extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
 
-		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
 
 		return view('rattrapage/modifier', $this->donneesModification(
 			$rattrapage,
-			$perPage,
 			$keyword,
 			\Config\Services::validation()
 		));
@@ -258,29 +253,28 @@ class RattrapageController extends BaseController
 			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'     => 'required|in_list[' . TypeExam::pourInList() . ']',
 			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
-			'room'     => 'required|alpha_numeric|exact_length[3]',
+			'room'     => 'required|alpha_numeric|max_length[10]',
 		];
 
 		$convocations = $this->request->getPost('rattrape') ?? [];
-		if (! \is_array($convocations)) 
+		$affiches     = $this->request->getPost('affiches') ?? [];
+		if (! \is_array($convocations) || ! \is_array($affiches))
 		{
 			return redirect()->back()->withInput()->with('error', 'Les convocations transmises sont invalides.');
 		}
 
-		if (! $this->validate($rules)) 
+		if (! $this->validate($rules))
 		{
-			$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 			$keyword = $this->request->getGet('keyword') ?? '';
 
 			return view('rattrapage/modifier', $this->donneesModification(
 				$rattrapage,
-				$perPage,
 				$keyword,
 				$this->validator
 			));
 		}
 
-		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), array_keys($convocations))) 
+		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), $affiches, array_keys($convocations)))
 		{
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
 		}
@@ -288,13 +282,11 @@ class RattrapageController extends BaseController
 		return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
 	}
 
-	private function donneesAjout(array $ds, int $perPage, string $keyword,$validation = null, array $justifications = [] ): array 
+	private function donneesAjout(array $ds, string $keyword, $validation = null, array $justifications = [] ): array
 	{
-		$etudiants = $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $perPage, $keyword);
 		$data = [
 			'DSInformation' => [
 				'idDs'           => $ds['id_ds'],
-				'codeEnseignant' => $ds['enseignant_code'],
 				'semester'       => $ds['semestre_code'],
 				'resource'       => $ds['code_ressource'] . ' ' . $ds['nom_ressource'],
 				'teacher'        => $ds['enseignant_complet'],
@@ -302,8 +294,7 @@ class RattrapageController extends BaseController
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $etudiants['students'],
-			'pager'    => $etudiants['pager'],
+			'students' => $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $keyword),
 			'keyword'  => $keyword,
 			'types'    => TypeExam::pourSelect(),
 		];
@@ -317,13 +308,10 @@ class RattrapageController extends BaseController
 		return $data;
 	}
 
-	private function donneesModification(array $rattrapage, int $perPage, string $keyword, $validation): array 
+	private function donneesModification(array $rattrapage, string $keyword, $validation): array
 	{
-		$etudiants = $this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], $perPage, $keyword);
-
 		return [
-			'students'   => $etudiants['students'],
-			'pager'      => $etudiants['pager'],
+			'students'   => $this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], $keyword),
 			'keyword'    => $keyword,
 			'rattrapage' => $rattrapage,
 			'types'      => TypeExam::pourSelect(),
