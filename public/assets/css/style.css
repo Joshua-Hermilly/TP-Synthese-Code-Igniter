@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Itim&display=swap');
 
-:root {
+:root
+{
     --primary-color: #FFC107;
     --secondary-color: #FF9800;
     --button-color: #5ABD89;
@@ -10,7 +11,8 @@
     --link-color: #00BCD4;
 }
 
-body {
+body
+{
     font-family: "Itim";
     font-weight: 400;
     font-style: normal;
@@ -22,7 +24,8 @@ body {
     margin: 0;
 }
 
-.auth-container {
+.auth-container
+{
     background-color: var(--primary-color);
     border: 5px solid var(--secondary-color);
     border-radius: 20px;
@@ -34,37 +37,43 @@ body {
     box-sizing: border-box;
 }
 
-h1 {
+h1
+{
     font-weight: 600;
     margin-bottom: 10px;
     font-size: 2rem;
 }
 
-.subtitle {
+.subtitle
+{
     font-size: 1.1rem;
     margin-bottom: 20px;
     font-weight: 500;
 }
 
-form {
+form
+{
     width: 100%;
 }
 
-table {
+table
+{
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 10px;
 }
 
 th,
-td {
+td
+{
     text-align: left;
     display: block;
     width: 100%;
     box-sizing: border-box;
 }
 
-th {
+th
+{
     font-weight: 600;
     font-size: 1.1rem;
     padding-bottom: 5px;
@@ -72,7 +81,8 @@ th {
 
 input[type="text"],
 input[type="password"],
-input[type="email"] {
+input[type="email"]
+{
     width: 100%;
     padding: 12px 15px;
     border: none;
@@ -83,7 +93,8 @@ input[type="email"] {
     outline: none;
 }
 
-input[type="checkbox"] {
+input[type="checkbox"]
+{
     width: 20px;
     height: 20px;
     vertical-align: middle;
@@ -91,7 +102,8 @@ input[type="checkbox"] {
     accent-color: white;
 }
 
-button[type="submit"] {
+button[type="submit"]
+{
     background-color: var(--button-color);
     box-shadow: -6px -5px 0 0 var(--button-hover);
     color: white;
@@ -108,11 +120,13 @@ button[type="submit"] {
 }
 
 /* Hover effect for submit buttons */
-button[type="submit"]:hover {
+button[type="submit"]:hover
+{
     background-color: var(--button-hover);
 }
 
-input[type="submit"] {
+input[type="submit"]
+{
     background-color: var(--button-color);
     box-shadow: -6px -5px 0 0 var(--button-hover);
     color: white;
@@ -128,28 +142,33 @@ input[type="submit"] {
     transition: background-color 0.3s;
 }
 
-input[type="submit"]:hover {
+input[type="submit"]:hover
+{
     background-color: var(--button-hover);
 }
 
-a {
+a
+{
     color: #008CBA;
     text-decoration: underline;
     font-weight: 600;
     font-size: 0.9rem;
 }
 
-.links {
+.links
+{
     margin-top: 20px;
     font-size: 0.9rem;
 }
 
-.links a {
+.links a
+{
     display: block;
     margin: 5px 0;
 }
 
-.alert-error {
+.alert-error
+{
     color: #D32F2F;
     background-color: rgba(255, 255, 255, 0.5);
     padding: 10px;
@@ -157,7 +176,8 @@ a {
     margin-bottom: 15px;
 }
 
-.alert-success {
+.alert-success
+{
     color: #388E3C;
     background-color: rgba(255, 255, 255, 0.5);
     padding: 10px;
@@ -165,40 +185,47 @@ a {
     margin-bottom: 15px;
 }
 
-.logo-text {
+.logo-text
+{
     font-size: 2.5rem;
     font-weight: 700;
     margin: 0;
 }
 
-.welcome-text {
+.welcome-text
+{
     font-size: 1.2rem;
     margin-bottom: 5px;
 }
 
-tr.remember-row {
+tr.remember-row
+{
     display: flex;
     align-items: center;
     width: auto;
 }
 
 tr.remember-row th,
-tr.remember-row td {
+tr.remember-row td
+{
     width: auto;
 }
 
-tr.inline-fields-row {
+tr.inline-fields-row
+{
     display: flex;
     gap: 15px;
     width: 100%;
 }
 
-tr.inline-fields-row td {
+tr.inline-fields-row td
+{
     width: 50%;
     display: block;
 }
 
-tr.inline-fields-row td label {
+tr.inline-fields-row td label
+{
     display: block;
     font-weight: 600;
     font-size: 1.1rem;
