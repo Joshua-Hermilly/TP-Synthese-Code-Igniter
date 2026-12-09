@@ -281,7 +281,7 @@ class Auth extends BaseController
         $newPassword = $this->request->getPost('password');
 
         $model->modifier($user['code'], [
-            'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
+            'motdepasse'    => password_hash($newPassword, PASSWORD_DEFAULT),
             'reset_token'   => null,
             'reset_expires' => null,
         ]);
