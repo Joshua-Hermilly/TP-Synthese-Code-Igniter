@@ -505,7 +505,7 @@ class CURLRequest extends OutgoingRequest
      */
     protected function setCURLOptions(array $curlOptions = [], array $config = [])
     {
-        // AuthController Headers
+        // Auth Headers
         if (! empty($config['auth'])) {
             $curlOptions[CURLOPT_USERPWD] = $config['auth'][0] . ':' . $config['auth'][1];
 

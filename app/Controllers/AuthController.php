@@ -29,7 +29,7 @@ class AuthController extends BaseController
         ]);
     }
 
-    public function login()
+    public function index()
     {
         helper(['form', 'cookie']);
 
@@ -90,7 +90,7 @@ class AuthController extends BaseController
 		$this->authService->majTokenRemember($user['code'], $remember_token, $date_expiration);
 	}
 
-    public function doLogin()
+    public function login()
     {
         helper(['form', 'cookie']);
 

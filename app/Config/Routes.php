@@ -7,9 +7,9 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 // AuthController
-$routes->get('/', 'AuthController::login');
-$routes->get('connecter', 'AuthController::login');
-$routes->post('connecter', 'AuthController::doLogin');
+$routes->get('/', 'AuthController::index');
+$routes->get('connecter', 'AuthController::index');
+$routes->post('connecter', 'AuthController::login');
 
 // Mot de passe oublié
 $routes->get('mot-de-passe-oublie', 'AuthController::forgotPassword');

@@ -94,16 +94,6 @@ class DsController extends BaseController
 
 	public function actualiserAjout()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$parametres = [
 			'semester' => $this->request->getPost('semester') ?? '',
 			'resource' => $this->request->getPost('resource') ?? '',
