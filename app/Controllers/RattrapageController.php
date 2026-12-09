@@ -63,10 +63,15 @@ class RattrapageController extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
 		}
 
-		$ds = $this->service->getDsAvecDetails((int) $idDs);
+		$idDs = (int) $idDs;
+		$ds   = $this->service->getDsAvecDetails($idDs);
 		if (! $ds) 
 		{
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
+		}
+		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $idDs))
+		{
+			return redirect()->to('ds')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
 		}
 
 		$keyword = $this->request->getGet('keyword') ?? '';
@@ -89,7 +94,11 @@ class RattrapageController extends BaseController
 		$ds   = $this->service->getDsAvecDetails($idDs);
 		if (! $ds) 
 		{
-			return redirect()->to('ds')->with('error', 'DS non trouvé');
+			return redirect()->to('rattrapage')->with('error', 'DS non trouvé');
+		}
+		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $idDs))
+		{
+			return redirect()->to('rattrapage')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
 		}
 
 		$justifications = $this->request->getPost('justify') ?? [];
@@ -113,7 +122,7 @@ class RattrapageController extends BaseController
 		$salle    = $this->request->getPost("room"    );
 		if( $this->service->aDejaRattrapage($date, $hour, $duration, $salle) )
 		{
-			return redirect()->back()->withInput()->with('error', 'Una rattrapagé already existare.');
+			return redirect()->back()->withInput()->with('error', 'Une rattrapage existe déjà à ce moment, la salle, un éleve ou enseignant est disponible.');
 		}
 
 		if (! $this->validate($rules)) 
@@ -171,7 +180,7 @@ class RattrapageController extends BaseController
 		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
 		if (! $rattrapage) 
 		{
-			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+			return redirect()->to('ds')->with('error', 'Rattrapage non trouvé');
 		}
 
 		$this->service->refuser($rattrapage);
@@ -220,6 +229,10 @@ class RattrapageController extends BaseController
 		{
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
 		}
+		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $id))
+		{
+			return redirect()->to('rattrapage')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
+		}
 
 		$keyword = $this->request->getGet('keyword') ?? '';
 
@@ -246,6 +259,10 @@ class RattrapageController extends BaseController
 		if (! $rattrapage) 
 		{
 			return redirect()->to('rattrapage')->with('error', 'Rattrapage non trouvé');
+		}
+		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $id))
+		{
+			return redirect()->to('ds')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
 		}
 
 		$rules = [
