@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Etat;
 use CodeIgniter\Model;
+use DateTime;
 
 class RattrapageModel extends Model
 {
@@ -81,6 +82,16 @@ class RattrapageModel extends Model
 		return $this->where  ('id_ds', $idDs)
 					->orderBy('date_rattrapage', 'ASC')
 					->findAll();
+	}
+
+	public function aDejaRattrapage(DateTime $debut, DateTime $fin, string $salle): bool
+	{
+		$result = $this->where('etat !=', Etat::REFUSE->value)
+		               ->where('(date_rattrapage + heure_debut) < '                                       . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
+		               ->where('(date_rattrapage + heure_debut + duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false)
+		               ->where('salle', $salle)
+		               ->countAllResults();
+		return $result > 0;
 	}
 
 	/*----------------------------------*/
