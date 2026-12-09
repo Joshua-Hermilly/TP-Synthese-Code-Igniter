@@ -12,12 +12,13 @@ class CreateTableSemestre extends Migration
 			'id_semestre' => ['type' => 'SERIAL'],
 			'code'        => ['type' => 'VARCHAR', 'constraint' =>  2],
 			'annee'       => ['type' => 'VARCHAR', 'constraint' => 15, 'null' => false],
-
-			'UNIQUE (code, annee)'
 		]);
 
 		/* Clé primaire */
 		$this->forge->addKey("id_semestre", true);
+
+		/* Contrainte d'unicité */
+		$this->forge->addUniqueKey(['code', 'annee']);
 
 		/* Création de la table */
 		$this->forge->createTable('semestre');
