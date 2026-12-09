@@ -8,18 +8,17 @@ use App\Models\AbsenceModel;
 use App\Models\DsModel;
 use App\Models\EnseignantModel;
 use App\Models\EtudiantModel;
-use App\Models\RattrapageModel;
 use App\Models\RessourceModel;
 use App\Models\SemestreModel;
+use CodeIgniter\Pager\Pager;
 use Config\Services;
 
 class DsServices extends BaseService
 {
-	/*---------------------------------------------------*/
-	/*                      ATTRIBUTS                    */
-	/*---------------------------------------------------*/
-	private const REGEX_HEURE     = '/^(?:[01]\d|2[0-3]):[0-5]\d$/';
-	private const PAR_PAGE_DEFAUT = 10;
+	/*----------------------------------*/
+	/*              ATTRIBUTS           */
+	/*----------------------------------*/
+	private const REGEX_HEURE = '/^(?:[01]\d|2[0-3]):[0-5]\d$/';
 
 	private SemestreModel   $semestreModel;
 	private RessourceModel  $ressourceModel;
@@ -27,7 +26,6 @@ class DsServices extends BaseService
 	private DsModel         $dsModel;
 	private EtudiantModel   $etudiantModel;
 	private AbsenceModel    $absenceModel;
-	private RattrapageModel $rattrapageModel;
 
 	public function __construct(
 		?SemestreModel   $semestreModel   = null,
@@ -35,49 +33,28 @@ class DsServices extends BaseService
 		?EnseignantModel $enseignantModel = null,
 		?DsModel         $dsModel         = null,
 		?EtudiantModel   $etudiantModel   = null,
-		?AbsenceModel    $absenceModel    = null,
-		?RattrapageModel $rattrapageModel = null ) 
+		?AbsenceModel    $absenceModel    = null ) 
 	{
 		parent::__construct();
 
 		$this->semestreModel   = $semestreModel   ?? model(  SemestreModel::class);
 		$this->ressourceModel  = $ressourceModel  ?? model( RessourceModel::class);
 		$this->enseignantModel = $enseignantModel ?? model(EnseignantModel::class);
-		$this->dsModel         = $dsModel         ?? model        (DsModel::class);
+		$this->dsModel         = $dsModel         ?? model(        DsModel::class);
 		$this->etudiantModel   = $etudiantModel   ?? model(  EtudiantModel::class);
 		$this->absenceModel    = $absenceModel    ?? model(   AbsenceModel::class);
-		$this->rattrapageModel = $rattrapageModel ?? model(RattrapageModel::class);
 	}
 
 	/*---------------------------------------------------*/
 	/*                     ACCESSEURS                    */
 	/*---------------------------------------------------*/
 
-	public function pagination(array $get): array
-	{
-		return [
-			max((int) ($get['perPage'] ?? self::PAR_PAGE_DEFAUT), 1),
-			(string) ($get['keyword'] ?? ''),
-		];
-	}
-
-	public function filtres(array $get): array
-	{
-		$filtres = [];
-		foreach (['keyword', 'resource', 'semester', 'teacher', 'date_debut', 'date_fin'] as $cle)
-		{
-			$filtres[$cle] = (string) ($get[$cle] ?? '');
-		}
-
-		return $filtres;
-	}
-
 	public function fonctionEnseignant(string $code): ?string
 	{
 		return $this->enseignantModel->getFonction($code);
 	}
 
-	public function getDs(int $idDs): ?array
+	public function getDsAvecDetails(int $idDs): ?array
 	{
 		return $this->dsModel->getAvecDetails($idDs);
 	}
@@ -87,33 +64,44 @@ class DsServices extends BaseService
 		return $this->dsModel->find($idDs) !== null;
 	}
 
-	public function liste(int $parPage, array $filtres): array
+	public function getPagines(int $parPage, array $filtres = []): array
 	{
-		$this->rattrapageModel->majEtats();
-		$this->dsModel->majEtatsParDate();
-
-		$dsList = $this->dsModel->getPagines($parPage, $filtres);
-
-		return [
-			'dsList'  => $dsList,
-			'pager'   => $this->dsModel->pager,
-			'filters' => $filtres,
-		] + $this->getSelects();
+		return $this->dsModel->getPagines($parPage, $filtres);
 	}
 
-	public function detail(array $ds, int $parPage, string $motCle): array
+	public function getPager(): Pager
 	{
-		$etudiants = $this->etudiantModel->getAbsentsDuDs((int) $ds['id_ds'], $parPage, $motCle);
+		return $this->dsModel->pager;
+	}
+
+	public function getAbsentsDuDs(int $idDs, int $parPage, string $motCle): array
+	{
+		$etudiants = $this->etudiantModel->getAbsentsDuDs($idDs, $parPage, $motCle);
 
 		return [
-			'ds'       => $ds,
 			'students' => $etudiants,
-			'pager'    => $this->etudiantModel->pager,
-			'keyword'  => $motCle,
-		];
+			'pager'    => $this->etudiantModel->pager ];
 	}
 
-	public function formulaireAjout(?string $semestre, int $parPage, string $motCle): array
+	public function getEtudiantsDuSemestre(string $codeSemestre, int $parPage, string $motCle): array
+	{
+		$etudiants = $this->etudiantModel->getEtudiantsDuSemestrePagines($codeSemestre, $parPage, $motCle);
+
+		return [
+			'students' => $etudiants,
+			'pager'    => $this->etudiantModel->pager ];
+	}
+
+	public function getEtudiantsDuSemestreAvecAbsence(string $codeSemestre, int $idDs, int $parPage, string $motCle): array
+	{
+		$etudiants = $this->etudiantModel->getEtudiantsDuSemestreAvecAbsencePagines($codeSemestre, $idDs, $parPage, $motCle);
+
+		return [
+			'students' => $etudiants,
+			'pager'    => $this->etudiantModel->pager ];
+	}
+
+	public function formulaireAjout(?string $semestre): array
 	{
 		$semestres = $this->semestreModel->getPourSelect();
 		$semestre  = $semestre ?: (array_key_first($semestres) ?? '');
@@ -123,34 +111,16 @@ class DsServices extends BaseService
 
 		$enseignants = $this->enseignantModel->getByRessourceSelect($ressource);
 		$types       = TypeExam::pourSelect();
-		$etudiants   = $this->etudiantModel->getEtudiantsDuSemestrePagines($semestre, $parPage, $motCle);
 
 		return [
 			'semesters' => $semestres,
 			'resources' => $ressources,
 			'teachers'  => $enseignants,
 			'types'     => $types,
-			'keyword'   => $motCle,
-			'students'  => $etudiants,
-			'pager'     => $this->etudiantModel->pager,
 			'semester'  => [$semestre],
 			'resource'  => [$ressource],
 			'teacher'   => [array_key_first($enseignants) ?? ''],
-			'type'      => [array_key_first($types) ?? ''],
-		];
-	}
-
-	public function formulaireModification(array $ds, int $parPage, string $motCle): array
-	{
-		$etudiants = $this->etudiantModel->getEtudiantsDuSemestreAvecAbsencePagines( $ds['semestre_code'], (int) $ds['id_ds'], $parPage, $motCle);
-
-		return [
-			'ds'       => $ds,
-			'students' => $etudiants,
-			'pager'    => $this->etudiantModel->pager,
-			'keyword'  => $motCle,
-			'types'    => TypeExam::pourSelect(),
-		];
+			'type'      => [array_key_first($types) ?? ''] ];
 	}
 
 	/*---------------------------------------------------*/
@@ -162,8 +132,7 @@ class DsServices extends BaseService
 		return [
 			'semester' => 'required|in_list[' . implode(',', $this->semestreModel  ->getCodes()) . ']',
 			'resource' => 'required|in_list[' . implode(',', $this->ressourceModel ->getCodes()) . ']',
-			'teacher'  => 'required|in_list[' . implode(',', $this->enseignantModel->getCodes()) . ']',
-		] + $this->reglesModification();
+			'teacher'  => 'required|in_list[' . implode(',', $this->enseignantModel->getCodes()) . ']' ] + $this->reglesModification();
 	}
 
 	public function reglesModification(): array
@@ -171,14 +140,13 @@ class DsServices extends BaseService
 		return [
 			'date'     => 'required|valid_date',
 			'type'     => 'required|in_list[' . TypeExam::pourInList() . ']',
-			'duration' => 'required|regex_match[' . self::REGEX_HEURE . ']',
-		];
+			'duration' => 'required|regex_match[' . self::REGEX_HEURE . ']' ];
 	}
 
 	/*------------------------------------------------------*/
 	/*                     MODIFICATEUR                     */
 	/*------------------------------------------------------*/
-	
+
 	public function creer(array $post): int|false
 	{
 		$dureeMinutes = $this->enMinutes($post['duration']);
@@ -190,10 +158,12 @@ class DsServices extends BaseService
 			'type_exam'       => $post['type'],
 			'code_ressource'  => $post['resource'],
 			'code_enseignant' => $post['teacher'],
-			'etat'            => Etat::EN_ATTENTE->value,
-		]);
+			'etat'            => Etat::EN_ATTENTE-> value ]);
 
-		if ($idDs === false) return false;
+		if ($idDs === false)
+		{
+			return false;
+		}
 
 		$absents    = $this->enregistrerAbsences($idDs, $post);
 		$enseignant = $this->enseignantModel->find($post['teacher']);
@@ -223,7 +193,7 @@ class DsServices extends BaseService
 		$idDs         = (int) $ds['id_ds'];
 		$dureeMinutes = $this->enMinutes($post['duration']);
 
-		$ok = $this->dsModel->modifier($idDs, [	'date_ds' => $post['date'], 'duree_minutes' => $dureeMinutes, 'type_exam' => $post['type'] ]);
+		$ok = $this->dsModel->modifier($idDs, [	'date_ds' => $post['date'], 'duree_minutes' => $dureeMinutes,'type_exam' => $post['type'] ]);
 
 		if (! $ok)
 		{
@@ -232,7 +202,18 @@ class DsServices extends BaseService
 
 		$absents = $this->enregistrerAbsences($idDs, $post);
 
-		$this->envoyerMail($ds['enseignant_email'] ?? null, 'DS Modifié', $this->messageDs( $ds['enseignant_prenom'], 'Le DS prévu le ' . $ds['date_ds'] . ' a été modifié.', "Nouveaux détails de l'examen :", [ 'Date'  => $post['date'], 'Type'  => TypeExam::from($post['type'])->libelle(), 'Durée' => $dureeMinutes . ' minutes', ], $idDs, $absents));
+		$this->envoyerMail($ds['enseignant_email'] ?? null, 'DS Modifié', $this->messageDs(
+			$ds['enseignant_prenom'],
+			'Le DS prévu le ' . $ds['date_ds'] . ' a été modifié.',
+			"Nouveaux détails de l'examen :",
+			[
+				'Date'  => $post['date'],
+				'Type'  => TypeExam::from($post['type'])->libelle(),
+				'Durée' => $dureeMinutes . ' minutes',
+			],
+			$idDs,
+			$absents
+		));
 
 		return true;
 	}
@@ -253,13 +234,13 @@ class DsServices extends BaseService
 
 	public function enseignantsParRessource(string $codeRessource): array
 	{
-		return array_map(
-			static fn (array $enseignant): array => [
-				'code'     => $enseignant['code'],
-				'fullname' => $enseignant['nom_complet'],
-			],
-			$this->enseignantModel->getByRessource($codeRessource)
-		);
+		$resultat = [];
+		foreach ($this->enseignantModel->getByRessource($codeRessource) as $enseignant)
+		{
+			$resultat[] = ['code' => $enseignant['code'], 'fullname' => $enseignant['nom_complet'] ];
+		}
+
+		return $resultat;
 	}
 
 	public function etudiantsPourAjax(string $codeSemestre, string $motCle): array
@@ -307,19 +288,22 @@ class DsServices extends BaseService
 
 	private function envoyerMail(?string $destinataire, string $sujet, string $message): bool
 	{
-		if ($destinataire === null || $destinataire === '') return false;
+		if ($destinataire === null || $destinataire === '')
+		{
+			return false;
+		}
 
 		$email = Services::email(null, false);
 		$email->setTo($destinataire);
 		$email->setSubject($sujet);
 		$email->setMessage($message);
 
-		if ($email->send()) return true;
+		if ($email->send())
+		{
+			return true;
+		}
 
-		log_message('error', 'Échec de l\'envoi du mail à {to} : {debug}', [
-			'to'    => $destinataire,
-			'debug' => $email->printDebugger(['headers']),
-		]);
+		log_message('error', 'Échec de l\'envoi du mail à {to} : {debug}', [ 'to'    => $destinataire, 'debug' => $email->printDebugger(['headers']) ]);
 
 		return false;
 	}
