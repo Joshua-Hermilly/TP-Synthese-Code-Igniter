@@ -12,88 +12,106 @@ class Notifier
      */
     public function notifierNouveauDs(?string $to, string $prenom, array $ds, array $absents): bool
     {
-        return $this->envoyer($to, 'Nouveau DS ajouté', 'emails/nouveau_ds', [
-            'prenom'  => $prenom,
-            'ds'      => $ds,
-            'absents' => $absents,
-        ]);
+        $message = '<p>Bonjour ' . esc($prenom) . ',</p>'
+            . '<p>Un nouveau DS a été ajouté avec succès.</p>'
+            . '<p><b>Détails de l\'examen :</b><br>'
+            . 'Date : ' . esc($ds['date_ds']) . '<br>'
+            . 'Ressource : ' . esc($ds['ressource_code']) . '<br>'
+            . 'Type : ' . esc($ds['type_exam']) . '<br>'
+            . 'Durée : ' . esc($ds['duree_minutes']) . ' minutes</p>'
+            . '<p><a href="' . base_url('ds/detail/' . $ds['id']) . '">Voir le DS</a></p>'
+            . $this->listeAbsents($absents)
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($to, 'Nouveau DS ajouté', $message);
     }
 
-    /**
-     * Prévient l'enseignant qu'un DS a été modifié.
-     *
-     * @param array    $ancienDs  date_ds
-     * @param array    $nouveauDs id, date_ds, type_exam, duree_minutes
-     * @param string[] $absents   noms des étudiants absents
-     */
     public function notifierDsModifie(?string $to, string $nom, array $ancienDs, array $nouveauDs, array $absents): bool
     {
-        return $this->envoyer($to, 'DS modifié', 'emails/ds_modifie', [
-            'nom'       => $nom,
-            'ancienDs'  => $ancienDs,
-            'nouveauDs' => $nouveauDs,
-            'absents'   => $absents,
-        ]);
+        $message = '<p>Bonjour ' . esc($nom) . ',</p>'
+            . '<p>Le DS prévu le ' . esc($ancienDs['date_ds']) . ' a été modifié.</p>'
+            . '<p><b>Nouveaux détails de l\'examen :</b><br>'
+            . 'Date : ' . esc($nouveauDs['date_ds']) . '<br>'
+            . 'Type : ' . esc($nouveauDs['type_exam']) . '<br>'
+            . 'Durée : ' . esc($nouveauDs['duree_minutes']) . ' minutes</p>'
+            . '<p><a href="' . base_url('ds/detail/' . $nouveauDs['id']) . '">Voir le DS</a></p>'
+            . $this->listeAbsents($absents)
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($to, 'DS modifié', $message);
     }
 
-    /**
-     * Prévient un étudiant qu'un rattrapage a été programmé.
-     *
-     * @param array $etudiant   prenom, nom, email
-     * @param array $ds         date_ds
-     * @param array $rattrapage date, heure, duree, salle, type
-     */
     public function notifierNouveauRattrapage(array $etudiant, array $ds, array $rattrapage): bool
     {
-        return $this->envoyer($etudiant['email'], 'Nouveau rattrapage le ' . $rattrapage['date'], 'emails/rattrapage_nouveau', [
-            'etudiant'   => $etudiant,
-            'ds'         => $ds,
-            'rattrapage' => $rattrapage,
-        ]);
+        $message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
+            . '<p>Un rattrapage a été programmé pour le DS initialement prévu le ' . esc($ds['date_ds']) . '.</p>'
+            . '<p><b>Détails du rattrapage :</b><br>'
+            . 'Date : ' . esc($rattrapage['date']) . '<br>'
+            . 'Heure : ' . esc($rattrapage['heure']) . '<br>'
+            . 'Durée : ' . esc($rattrapage['duree']) . '<br>'
+            . 'Salle : ' . esc($rattrapage['salle']) . '<br>'
+            . 'Type : ' . esc($rattrapage['type']) . '</p>'
+            . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($etudiant['email'], 'Nouveau rattrapage le ' . $rattrapage['date'], $message);
     }
 
-    /**
-     * Prévient un étudiant qu'un rattrapage a été annulé.
-     *
-     * @param array $etudiant   prenom, nom, email
-     * @param array $rattrapage date_rattrapage, date_ds
-     */
     public function notifierRattrapageAnnule(array $etudiant, array $rattrapage): bool
     {
-        return $this->envoyer($etudiant['email'], 'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'], 'emails/rattrapage_annule', [
-            'etudiant'   => $etudiant,
-            'rattrapage' => $rattrapage,
-        ]);
+        $message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
+            . '<p>Le rattrapage initialement prévu le ' . esc($rattrapage['date_rattrapage'])
+            . ' pour le DS du ' . esc($rattrapage['date_ds']) . ' a été annulé.</p>'
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($etudiant['email'], 'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'], $message);
     }
 
-    /**
-     * Prévient un étudiant qu'un rattrapage a été modifié.
-     *
-     * @param array $etudiant   prenom, nom, email
-     * @param array $rattrapage ressource, date, heure, duree, salle, type
-     */
     public function notifierRattrapageModifie(array $etudiant, array $rattrapage): bool
     {
-        return $this->envoyer($etudiant['email'], 'Modification du rattrapage le ' . $rattrapage['date'], 'emails/rattrapage_modifie', [
-            'etudiant'   => $etudiant,
-            'rattrapage' => $rattrapage,
-        ]);
+        $message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
+            . '<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>'
+            . '<p><b>Détails du rattrapage :</b><br>'
+            . 'Ressource : ' . esc($rattrapage['ressource']) . '<br>'
+            . 'Date : ' . esc($rattrapage['date']) . '<br>'
+            . 'Heure : ' . esc($rattrapage['heure']) . '<br>'
+            . 'Durée : ' . esc($rattrapage['duree']) . '<br>'
+            . 'Salle : ' . esc($rattrapage['salle']) . '<br>'
+            . 'Type : ' . esc($rattrapage['type']) . '</p>'
+            . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($etudiant['email'], 'Modification du rattrapage le ' . $rattrapage['date'], $message);
     }
 
-    /**
-     * Envoie le lien de réinitialisation du mot de passe.
-     *
-     * @param array $utilisateur prenom, nom, email
-     */
     public function notifierReinitialisationMdp(array $utilisateur, string $lien): bool
     {
-        return $this->envoyer($utilisateur['email'], 'Réinitialisation de votre mot de passe', 'emails/reinitialisation_mdp', [
-            'utilisateur' => $utilisateur,
-            'lien'        => $lien,
-        ]);
+        $message = '<p>Bonjour ' . esc($utilisateur['prenom']) . ' ' . esc($utilisateur['nom']) . ',</p>'
+            . '<p>Vous avez demandé la réinitialisation de votre mot de passe.<br>'
+            . 'Cliquez sur le lien ci-dessous (valable 1 heure) :</p>'
+            . '<p><a href="' . esc($lien, 'attr') . '">Réinitialiser mon mot de passe</a></p>'
+            . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message.</p>';
+
+        return $this->envoyer($utilisateur['email'], 'Réinitialisation de votre mot de passe', $message);
     }
 
-    private function envoyer(?string $to, string $sujet, string $vue, array $data): bool
+    private function listeAbsents(array $absents): string
+    {
+        if (empty($absents))
+        {
+            return '<p>Aucun étudiant absent.</p>';
+        }
+
+        $liste = '<p>Les participants aux rattrapages sont :</p><ul>';
+        foreach ($absents as $nom)
+        {
+            $liste .= '<li>' . esc($nom) . '</li>';
+        }
+
+        return $liste . '</ul>';
+    }
+
+    private function envoyer(?string $to, string $sujet, string $message): bool
     {
         if (empty($to))
         {
@@ -103,13 +121,8 @@ class Notifier
         $email = service('email', null, false);
         $email->setTo($to);
         $email->setSubject($sujet);
-        $email->setMessage(view($vue, $data));
+        $email->setMessage($message);
 
-        if ($email->send())
-        {
-            return true;
-        }
-
-        return false;
+        return $email->send();
     }
 }
