@@ -1,5 +1,6 @@
 /* --- CONFIGURATION DE LA CARTE --- */
-.mdp-card {
+.mdp-card
+{
     background-color: #FFC107 !important;
     border: 5px solid #FF9800 !important;
     border-radius: 20px;
@@ -13,7 +14,8 @@
 }
 
 /* --- TYPOGRAPHIE --- */
-.mdp-header h2 {
+.mdp-header h2
+{
     font-family: 'Itim', cursive;
     font-size: 1.8rem;
     font-weight: 800;
@@ -22,8 +24,8 @@
     margin-top: 0;
 }
 
-/* Police synchronisée 'Itim' */
-.subtitle {
+.subtitle
+{
     font-family: 'Itim', cursive;
     font-size: 1.1rem;
     color: black;
@@ -32,7 +34,8 @@
 }
 
 /* --- FORMULAIRE --- */
-.form-mdp {
+.form-mdp
+{
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -40,14 +43,16 @@
     gap: 15px;
 }
 
-.form-group {
+.form-group
+{
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     width: 80%;
 }
 
-.mdp-label {
+.mdp-label
+{
     font-weight: 700;
     font-size: 1rem;
     color: black;
@@ -56,7 +61,8 @@
     font-family: 'Itim', cursive;
 }
 
-.mdp-input {
+.mdp-input
+{
     width: 100%;
     padding: 12px 20px;
     border-radius: 25px;
@@ -69,19 +75,17 @@
     transition: all 0.3s ease;
 }
 
-.mdp-input:focus {
+.mdp-input:focus
+{
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
     transform: scale(1.01);
 }
 
-/* Boutons - Styles déplacés dans default.css */
-.form-buttons {
+.form-buttons
+{
     width: 100%;
     display: flex;
     justify-content: center;
     gap: 20px;
-    /* Espace entre les deux boutons */
     margin-top: 20px;
 }
-
-/* J'ai supprimé la règle .auth-container a qui posait problème */

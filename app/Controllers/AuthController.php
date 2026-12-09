@@ -130,7 +130,7 @@ class AuthController extends BaseController
 		{
             setcookie('remember_token', '', time() - 3600, '/');
         }
-		
+
         $redirectUrl = session()->getTempdata('redirect_after_login');
         if ($redirectUrl)
 		{
