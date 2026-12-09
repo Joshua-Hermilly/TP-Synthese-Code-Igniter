@@ -83,6 +83,11 @@ class RattrapageService extends BaseService
 		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
 	} 
 
+	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	{
+		return $this->rattrapageModel->estEnseignentRattrapage($enseignantCode, $rattrapageId);
+	}
+
 	public function creer(array $ds, array $donnees, array $justifications): int|false
 	{
 		$idRattrapage = $this->rattrapageModel->creer([
