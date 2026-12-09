@@ -9,14 +9,14 @@ use App\Services\RattrapageService;
 class RattrapageController extends BaseController
 {
 	protected RattrapageService $service;
-	protected Auth $authController;
+	protected AuthController $authController;
 
 	public function __construct()
 	{
 		helper(['form']);
 
 		$this->service = new RattrapageService();
-		$this->authController = new Auth();
+		$this->authController = new AuthController();
 
 		$enseignantModel = new EnseignantModel();
 		session()->set('role', $enseignantModel->getFonction(session()->get('code') ?? ''));

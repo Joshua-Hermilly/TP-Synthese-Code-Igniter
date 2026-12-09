@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Services\AuthentificationService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -29,4 +30,14 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+	public static function authentification(bool $getShared = true): AuthentificationService
+	{
+		if ($getShared)
+		{
+			return static::getSharedInstance('authentification');
+		}
+
+		return new AuthentificationService();
+	}
 }

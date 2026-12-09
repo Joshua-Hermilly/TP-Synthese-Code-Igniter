@@ -2,13 +2,20 @@
 
 namespace App\Controllers;
 
-use App\Models\EnseignantModel;
 use CodeIgniter\I18n\Time;
 use Config\Services;
+use App\Services\AuthentificationService;
 
 class AuthController extends BaseController
 {
-    /**
+	private AuthentificationService $authService;
+
+	public function __construct()
+	{
+		$this->authService = Services::authentification();
+	}
+
+	/**
      * Initialise la session pour un enseignant.
      */
     private function startSessionForUser(array $user): void
@@ -50,10 +57,7 @@ class AuthController extends BaseController
 
 		if ($rememberToken)
 		{
-			$hashRememberToken = hash('sha256', $rememberToken);
-            $model             = new EnseignantModel();
-            $user              = $model->where('remember_token', $hashRememberToken)
-				                       ->where('remember_expires_at >', gmdate('Y-m-d H:i:s'))->first();
+            $user = $this->authService->getParTokenConnexion($rememberToken);
 
             if ($user)
 			{
@@ -74,7 +78,8 @@ class AuthController extends BaseController
         ]);
     }
 
-	private function updateToken($user,$model)
+
+	private function updateToken($user): void
 	{
 		$remember_token  = bin2hex(random_bytes(16));
 		$date_expiration = time() + (60 * 60 * 24 * 30);
@@ -90,10 +95,8 @@ class AuthController extends BaseController
 				'samesite' => 'Lax',
 			]
 		);
-		$model->update($user['code'],
-							['remember_token' => hash('sha256', $remember_token),
-							'remember_expires_at' => gmdate('Y-m-d H:i:s', $date_expiration),
-							]);
+
+		$this->authService->majTokenRemember($user['code'], $remember_token, $date_expiration);
 	}
 
     public function isConnected()
@@ -106,7 +109,7 @@ class AuthController extends BaseController
         return false;
     }
 
-    public function isDE()
+    public function isDE(): bool
 	{
         $session = session();
         $role    = $session->get('fonction');
@@ -115,12 +118,12 @@ class AuthController extends BaseController
         return false;
     }
 
-    public function isENS() {
+    public function isENS(): bool
+    {
         $session = session();
-        $role = $session->get('fonction');
-        if ($role !== 'ENS') {
-            return true;
-        }
+        $role    = $session->get('fonction');
+
+        if ($role !== 'ENS') { return true; }
         return false;
     }
 
@@ -136,25 +139,21 @@ class AuthController extends BaseController
             'password' => 'required',
         ];
 
-        if (! $this->validate($rules)) {
-            return view('auth/login', [
-                'error' => 'Veuillez remplir tous les champs.',
-            ]);
+        if (! $this->validate($rules))
+		{
+            return view('auth/login', ['error' => 'Veuillez remplir tous les champs.',]);
         }
 
         $username = $this->request->getPost('username');
         $password = $this->request->getPost('password');
         $remember = $this->request->getPost('remember');
 
-        $model = new EnseignantModel();
-
         // Login par code OU par email
-        $user = $model->getByCodeOrMail($username);
-    
-        if (! $user || ! password_verify($password, $user['motdepasse'])) {
-            return view('auth/login', [
-                'error' => 'Identifiant ou mot de passe incorrect.',
-            ]);
+        $user = $this->authService->getUtilisateur($username);
+
+        if (! $user || ! password_verify($password, $user['motdepasse']))
+		{
+            return view('auth/login', ['error' => 'Identifiant ou mot de passe incorrect.',]);
         }
 
         // OK → session
@@ -163,15 +162,17 @@ class AuthController extends BaseController
         // "Se souvenir de moi"
         if ($remember)
 		{
-			$this->updateToken($user,$model);
-        } else {
+			$this->updateToken($user);
+        } else
+		{
             // Supprimer le cookie
             setcookie('remember_token', '', time() - 3600, '/');
         }
 
         // Redirection intelligente après login
         $redirectUrl = session()->getTempdata('redirect_after_login');
-        if ($redirectUrl) {
+        if ($redirectUrl)
+		{
             return redirect()->to(site_url($redirectUrl))->with('success', 'Connexion réussie. Redirection vers le détail DS.');
         }
 
@@ -200,17 +201,17 @@ class AuthController extends BaseController
 
         $login = trim($this->request->getPost('login') ?? '');
 
-        if ($login === '') {
+        if ($login === '')
+		{
             return view('auth/forgot_password', [
                 'error' => 'Veuillez saisir votre identifiant universitaire ou votre email.',
             ]);
         }
 
-        $model = new EnseignantModel();
+        $user = $this->authService->getUtilisateur($login);
 
-        $user = $model->getByCodeOrMail($login);
-
-        if (! $user) {
+        if (! $user)
+		{
             return view('auth/forgot_password', [
                 'message' => 'Si un compte existe pour cet identifiant, un email de réinitialisation a été envoyé.',
             ]);
@@ -219,15 +220,10 @@ class AuthController extends BaseController
         $token   = bin2hex(random_bytes(16));
         $expires = Time::now()->addHours(1);
 
-        // reset_expires est casté en datetime dans le modèle : on passe l'objet Time, pas une chaîne
-        $model->modifier($user['code'], [
-            'reset_token'   => $token,
-            'reset_expires' => $expires,
-        ]);
+		$this->authService->majTokenReset($user['code'], $token, $expires);
 
         $emailService = Services::email();
-
-        $resetLink = site_url('reinitialiser/' . $token);
+        $resetLink    = site_url('reinitialiser/' . $token);
 
         $emailService->setTo($user['email']);
         $emailService->setSubject('Réinitialisation de votre mot de passe');
@@ -239,8 +235,8 @@ class AuthController extends BaseController
             "Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message."
         );
 
-        if (! $emailService->send()) {
-
+        if (! $emailService->send())
+		{
             return view('auth/forgot_password', [
                 'error' => 'Erreur lors de l’envoi de l’email de réinitialisation.',
             ]);
@@ -262,8 +258,7 @@ class AuthController extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-        $model = new EnseignantModel();
-        $user  = $model->getByJeton($token);
+		$user = $this->authService->getParTokenReset($token);
 
         if (! $user) {
             session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
@@ -298,8 +293,7 @@ class AuthController extends BaseController
             return redirect()->to(site_url('reinitialiser/' . $token));
         }
 
-        $model = new EnseignantModel();
-        $user  = $model->getByJeton($token);
+        $user  = $this->authService->getParTokenReset($token);
 
         if (! $user) {
             session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
@@ -314,13 +308,7 @@ class AuthController extends BaseController
 
         $newPassword = $this->request->getPost('password');
 
-        $model->modifier($user['code'], [
-            'password'      => password_hash($newPassword, PASSWORD_DEFAULT),
-            'reset_token'   => null,
-            'reset_expires' => null,
-			'remember_token' => null,
-			'remember_expires_at' => null,
-        ]);
+        $this->authService->majMotDePasse($user['code'], $newPassword);
 
         session()->setFlashdata('message', 'Mot de passe modifié, vous pouvez vous connecter.');
         return redirect()->to(site_url('connecter'));
@@ -331,12 +319,8 @@ class AuthController extends BaseController
      */
     public function logout()
     {
-		$model = new EnseignantModel();
-		$user  = $model->where('code', session()->get('code'))->first();
-		$model->update($user['code'], [
-			'remember_token' => null,
-			'remember_expires_at' => null,
-		]);
+		$user  = $this->authService->getUtilisateur(session()->get('code'));
+		$this->authService->majTokenRemember($user['code'], null, null);
         setcookie('remember_token', '', time() - 3600, '/');
         session()->destroy();
 
