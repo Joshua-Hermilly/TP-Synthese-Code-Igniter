@@ -203,7 +203,6 @@ class DS extends BaseController
         $this->absentModel->remplacerPourDs($dsId, $absents, $justifies);
         $this->dsModel->recalculerEtat($dsId);
 
-        // Mail à l'enseignant
         $enseignant = $this->teacherModel->find($teacherCode);
 
         service('notifier')->notifierNouveauDs(
@@ -319,7 +318,6 @@ class DS extends BaseController
         $this->absentModel->remplacerPourDs($id, $absents, $justifies);
         $this->dsModel->recalculerEtat($id);
 
-        // Mail à l'enseignant
         service('notifier')->notifierDsModifie(
             $ds['enseignant_email'] ?? null,
             $ds['enseignant_prenom'] ?? '',
