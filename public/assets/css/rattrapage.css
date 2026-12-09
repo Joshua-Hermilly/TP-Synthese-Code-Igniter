@@ -1,7 +1,3 @@
-/*----------------------------------*/
-/* LISTE : LIGNES CLIQUABLES        */
-/*----------------------------------*/
-/* Le lien remplit toute la cellule : la ligne entière est cliquable sans JS */
 .ds-table tr.ligne-cliquable td
 {
     padding: 0;
@@ -15,9 +11,14 @@
     text-decoration: none;
 }
 
-/*----------------------------------*/
-/* RECHERCHE ÉTUDIANTS              */
-/*----------------------------------*/
+.form-group-row {
+    display: flex;
+    gap: 15px;
+}
+.form-group.half {
+    flex: 1;
+}
+
 .form-recherche
 {
     display: flex;

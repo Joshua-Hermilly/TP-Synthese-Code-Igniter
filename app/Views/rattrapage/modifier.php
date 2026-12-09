@@ -12,15 +12,7 @@ Modifier Rattrapage
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
 <link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
-<style>
-.form-group-row {
-    display: flex;
-    gap: 15px;
-}
-.form-group.half {
-    flex: 1;
-}
-</style>
+
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
