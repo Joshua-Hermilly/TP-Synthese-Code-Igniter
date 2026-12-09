@@ -14,6 +14,7 @@ MySGRDS | Visionner DS
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -28,7 +29,6 @@ MySGRDS | Visionner DS
 
 <div class="ds-detail-container">
     <div class="ds-detail-layout">
-        <!-- Colonne gauche: Évaluation -->
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
@@ -63,13 +63,13 @@ MySGRDS | Visionner DS
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Etudiants</h2>
             
             <div class="search-input-group">
-                <?php echo form_open('ds/detail/' . $ds['id_ds'], ['method' => 'get']); ?>
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>" onchange="this.form.submit()">
+                <?php echo form_open('ds/detail/' . $ds['id_ds'], ['method' => 'get', 'class' => 'form-recherche']); ?>
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>">
+                <button type="submit" class="btn-recherche">Rechercher</button>
                 <?php echo form_close(); ?>
             </div>
 
@@ -147,8 +147,4 @@ MySGRDS | Visionner DS
     <?php endif; ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/ds-detail.js') ?>"></script>
 <?= $this->endSection() ?>

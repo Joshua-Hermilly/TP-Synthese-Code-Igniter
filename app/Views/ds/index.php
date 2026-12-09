@@ -8,6 +8,7 @@ Liste des DS
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-index.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -17,7 +18,6 @@ MySGRDS | DS
 <?= $this->section('content') ?>
 
 <div class="ds-index-container">
-    <!-- Section Filtres -->
     <div class="filters-section">
         <?php echo form_open('ds', ['method' => 'get', 'class' => 'filters-form']); ?>
         <div class="filters-row">
@@ -81,18 +81,21 @@ MySGRDS | DS
             <tbody>
                 <?php if (!empty($dsList)): ?>
                     <?php foreach ($dsList as $ds): ?>
-                        <tr onclick="window.location='<?= base_url('ds/detail/' . $ds['id_ds']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($ds['code_ressource']) ?></td>
-                            <td><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></td>
-                            <td><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></td>
-                            <td><?= esc($ds['duree_formatee']) ?></td>
-                            <td><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></td>
-                            <td><?= esc($ds['nb_absences']) ?></td>
+                        <?php
+                        $lien = base_url('ds/detail/' . $ds['id_ds']);
+                        $etat = Etat::tryFrom($ds['etat'] ?? '') ?? Etat::EN_ATTENTE;
+                        ?>
+                        <tr class="ligne-cliquable">
+                            <td><a href="<?= $lien ?>"><?= esc($ds['code_ressource']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($ds['duree_formatee']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($ds['nb_absences']) ?></a></td>
                             <td>
-                                <?php $etat = Etat::tryFrom($ds['etat'] ?? '') ?? Etat::EN_ATTENTE; ?>
-                                <span class="etat-badge <?= $etat->classeCss() ?>">
-                                    <?= esc($etat->libelle()) ?>
-                                </span>
+                                <a href="<?= $lien ?>">
+                                    <span class="etat-badge <?= $etat->classeCss() ?>"><?= esc($etat->libelle()) ?></span>
+                                </a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -113,7 +116,6 @@ MySGRDS | DS
             </tbody>
         </table>
 
-        <!-- Pagination -->
         <div class="pagination-container">
             <?= $pager->links('default', 'default_full') ?>
         </div>

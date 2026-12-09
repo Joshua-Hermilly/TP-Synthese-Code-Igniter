@@ -22,7 +22,7 @@ MySGRDS | Page Compte
 
     <?php if (session()->getFlashdata('message')): ?>
         <div class="alert alert-success" style="text-align: center; margin-bottom: 30px; border-radius: 10px;">
-            <?= session()->getFlashdata('message') ?>
+            <?= esc( session()->getFlashdata('message') ) ?>
         </div>
     <?php endif; ?>
 
@@ -31,9 +31,9 @@ MySGRDS | Page Compte
         <div class="compte-left">
             <div class="profile-photo-block">
                 <?php
-                $photoPath = !empty($user['photo']) ? base_url($user['photo']) : 'https://via.placeholder.com/180';
+                helper('profil');
                 echo img([
-                    'src'   => $photoPath,
+                    'src'   => url_photo_profil($user['photo'] ?? null),
                     'alt'   => 'Profil',
                     'class' => 'profile-photo-round'
                 ]);

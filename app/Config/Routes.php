@@ -51,9 +51,8 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		// DS
 		$routes->get('', 'DsController::index');
 		$routes->get('detail/(:num)', 'DsController::detail/$1');
-		$routes->get('getResourcesBySemester', 'DsController::getResourcesBySemester');
-		$routes->get('getTeachersByResource', 'DsController::getTeachersByResource');
-		$routes->get('getStudentsBySemester', 'DsController::getStudentsBySemester');
+		$routes->post('actualiser', 'DsController::actualiserAjout');
+
 
 		$routes->group('', ['filter' => 'estDE'], function ($routes)
 		{

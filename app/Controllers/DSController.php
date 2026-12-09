@@ -81,7 +81,7 @@ class DsController extends BaseController
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
 
-		$data      = $this->dsService->formulaireAjout($this->request->getGet('semester'));
+		$data      = $this->dsService->formulaireAjout($this->request->getGet('semester'), $this->request->getGet('resource'));
 		$etudiants = $this->dsService->getEtudiantsDuSemestre($data['semester'][0], $perPage, $keyword);
 
 		$data['students'  ] = $etudiants['students'];
@@ -92,9 +92,26 @@ class DsController extends BaseController
 		return view('ds/ajout', $data);
 	}
 
-	/**
-	 * Sauvegarde d'un nouveau DS
-	 */
+	public function actualiserAjout()
+	{
+		if ($this->authController->isConnected())
+		{
+			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
+		}
+
+		if ($this->authController->isDE())
+		{
+			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
+		}
+
+		$parametres = [
+			'semester' => $this->request->getPost('semester') ?? '',
+			'resource' => $this->request->getPost('resource') ?? '',
+			'keyword'  => $this->request->getPost('keyword' ) ?? '' ];
+
+		return redirect()->to(site_url('ds/ajouter') . '?' . http_build_query($parametres))->withInput();
+	}
+
 	public function save()
 	{
 		if (! $this->validate($this->dsService->reglesAjout()))
@@ -111,9 +128,6 @@ class DsController extends BaseController
 		return redirect()->to('ds/detail/' . $idDs)->with('success', 'DS ajouté avec succès');
 	}
 
-	/**
-	 * Formulaire de modification d'un DS
-	 */
 	public function modifier($id)
 	{
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
@@ -128,9 +142,6 @@ class DsController extends BaseController
 		return view('ds/modifier', $this->donneesModification( $ds, $perPage, $keyword,	\Config\Services::validation() ));
 	}
 
-	/**
-	 * Mise à jour d'un DS
-	 */
 	public function update($id)
 	{
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
@@ -155,18 +166,10 @@ class DsController extends BaseController
 		return redirect()->to('ds/detail/' . $ds['id_ds'])->with('success', 'DS modifié avec succès');
 	}
 
-	/**
-	 * Valider un rattrapage pour un DS
-	 */
 	public function validerRattrapage($id)
 	{
-		// TODO: Implémenter la validation de rattrapage
 		return redirect()->to('ds/detail/' . $id)->with('success', 'Rattrapage validé');
 	}
-
-	/**
-	 * Refuser un rattrapage pour un DS
-	 */
 	public function refuserRattrapage($id)
 	{
 		if (! $id)
@@ -185,25 +188,6 @@ class DsController extends BaseController
 		}
 
 		return redirect()->to('ds')->with('success', 'Rattrapage refusé avec succès. État du DS mis à jour.');
-	}
-
-	/*-----------------------------------------------*/
-	/*                       AJAX                    */
-	/*-----------------------------------------------*/
-
-	public function getResourcesBySemester()
-	{
-		return $this->response->setJSON($this->dsService->ressourcesPourAjax($this->request->getGet('semester') ?? ''));
-	}
-
-	public function getTeachersByResource()
-	{
-		return $this->response->setJSON($this->dsService->enseignantsParRessource($this->request->getGet('resource') ?? ''));
-	}
-
-	public function getStudentsBySemester()
-	{
-		return $this->response->setJSON($this->dsService->etudiantsPourAjax($this->request->getGet('semester') ?? '', $this->request->getGet('keyword') ?? ''));
 	}
 
 	/*---------------------------------------------------*/
