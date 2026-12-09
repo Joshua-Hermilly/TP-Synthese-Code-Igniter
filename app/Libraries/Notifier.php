@@ -112,11 +112,22 @@ class Notifier
             return false;
         }
 
+        $config = config('Email');
+        $from   = $config->fromEmail ?: $config->SMTPUser;
+
         $email = service('email', null, false);
+        $email->setFrom($from, $config->fromName);
         $email->setTo($to);
         $email->setSubject($sujet);
         $email->setMessage($message);
 
-        return $email->send();
+        if ($email->send(false))
+        {
+            return true;
+        }
+
+        log_message('error', 'Échec de l\'envoi du mail à {to} : {debug}', ['to' => $to, 'debug' => $email->printDebugger(['headers'])]);
+
+        return false;
     }
 }
