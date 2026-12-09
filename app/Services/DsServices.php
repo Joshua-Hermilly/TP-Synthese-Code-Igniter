@@ -94,13 +94,19 @@ class DsServices extends BaseService
 			'pager'    => $this->etudiantModel->pager ];
 	}
 
-	public function formulaireAjout(?string $semestre): array
+	public function formulaireAjout(?string $semestre, ?string $ressource = null): array
 	{
 		$semestres = $this->semestreModel->getPourSelect();
-		$semestre  = $semestre ?: (array_key_first($semestres) ?? '');
+		if (! isset($semestres[$semestre]))
+		{
+			$semestre = array_key_first($semestres) ?? '';
+		}
 
 		$ressources = $this->ressourceModel->getParSemestrePourSelect($semestre);
-		$ressource  = array_key_first($ressources) ?? '';
+		if (! isset($ressources[$ressource]))
+		{
+			$ressource = array_key_first($ressources) ?? '';
+		}
 
 		$enseignants = $this->enseignantModel->getByRessourceSelect($ressource);
 		$types       = TypeExam::pourSelect();
@@ -210,31 +216,6 @@ class DsServices extends BaseService
 	public function refuserRattrapage(int $idDs): bool
 	{
 		return $this->dsModel->modifierEtat($idDs, Etat::REFUSE);
-	}
-
-	/*------------------------------------------------*/
-	/*                      AJAX                      */
-	/*------------------------------------------------*/
-
-	public function ressourcesPourAjax(string $codeSemestre): array
-	{
-		return $this->ressourceModel->getParSemestrePourAjax($codeSemestre);
-	}
-
-	public function enseignantsParRessource(string $codeRessource): array
-	{
-		$resultat = [];
-		foreach ($this->enseignantModel->getByRessource($codeRessource) as $enseignant)
-		{
-			$resultat[] = ['code' => $enseignant['code'], 'fullname' => $enseignant['nom_complet'] ];
-		}
-
-		return $resultat;
-	}
-
-	public function etudiantsPourAjax(string $codeSemestre, string $motCle): array
-	{
-		return $this->etudiantModel->getEtudiantsDuSemestrePourAjax($codeSemestre, $motCle);
 	}
 
 	/*-------------------------------------------------------*/

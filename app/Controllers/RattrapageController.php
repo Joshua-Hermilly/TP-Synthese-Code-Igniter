@@ -17,7 +17,7 @@ class RattrapageController extends BaseController
 
 		$this->service = new RattrapageService();
 		$this->authController = new Auth();
-
+	
 		$enseignantModel = new EnseignantModel();
 		session()->set('role', $enseignantModel->getFonction(session()->get('code') ?? ''));
 	}
