@@ -1,5 +1,7 @@
 /* DS Detail Page Styles */
 
+.ds-table tbody tr:not(.empty-row):hover { background-color: #e8f5e9; }
+
 .ds-detail-container {
     width: 100%;
 }

@@ -36,7 +36,7 @@
 </form>
 
 <script>
-    const teacherResources = <?= json_encode($teacherResources) ?>;
+    const enseignantRessource = <?= json_encode($enseignantRessource) ?>;
 </script>
 
 <?= $this->endSection() ?>

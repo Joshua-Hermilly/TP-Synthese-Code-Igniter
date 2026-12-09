@@ -196,7 +196,7 @@ class ProfilController extends BaseController
 		if ($this->authController->isConnected()) return $this->versConnexion();
 
 		return view('profil/gestion_ressources', [
-			'teacherResources' => $this->profilService->getCodesRessources(session()->get('code')),
+			'enseignantRessource' => $this->profilService->getCodesRessources(session()->get('code')),
 		]);
 	}
 

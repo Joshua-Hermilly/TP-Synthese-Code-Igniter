@@ -29,3 +29,4 @@ application/logs/*
 writable/debugbar/*.*.json
 writable/logs/*.log
 writable/session/*
+writable/*

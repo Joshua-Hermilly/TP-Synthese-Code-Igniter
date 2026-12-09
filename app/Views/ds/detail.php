@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>ds<?= $this->endSection(); ?>
 
@@ -38,7 +39,7 @@ MySGRDS | Visionner DS
 
             <div class="info-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($ds['coderessource']) ?> <?= esc($ds['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($ds['code_ressource']) ?> <?= esc($ds['nom_ressource']) ?></div>
             </div>
 
             <div class="info-group">
@@ -53,7 +54,7 @@ MySGRDS | Visionner DS
 
             <div class="info-group">
                 <label>Type</label>
-                <div class="info-value"><?= esc(ucfirst(strtolower($ds['type_exam']))) ?></div>
+                <div class="info-value"><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></div>
             </div>
 
             <div class="info-group">
@@ -93,7 +94,7 @@ MySGRDS | Visionner DS
                                     <td><?= esc(ucfirst($student['prenom'])) ?></td>
                                     <td><?= esc($student['classe']) ?></td>
                                     <td>
-                                        <input type="checkbox" <?= $student['absent'] ? 'checked' : '' ?> disabled>
+                                        <input type="checkbox" checked disabled>
                                     </td>
                                     <td>
                                         <input type="checkbox" <?= $student['justifie'] ? 'checked' : '' ?> disabled>

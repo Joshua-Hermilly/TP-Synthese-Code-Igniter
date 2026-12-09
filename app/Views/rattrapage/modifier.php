@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>rattrapage<?= $this->endSection(); ?>
 
@@ -42,7 +43,7 @@ MySGRDS | Modifier Rattrapage
 
             <div class="form-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($rattrapage['coderessource']) ?> <?= esc($rattrapage['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($rattrapage['code_ressource']) ?> <?= esc($rattrapage['nom_ressource']) ?></div>
             </div>
 
             <div class="form-group">
@@ -164,7 +165,7 @@ MySGRDS | Modifier Rattrapage
                                     <?php echo form_checkbox(
                                         'rattrape[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('rattrape[' . esc($student['id']) . ']', '1', $student['rattrape']),
+                                        set_checkbox('rattrape[' . esc($student['id']) . ']', '1', (int) $student['id_rattrapage'] === (int) $rattrapage['id_rattrapage']),
                                         'id="rattrape_' . esc($student['id']) . '"'
                                     ); ?>
                                 </td>

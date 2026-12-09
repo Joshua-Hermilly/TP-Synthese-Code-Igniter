@@ -33,13 +33,13 @@ MySGRDS | Modification Compte
         <div class="compte-left">
             <div class="profile-photo-block">
                 <?php if (!empty($user['photo'])) : ?>
-                    <img src="<?= base_url($user['photo']); ?>" alt="Profil" class="profile-photo-round">
+                    <img src="<?= base_url($user['photo']); ?>" alt="Profil" class="profile-photo-round" id="apercu-photo">
                 <?php else : ?>
-                    <img src="https://via.placeholder.com/180" alt="Profil" class="profile-photo-round">
+                    <img src="https://via.placeholder.com/180" alt="Profil" class="profile-photo-round" id="apercu-photo">
                 <?php endif; ?>
 
                 <div class="photo-input-group">
-                    <?php echo form_upload('photo', '', 'id="photo"'); ?>
+                    <?php echo form_upload('photo', '', 'id="photo" accept="image/jpeg,image/png,image/webp"'); ?>
 
                     <?php
                     echo form_label('Changer la photo', 'photo', [
@@ -97,4 +97,14 @@ MySGRDS | Modification Compte
 
     <?= form_close() ?>
 </div>
+
+<script>
+	// Aperçu de la photo dès qu'elle est sélectionnée (avant l'enregistrement)
+	document.getElementById('photo').addEventListener('change', function () {
+		const fichier = this.files[0];
+		if (! fichier || ! fichier.type.startsWith('image/')) return;
+
+		document.getElementById('apercu-photo').src = URL.createObjectURL(fichier);
+	});
+</script>
 <?= $this->endSection(); ?>
