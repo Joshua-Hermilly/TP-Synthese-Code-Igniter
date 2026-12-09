@@ -52,11 +52,11 @@ $routes->get('ds/getStudentsBySemester', 'DS::getStudentsBySemester');
 
 
 // Rattrapage
-$routes->get('rattrapage', 'Rattrapage::index');
-$routes->get('rattrapage/ajouter/(:num)', 'Rattrapage::ajout/$1');
-$routes->post('rattrapage/sauvegarder/(:num)', 'Rattrapage::save/$1');
-$routes->get('rattrapage/detail/(:num)', 'Rattrapage::detail/$1');
-$routes->get('rattrapage/modifier/(:num)', 'Rattrapage::modifier/$1');
-$routes->post('rattrapage/modifier/(:num)', 'Rattrapage::update/$1');
-$routes->get('rattrapage/refuser/(:num)', 'Rattrapage::refuser/$1');
+$routes->get('rattrapage', 'RattrapageController::index');
+$routes->get('rattrapage/ajouter/(:num)', 'RattrapageController::ajout/$1');
+$routes->post('rattrapage/sauvegarder/(:num)', 'RattrapageController::save/$1');
+$routes->get('rattrapage/detail/(:num)', 'RattrapageController::detail/$1');
+$routes->get('rattrapage/modifier/(:num)', 'RattrapageController::modifier/$1');
+$routes->post('rattrapage/modifier/(:num)', 'RattrapageController::update/$1');
+$routes->get('rattrapage/refuser/(:num)', 'RattrapageController::refuser/$1');
 
