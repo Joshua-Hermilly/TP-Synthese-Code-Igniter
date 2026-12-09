@@ -14,7 +14,6 @@ class AuthentificationService
 
 	public function getParTokenConnexion(string $token): ?array
 	{
-		var_dump( hash('sha256', $token));
 		return $this->enseignantModel
 			->where('remember_token', hash('sha256', $token))
 			->where('remember_expires_at >', gmdate('Y-m-d H:i:s'))
