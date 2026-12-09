@@ -108,6 +108,15 @@ class RattrapageController extends BaseController
 			'justify.*' => 'in_list[on,off]',
 		];
 
+		$date     = $this->request->getPost("date"    );
+		$hour     = $this->request->getPost("hour"    );
+		$duration = $this->request->getPost("duration");
+		$salle    = $this->request->getPost("room"    );
+		if( $this->service->aDejaRattrapage($date, $hour, $duration, $salle) )
+		{
+			return redirect()->back()->withInput()->with('error', 'Una rattrapagé already existare.');
+		}
+
 		if (! $this->validate($rules)) 
 		{
 			$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);

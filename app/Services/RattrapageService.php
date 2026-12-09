@@ -10,6 +10,8 @@ use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
 use CodeIgniter\Pager\Pager;
 use Config\Services;
+use DateInterval;
+use DateTime;
 
 class RattrapageService extends BaseService
 {
@@ -68,13 +70,26 @@ class RattrapageService extends BaseService
 		];
 	}
 
+	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle): bool
+	{
+		$debut = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $heure);
+		if ($debut === false) return false;
+
+		[$h, $m] = explode(':', $duree);
+
+		$fin = clone $debut;
+		$fin->add(new DateInterval('PT' . (int) $h . 'H' . (int) $m . 'M'));
+
+		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
+	} 
+
 	public function creer(array $ds, array $donnees, array $justifications): int|false
 	{
 		$idRattrapage = $this->rattrapageModel->creer([
 			'id_ds'           => (int) $ds['id_ds'],
 			'code_enseignant' => $ds['enseignant_code'],
 			'date_rattrapage' => $donnees['date'],
-			'duree_minutes'   => $this->enMinutes($donnees['duration']),
+			'duree_minutes'   => parent::enMinutes($donnees['duration']),
 			'heure_debut'     => $donnees['hour'],
 			'etat'            => Etat::PREVU->value,
 			'mail_envoye'     => false,
@@ -82,13 +97,13 @@ class RattrapageService extends BaseService
 			'salle'           => $donnees['room'],
 		]);
 
-		if ($idRattrapage === false) {
-			return false;
-		}
+		if ($idRattrapage === false) return false;
 
 		$codesConvoques = [];
-		foreach ($justifications as $code => $valeur) {
-			if ($valeur === 'on') {
+		foreach ($justifications as $code => $valeur) 
+		{
+			if ($valeur === 'on') 
+			{
 				$codesConvoques[] = $code;
 			}
 		}
@@ -208,12 +223,5 @@ class RattrapageService extends BaseService
 						['errors' => $email->printDebugger(['headers'])]
 					   );
 		}
-	}
-
-	private function enMinutes(string $duree): int
-	{
-		[$heures, $minutes] = explode(':', $duree);
-
-		return (int) $heures * 60 + (int) $minutes;
 	}
 }

@@ -39,4 +39,11 @@ class BaseService
 		$this->rattrapageModel->majEtats();
 		$this->dsModel        ->majEtats();
 	}
+
+	protected function enMinutes(string $duree): int
+	{
+		[$heures, $minutes] = explode(':', $duree);
+
+		return (int) $heures * 60 + (int) $minutes;
+	}
 }
