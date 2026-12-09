@@ -21,7 +21,7 @@ class Notifier
      * @param array    $ds      id, date_ds, ressource_code, type_exam, duree_minutes
      * @param string[] $absents noms des étudiants absents
      */
-    public function notifierNouveauDs(string $to, string $prenom, array $ds, array $absents): bool
+    public function notifierNouveauDs(?string $to, string $prenom, array $ds, array $absents): bool
     {
         return $this->envoyer($to, 'Nouveau DS ajouté', 'emails/nouveau_ds', [
             'prenom'  => $prenom,
@@ -37,7 +37,7 @@ class Notifier
      * @param array    $nouveauDs id, date_ds, type_exam, duree_minutes
      * @param string[] $absents   noms des étudiants absents
      */
-    public function notifierDsModifie(string $to, string $nom, array $ancienDs, array $nouveauDs, array $absents): bool
+    public function notifierDsModifie(?string $to, string $nom, array $ancienDs, array $nouveauDs, array $absents): bool
     {
         return $this->envoyer($to, 'DS modifié', 'emails/ds_modifie', compact('nom', 'ancienDs', 'nouveauDs', 'absents'));
     }
