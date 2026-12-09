@@ -6,9 +6,6 @@ use App\Services\ProfilService;
 
 class ProfilController extends BaseController
 {
-	/*----------------------------------*/
-	/* ATTRIBUTS                        */
-	/*----------------------------------*/
 	private Auth          $authController;
 	private ProfilService $profilService;
 
@@ -20,9 +17,6 @@ class ProfilController extends BaseController
 		$this->profilService  = new ProfilService();
 	}
 
-	/*----------------------------------*/
-	/* PROFIL                           */
-	/*----------------------------------*/
 	public function afficher()
 	{
 		if ($this->authController->isConnected()) return $this->versConnexion();
@@ -85,9 +79,6 @@ class ProfilController extends BaseController
 		                 ->with('message', 'Votre profil a été mis à jour avec succès.');
 	}
 
-	/*----------------------------------*/
-	/* MOT DE PASSE                     */
-	/*----------------------------------*/
 	public function modifierMotDePasse()
 	{
 		if ($this->authController->isConnected()) return $this->versConnexion();
@@ -134,9 +125,6 @@ class ProfilController extends BaseController
 		                 ->with('message', 'Votre mot de passe a été modifié avec succès.');
 	}
 
-	/*----------------------------------*/
-	/* ENSEIGNANTS ( DE )               */
-	/*----------------------------------*/
 	public function creerEnseignant()
 	{
 		if ($this->authController->isConnected() || $this->authController->isDE()) return redirect()->to(site_url('profil'));
@@ -167,7 +155,6 @@ class ProfilController extends BaseController
 			'email'    => $this->request->getPost('email'),
 		];
 
-		// 1. On crée d'abord le compte ...
 		$jeton = $this->profilService->creerEnseignant($infos);
 
 		if ($jeton === null)
@@ -177,7 +164,6 @@ class ProfilController extends BaseController
 			                 ->with('error', 'Erreur lors de la création de l\'enseignant.');
 		}
 
-		// 2. ... puis on lui envoie le lien pour définir son mot de passe
 		if (! $this->profilService->envoyerInvitation($infos, $jeton))
 		{
 			return redirect()->to(site_url('profil'))
@@ -188,9 +174,6 @@ class ProfilController extends BaseController
 		                 ->with('message', 'Enseignant créé. Un email lui a été envoyé pour définir son mot de passe.');
 	}
 
-	/*----------------------------------*/
-	/* RESSOURCES                       */
-	/*----------------------------------*/
 	public function gererRessources()
 	{
 		if ($this->authController->isConnected()) return $this->versConnexion();
@@ -227,7 +210,7 @@ class ProfilController extends BaseController
 
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
-	/*----------------------------------*/
+	/*----------------------------------*/	
 	private function versConnexion()
 	{
 		return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');

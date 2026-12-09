@@ -98,13 +98,9 @@ MySGRDS | Modification Compte
     <?= form_close() ?>
 </div>
 
-<script>
-	// Aperçu de la photo dès qu'elle est sélectionnée (avant l'enregistrement)
-	document.getElementById('photo').addEventListener('change', function () {
-		const fichier = this.files[0];
-		if (! fichier || ! fichier.type.startsWith('image/')) return;
-
-		document.getElementById('apercu-photo').src = URL.createObjectURL(fichier);
-	});
-</script>
 <?= $this->endSection(); ?>
+
+
+<?= $this->section("scripts") ?>
+    <script src="<?= base_url('assets/js/profil-pp.js') ?>"></script>
+<?= $this->endSection() ?>

@@ -29,21 +29,19 @@
 </div>
 
 <form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form">
-    <ul id="resources-list">
-        <!-- Ressources chargées dynamiquement par JS -->
-    </ul>
     <button type="submit" class="btn btn-primary">Enregistrer</button>
 </form>
-
-<script>
-    const enseignantRessource = <?= json_encode($enseignantRessource) ?>;
-</script>
 
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+
 <script>
     document.body.setAttribute('data-base-url', '<?= base_url() ?>');
+    const enseignantRessource = <?= json_encode($enseignantRessource) ?>;
 </script>
+
 <script src="<?= base_url('assets/js/gestion-ressources.js') ?>"></script>
+
+
 <?= $this->endSection() ?>

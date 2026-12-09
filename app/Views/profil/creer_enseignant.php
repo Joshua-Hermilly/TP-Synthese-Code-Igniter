@@ -4,16 +4,6 @@
     <meta charset="UTF-8">
     <title>Créer un enseignant</title>
     <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
-    <style>
-        /* Petit ajout pour centrer le bouton retour */
-        .btn-back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #555;
-            text-decoration: none;
-        }
-        .btn-back:hover { text-decoration: underline; }
-    </style>
 </head>
 <body>
 
