@@ -144,6 +144,19 @@ class EtudiantModel extends Model
 		return array_column($etudiants, 'nom_complet');
 	}
 
+	public function getEmails(): array
+	{
+		return array_column($this->select('email')->findAll(), 'email');
+	}
+
+	/*----------------------------------*/
+	/* SET                              */
+	/*----------------------------------*/
+	public function ajouter(array $donnees): bool
+	{
+		return (bool) $this->insert($donnees, false);
+	}
+
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/

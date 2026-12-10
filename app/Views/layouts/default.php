@@ -64,6 +64,9 @@
 				<?php endif; ?>
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'rattrapage') ? 'active' : '' ?>" href="<?= base_url('rattrapage') ?>">Rattrapage</a>
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'ds') ? 'active' : '' ?>" href="<?= base_url('ds') ?>">DS</a>
+				<?php if ($role === 'DE'): ?>
+					<a class="btn btn-custom me-2 <?= ($segment1 == 'eleves') ? 'active' : '' ?>" href="<?= base_url('eleves') ?>">Élèves</a>
+				<?php endif; ?>
 			</div>
 			<div class="navbar-title">
 				<?= $this->renderSection('navbarTitle') ?>

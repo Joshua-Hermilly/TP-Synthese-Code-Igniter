@@ -58,3 +58,7 @@ $routes->get('rattrapage/modifier/(:num)', 'RattrapageController::modifier/$1');
 $routes->post('rattrapage/modifier/(:num)', 'RattrapageController::update/$1');
 $routes->get('rattrapage/refuser/(:num)', 'RattrapageController::refuser/$1');
 
+// Élèves
+$routes->get('eleves'          , 'ElevesController::index'   );
+$routes->post('eleves/importer', 'ElevesController::importer');
+
