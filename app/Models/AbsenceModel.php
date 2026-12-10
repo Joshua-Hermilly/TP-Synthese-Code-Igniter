@@ -113,7 +113,6 @@ class AbsenceModel extends Model
 		$this->set('id_rattrapage', null)->update();
 	}
 
-	// Ne touche qu'aux étudiants affichés : les convocations des autres (masqués par la recherche) sont conservées
 	public function synchroniserConvocations(int $idRattrapage, int $idDs, array $codesAffiches, array $codesConvoques): bool
 	{
 		$this->db->transStart();
