@@ -42,6 +42,24 @@ class ElevesService extends BaseService
 		return $this->etudiantModel->pager;
 	}
 
+	public function getEtudiant(string $code): array 
+	{
+		return $this->etudiantModel->getByCode($code);
+	}
+	
+	/*----------------------------------*/
+	/* SET                              */
+	/*----------------------------------*/
+	public function modifier(array $etudiant) 
+	{
+		return $this->etudiantModel->modifier($etudiant);
+	}
+
+	public function supprimer(array $etudiant)
+	{
+		return $this->etudiantModel->supprimer($etudiant);
+	}
+
 	/*----------------------------------*/
 	/* IMPORT                           */
 	/*----------------------------------*/
@@ -158,7 +176,7 @@ class ElevesService extends BaseService
 	/*----------------------------------*/
 	/* INSERTION                        */
 	/*----------------------------------*/
-	private function inserer(array $donnees): ?string
+	public function inserer(array $donnees): ?string
 	{
 		try
 		{
