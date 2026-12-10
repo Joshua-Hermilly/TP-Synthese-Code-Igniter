@@ -20,6 +20,16 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
+	public function getPagines(int $parPage, array $filtres = []): array
+	{
+		$rattrapages = $this->select('*')
+							->appliquerFiltres($filtres)
+							->orderBy('code_etudiant', 'ASC')
+							->paginate($parPage, 'default');
+
+		return $rattrapages;
+	}
+
 	public function getAbsentsAvecConvocation(int $idDs, int $parPage, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
@@ -40,7 +50,6 @@ class EtudiantModel extends Model
 					->paginate($parPage, 'default');
 	}
 
-	// Tous les absents du DS (sans pagination), pour les mails
 	public function getTousAbsentsDuDs(int $idDs): array
 	{
 		return $this->avecIdentite()
@@ -160,6 +169,17 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
+	private function appliquerFiltres(array $filtres): static
+	{
+		if (! empty($filtres['keyword']))
+		{
+			$this->groupStart()
+				 ->groupEnd();
+		}
+
+		return $this;
+	}
+
 	private function avecIdentite(): static
 	{
 		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, etudiant.classe');

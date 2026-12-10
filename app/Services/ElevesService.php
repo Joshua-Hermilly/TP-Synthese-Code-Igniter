@@ -30,6 +30,19 @@ class ElevesService extends BaseService
 	}
 
 	/*----------------------------------*/
+	/* GET                              */
+	/*----------------------------------*/
+	public function getPagines(int $parPage, array $filtres = []): array
+	{
+		return $this->etudiantModel->getPagines($parPage, $filtres);
+	}
+
+	public function getPager(): Pager
+	{
+		return $this->etudiantModel->pager;
+	}
+
+	/*----------------------------------*/
 	/* IMPORT                           */
 	/*----------------------------------*/
 	public function importerCSV(string $chemin): array
@@ -66,7 +79,7 @@ class ElevesService extends BaseService
 			$nom    = $this->getCol($ligne, 'nom'   ) ?? '';
 			$email  = trim($prenom) .  trim($nom) . '@univ-lehavre.fr';
 
-			if ($email !== '@univ-lehavre.fr') $email = null;
+			if ($email === '@univ-lehavre.fr') $email = null;
 			$donnees = [
 				'code_etudiant' => $code   !== '' ? $code   : null,
 				'prenom'        => $prenom !== '' ? $prenom : null,

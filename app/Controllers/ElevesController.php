@@ -19,9 +19,37 @@ class ElevesController extends BaseController
 
 	public function index()
 	{
-		return view('eleves/index', [
-			'resultat' => session()->getFlashdata('resultat'),
-		]);
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+		$filters = [
+			'keyword'    => $this->request->getGet('keyword'   ) ?? '',
+			'resource'   => $this->request->getGet('resource'  ) ?? '',
+			'semester'   => $this->request->getGet('semester'  ) ?? '',
+			'teacher'    => $this->request->getGet('teacher'   ) ?? '',
+			'date_debut' => $this->request->getGet('date_debut') ?? '',
+			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '',
+		];
+
+		$data = [
+			'rattrapagesList' => $this->service->getPagines($perPage, $filters),
+			'pager'           => $this->service->getPager(),
+			'filters'         => $filters,
+		];
+		return view('eleves/index', $data);
+	}
+
+	public function ajouter()
+	{
+		return view('eleves/index', ['resultat' => session()->getFlashdata('resultat')]);
+	}
+
+	public function modifier($code)
+	{
+		return view('eleves/modifier', ['resultat' => session()->getFlashdata('resultat')]);
+	}
+
+	public function supprimer($code)
+	{
+		return view('eleves/index', ['resultat' => session()->getFlashdata('resultat')]);
 	}
 
 	public function importer()
