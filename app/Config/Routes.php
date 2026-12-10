@@ -37,13 +37,6 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		$routes->get('gestion-ressources', 'ProfilController::gererRessources');
 		$routes->post('update-ressources', 'ProfilController::mettreAJourRessources');
 		$routes->get('getResourcesBySemester', 'ProfilController::getRessourcesParSemestre');
-
-		$routes->group('', ['filter' => 'estDE'], function ($routes)
-		{
-			$routes->get('creer-enseignant', 'ProfilController::creerEnseignant');
-			$routes->post('sauvegarder-enseignant', 'ProfilController::sauvegarderEnseignant');
-		});
-
 	});
 
 	$routes->group('ds', function ($routes)
@@ -95,5 +88,16 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		$routes->post('modifier/(:segment)' , 'RessourcesController::mettreAJour/$1');
 		$routes->get ('supprimer/(:segment)', 'RessourcesController::confirmerSuppression/$1');
 		$routes->post('supprimer/(:segment)', 'RessourcesController::supprimer/$1'  );
+	});
+
+	$routes->group('enseignants', ['filter' => 'estDE'], function ($routes)
+	{
+		// Enseignants
+		$routes->get (''                    , 'EnseignantController::index'         );
+		$routes->post('ajouter'             , 'EnseignantController::ajouter'       );
+		$routes->get ('modifier/(:segment)' , 'EnseignantController::modifier/$1'   );
+		$routes->post('modifier/(:segment)' , 'EnseignantController::mettreAJour/$1');
+		$routes->get ('supprimer/(:segment)', 'EnseignantController::confirmerSuppression/$1');
+		$routes->post('supprimer/(:segment)', 'EnseignantController::supprimer/$1'  );
 	});
 });

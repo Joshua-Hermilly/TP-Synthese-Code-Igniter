@@ -62,6 +62,16 @@ class EnseignantModel extends Model
                     ->findAll();
     }
 
+    public function getPagines(int $parPage, array $filtres = []): array
+    {
+        return $this->select('code, nom, prenom, email')
+                    ->where('fonction', 'ENS')
+                    ->appliquerFiltres($filtres)
+                    ->orderBy('nom', 'ASC')
+                    ->orderBy('prenom', 'ASC')
+                    ->paginate($parPage, 'default');
+    }
+
     public function getCodes(): array
     {
         return array_column($this->select('code')->findAll(), 'code');
@@ -182,9 +192,70 @@ class EnseignantModel extends Model
         return $this->db->transStatus();
     }
 
+    public function compterDependances(string $codeEnseignant): array
+    {
+        $rattrapages = $this->db->table('rattrapage r')
+                                ->join('ds', 'ds.id_ds = r.id_ds')
+                                ->groupStart()
+                                    ->where('r.code_enseignant', $codeEnseignant)
+                                    ->orWhere('ds.code_enseignant', $codeEnseignant)
+                                ->groupEnd()
+                                ->countAllResults();
+
+        $absences = $this->db->query(
+            'SELECT COUNT(*) AS total FROM absence a
+             WHERE a.id_ds IN (SELECT id_ds FROM ds WHERE code_enseignant = ?)
+                OR a.id_rattrapage IN (
+                    SELECT r.id_rattrapage
+                    FROM rattrapage r
+                    LEFT JOIN ds ON ds.id_ds = r.id_ds
+                    WHERE r.code_enseignant = ? OR ds.code_enseignant = ?
+                )',
+            [$codeEnseignant, $codeEnseignant, $codeEnseignant]
+        )->getRowArray()['total'];
+
+        return [
+            'ds'          => $this->db->table('ds')
+                                      ->where('code_enseignant', $codeEnseignant)
+                                      ->countAllResults(),
+            'absences'    => $absences,
+            'rattrapages' => $rattrapages,
+            'ressources'  => $this->db->table('enseignantRessource')
+                                      ->where('code_enseignant', $codeEnseignant)
+                                      ->countAllResults(),
+        ];
+    }
+
+    public function supprimer(string $code): bool
+    {
+        return (bool) $this->delete($code);
+    }
+
+    public function emailUtiliseParUnAutre(string $email, string $code): bool
+    {
+        return $this->where('email', $email)
+                    ->where('code !=', $code)
+                    ->countAllResults() > 0;
+    }
+
     /*----------------------------------*/
     /* UTILITAIRES                      */
     /*----------------------------------*/
+    private function appliquerFiltres(array $filtres): static
+    {
+        if (! empty($filtres['keyword']))
+        {
+            $this->groupStart()
+                 ->like('code', $filtres['keyword'], 'both', null, true)
+                 ->orLike('nom', $filtres['keyword'], 'both', null, true)
+                 ->orLike('prenom', $filtres['keyword'], 'both', null, true)
+                 ->orLike('email', $filtres['keyword'], 'both', null, true)
+                 ->groupEnd();
+        }
+
+        return $this;
+    }
+
     private function avecNomComplet(): static
     {
         return $this->select("enseignant.code, enseignant.nom, enseignant.prenom, enseignant.nom || ' ' || enseignant.prenom AS nom_complet", false);
