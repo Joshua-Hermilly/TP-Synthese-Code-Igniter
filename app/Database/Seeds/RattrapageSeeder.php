@@ -97,7 +97,7 @@ class RattrapageSeeder extends Seeder
 
 		/* États cohérents avec les dates : rattrapages passés -> TERMINE, puis état des DS */
 		model(RattrapageModel::class)->majEtats();
-		model(DsModel::class)->majEtatsParDate();
+		model(DsModel::class)->majEtats();
 	}
 
 	/*----------------------------------*/

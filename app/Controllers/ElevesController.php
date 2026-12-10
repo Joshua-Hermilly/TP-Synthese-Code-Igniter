@@ -6,8 +6,14 @@ use App\Services\ElevesService;
 
 class ElevesController extends BaseController
 {
+	/*----------------------------------*/
+	/* ATTRIBUT                         */
+	/*----------------------------------*/
 	private ElevesService $service;
 
+	/*----------------------------------*/
+	/* CONSTRUCTEUR                     */
+	/*----------------------------------*/
 	public function __construct()
 	{
 		helper(['form']);
@@ -15,100 +21,107 @@ class ElevesController extends BaseController
 		$this->service = service('eleves');
 	}
 
+	/*----------------------------------*/
+	/* LISTE                            */
+	/*----------------------------------*/
 	public function index()
 	{
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$nom     = ucfirst(strtolower( $this->request->getGet('keyword') )) ?? '';
-		$filters = ['keyword' => $nom];
+		$filters = ['keyword' => $this->request->getGet('keyword') ?? ''];
 
 		$data = [
 			'etudiants' => $this->service->getPagines($perPage, $filters),
 			'pager'     => $this->service->getPager(),
 			'filters'   => $filters,
 			'resultat'  => session()->getFlashdata('resultat'),
+			'succes'    => session()->getFlashdata('success'),
+			'semestres' => $this->service->getSemestres(),
 		];
 
-		$data = array_merge($data, $this->service->getSelects());
-
-		return view('eleves/index', $data);
+		return view('eleves/index', array_merge($data, $this->service->getSelects()));
 	}
 
+	/*----------------------------------*/
+	/* AJOUT                            */
+	/*----------------------------------*/
 	public function ajouter()
-	{		
-		$regles = [
-			'code'     => 'required|min_length[10]|max_length[10]',
-			'prenom'   => 'required|min_length[3]|max_length[100]',
-			'nom'      => 'required|min_length[3]|max_length[100]',
-			'mail'     => 'required|min_length[3]|max_length[200]',
-			'semestre' => 'required|min_length[1]|max_length[1]'  ,
-		];
-		if (! $this->validate($regles))
+	{
+		if (! $this->validate($this->regles(true)))
 		{
 			return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
 		}
 
-		$etudiant = [
-			'code'     => $this->request->getPost('code'    ),
-			'prenom'   => $this->request->getPost('prenom'  ),
-			'nom'      => $this->request->getPost('nom'     ),
-			'mail'     => $this->request->getPost('mail'    ),
-			'semestre' => $this->request->getPost('semestre'),
-		];
-		$resultat = $this->service->inserer($etudiant);
-		if ($resultat['erreur'] !== null)
+		$raison = $this->service->inserer($this->donneesFormulaire($this->request->getPost('code')));
+		if ($raison === 'doublon')
 		{
-			return redirect()->back()->withInput()->with('error', $resultat['erreur']);
+			return redirect()->back()->withInput()->with('error', 'Un élève avec cet identifiant existe déjà.');
 		}
-		
-		return $this->index();
+		if ($raison !== null)
+		{
+			return redirect()->back()->withInput()->with('error', $raison);
+		}
+
+		return redirect()->to(site_url('eleves'))->with('success', 'Élève ajouté.');
 	}
 
-	public function modifier($code)
+	/*----------------------------------*/
+	/* MODIFICATION                     */
+	/*----------------------------------*/
+	public function modifier(string $code)
 	{
-		if ($this->service->getEtudiant($code) == null)
+		$etudiant = $this->service->getEtudiant($code);
+		if ($etudiant === null)
 		{
-			return redirect()->back()->withInput()->with('error', 'L\'etudiant n\existe pas.');
+			return redirect()->to(site_url('eleves'))->with('error', 'L\'élève n\'existe pas.');
 		}
-		
-		$regles = [
-			'prenom'   => 'required|min_length[3]|max_length[100]',
-			'nom'      => 'required|min_length[3]|max_length[100]',
-			'mail'     => 'required|min_length[3]|max_length[200]',
-			'semestre' => 'required|min_length[1]|max_length[1]'  ,
-		];
-		if (! $this->validate($regles))
+
+		return view('eleves/modifier', [
+			'etudiant'  => $etudiant,
+			'semestres' => $this->service->getSemestres(),
+		]);
+	}
+
+	public function mettreAJour(string $code)
+	{
+		if ($this->service->getEtudiant($code) === null)
+		{
+			return redirect()->to(site_url('eleves'))->with('error', 'L\'élève n\'existe pas.');
+		}
+
+		if (! $this->validate($this->regles(false)))
 		{
 			return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
 		}
 
-		$etudiant = [
-			'code'     => $code,
-			'prenom'   => $this->request->getPost('prenom'  ),
-			'nom'      => $this->request->getPost('nom'     ),
-			'mail'     => $this->request->getPost('mail'    ),
-			'semestre' => $this->request->getPost('semestre'),
-		];
-		if (! $this->service->modifier($etudiant))
+		if (! $this->service->modifier($code, $this->donneesFormulaire($code)))
 		{
-			return redirect()->back()->withInput()->with('error', 'La modification n\'est réussi.');
+			return redirect()->back()->withInput()->with('error', 'La modification a échoué.');
 		}
 
-		return view('eleves/modifier', ['resultat' => session()->getFlashdata('resultat')]);
+		return redirect()->to(site_url('eleves'))->with('success', 'Élève modifié.');
 	}
 
-	public function supprimer($code)
+	/*----------------------------------*/
+	/* SUPPRESSION                      */
+	/*----------------------------------*/
+	public function supprimer(string $code)
 	{
-		if ($this->service->getEtudiant($code) == null)
+		if ($this->service->getEtudiant($code) === null)
 		{
-			return redirect()->back()->withInput()->with('error', 'L\'etudiant n\existe pas.');
+			return redirect()->to(site_url('eleves'))->with('error', 'L\'élève n\'existe pas.');
 		}
+
 		if (! $this->service->supprimer($code))
 		{
-			return redirect()->back()->withInput()->with('error', 'La suppression n\'est réussi.');
+			return redirect()->to(site_url('eleves'))->with('error', 'La suppression a échoué.');
 		}
-		return view('eleves/index', ['resultat' => session()->getFlashdata('resultat')]);
+
+		return redirect()->to(site_url('eleves'))->with('success', 'Élève supprimé.');
 	}
 
+	/*----------------------------------*/
+	/* IMPORT                           */
+	/*----------------------------------*/
 	public function importer()
 	{
 		$regles = [
@@ -127,5 +140,36 @@ class ElevesController extends BaseController
 		}
 
 		return redirect()->to(site_url('eleves'))->with('resultat', $resultat);
+	}
+
+	/*----------------------------------*/
+	/* UTILITAIRES                      */
+	/*----------------------------------*/
+	private function regles(bool $avecCode): array
+	{
+		$regles = [
+			'prenom'   => 'required|max_length[100]',
+			'nom'      => 'required|max_length[100]',
+			'email'    => 'required|valid_email|max_length[100]',
+			'semestre' => 'required|is_not_unique[semestre.id_semestre]',
+		];
+
+		if ($avecCode)
+		{
+			$regles['code'] = 'required|alpha_numeric|max_length[10]';
+		}
+
+		return $regles;
+	}
+
+	private function donneesFormulaire(string $code): array
+	{
+		return [
+			'code_etudiant' => $code,
+			'prenom'        => $this->request->getPost('prenom'),
+			'nom'           => $this->request->getPost('nom'),
+			'email'         => $this->request->getPost('email'),
+			'id_semestre'   => (int) $this->request->getPost('semestre'),
+		];
 	}
 }

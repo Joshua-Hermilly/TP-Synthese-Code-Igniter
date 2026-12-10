@@ -88,7 +88,11 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 	$routes->group('eleves', ['filter' => 'estDE'], function ($routes)
 	{
 		// Eleves
-		$routes->get('', 'ElevesController::index');
+		$routes->get ('', 'ElevesController::index');
 		$routes->post('importer', 'ElevesController::importer');
+		$routes->post('ajouter', 'ElevesController::ajouter');
+		$routes->get ('modifier/(:segment)', 'ElevesController::modifier/$1');
+		$routes->post('modifier/(:segment)', 'ElevesController::mettreAJour/$1');
+		$routes->post('supprimer/(:segment)', 'ElevesController::supprimer/$1');
 	});
 });
