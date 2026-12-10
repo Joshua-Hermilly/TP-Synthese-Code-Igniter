@@ -80,7 +80,7 @@ MySGRDS | Visionner DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -92,7 +92,7 @@ MySGRDS | Visionner DS
                                     <td><?= esc($student['id']) ?></td>
                                     <td><?= esc(strtoupper($student['nom'])) ?></td>
                                     <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                    <td><?= esc($student['classe']) ?></td>
+                                    <td><?= esc($student['semestre'] ?? '') ?></td>
                                     <td>
                                         <input type="checkbox" checked disabled>
                                     </td>

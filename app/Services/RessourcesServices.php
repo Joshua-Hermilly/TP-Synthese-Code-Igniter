@@ -77,7 +77,6 @@ class RessourcesServices extends BaseService
 		return $this->ressourceModel->modifier($code, $donnees);
 	}
 
-	/* Les DS, absences, rattrapages et liens enseignants sont supprimés par les ON DELETE CASCADE de la base */
 	public function supprimer(string $code): bool
 	{
 		return $this->ressourceModel->supprimer($code);
