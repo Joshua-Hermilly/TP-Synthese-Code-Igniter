@@ -12,7 +12,7 @@ class CreateTableSalle extends Migration
 			'id_salle'     => ['type' => 'SERIAL'],
 			'numero_salle' => ['type' => 'VARCHAR', 'constraint' => 10, 'null' => false],
 			'etage'        => ['type' => 'INT'    , 'null' => false],
-			'type_salle'   => ['type' => 'VARCHAR', 'constraint' =>  5, 'null' => false],
+			'type_salle'   => ['type' => 'VARCHAR', 'constraint' =>  10, 'null' => false],
 			'a_machine'    => ['type' => 'BOOLEAN', 'null' => false, 'default' => false],
 		]);
 
@@ -20,7 +20,7 @@ class CreateTableSalle extends Migration
 		$this->forge->addKey('id_salle', true);
 
 		/* Contrainte  */
-		$this->forge->addUniqueKey(['numero_salle']);
+		$this->forge->addUniqueKey(['numero_salle' , 'etage']);
 
 		/* Création de la table */
 		$this->forge->createTable('salle');

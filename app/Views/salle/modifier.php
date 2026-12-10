@@ -1,51 +1,88 @@
 <?= $this->extend('layouts/default') ?>
 
 <?= $this->section('title') ?>Modifier une salle<?= $this->endSection() ?>
-<?= $this->section('navbarTitle') ?>MySGRDS | Modifier la salle <?= esc($salle['numero_salle']) ?><?= $this->endSection() ?>
-<?= $this->section('backUrl') ?><?= site_url('salle') ?><?= $this->endSection() ?>
 
-<?= $this->section('content') ?>
-	<?php
-	
-		$retour  = ! empty($errors);
-		$numero  = $retour ? old('numero_salle') : $salle['numero_salle'];
-		$etage   = $retour ? old('etage')        : $salle['etage'];
-		$type    = $retour ? old('type_salle')   : $salle['type_salle'];
-		$machine = $retour ? old('a_machine')    : $salle['a_machine'];
-	?>
+<?= $this->section('pageType'); ?>salle<?= $this->endSection(); ?>
 
-	<?php if (! empty($errors)): ?>
-		<div class="alert alert-danger">
-			<ul class="mb-0">
-				<?php foreach ($errors as $erreur): ?>
-					<li><?= esc($erreur) ?></li>
-				<?php endforeach ?>
-			</ul>
-		</div>
-	<?php endif ?>
+<?= $this->section('backUrl') ?><?= base_url('salle') ?><?= $this->endSection() ?>
 
-	<?= form_open('salle/modifier/' . $salle['id_salle'], ['class' => 'col-md-6']) ?>
-		<div class="mb-3">
-			<label for="numero_salle" class="form-label">Numéro</label>
-			<input type="text" class="form-control" id="numero_salle" name="numero_salle" maxlength="10" required value="<?= esc($numero) ?>">
-		</div>
-
-		<div class="mb-3">
-			<label for="etage" class="form-label">Étage</label>
-			<input type="number" class="form-control" id="etage" name="etage" required value="<?= esc($etage) ?>">
-		</div>
-
-		<div class="mb-3">
-			<label for="type_salle" class="form-label">Type</label>
-			<input type="text" class="form-control" id="type_salle" name="type_salle" maxlength="5" required value="<?= esc($type) ?>">
-		</div>
-
-		<div class="form-check mb-3">
-			<input type="checkbox" class="form-check-input" id="a_machine" name="a_machine" value="1" <?= $machine ? 'checked' : '' ?>>
-			<label for="a_machine" class="form-check-label">Salle machine</label>
-		</div>
-
-		<button type="submit" class="btn btn-custom">Enregistrer</button>
-		<a class="btn btn-outline-secondary" href="<?= site_url('salle') ?>">Annuler</a>
-	<?= form_close() ?>
+<?= $this->section('styles') ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/profil.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/profil_modifier_mdp.css') ?>">
 <?= $this->endSection() ?>
+
+<?= $this->section('navbarTitle') ?>
+MySGRDS | Modifier une salle
+<?= $this->endSection() ?>
+
+<?= $this->section('content'); ?>
+
+<div class="auth-container compte-card mdp-card">
+
+    <div class="mdp-header">
+        <h2>Modifier une salle</h2>
+        <p class="subtitle">Salle : <?= esc($salle['numero_salle']) ?></p>
+    </div>
+
+    <?php if (! empty($errors)): ?>
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                <?php foreach ($errors as $erreur): ?>
+                    <li><?= esc($erreur) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?= form_open('salle/modifier/' . $salle['id_salle'], ['class' => 'form-mdp']); ?>
+
+    <div class="form-group">
+        <?= form_label('Numéro de salle', 'numero_salle', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'name'      => 'numero_salle',
+            'id'        => 'numero_salle',
+            'value'     => set_value('numero_salle', $salle['numero_salle']),
+            'class'     => 'mdp-input',
+            'maxlength' => '10',
+            'required'  => 'required'
+        ]); ?>
+    </div>
+
+    <div class="form-group">
+        <?= form_label('Étage', 'etage', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'type'     => 'number',
+            'name'     => 'etage',
+            'id'       => 'etage',
+            'value'    => set_value('etage', (string) $salle['etage']),
+            'class'    => 'mdp-input',
+            'required' => 'required'
+        ]); ?>
+    </div>
+
+    <div class="form-group">
+        <?= form_label('Type de salle', 'type_salle', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'name'      => 'type_salle',
+            'id'        => 'type_salle',
+            'value'     => set_value('type_salle', $salle['type_salle']),
+            'class'     => 'mdp-input',
+            'maxlength' => '5',
+            'required'  => 'required'
+        ]); ?>
+    </div>
+
+    <div class="form-group">
+        <?= form_checkbox('a_machine', '1', set_checkbox('a_machine', '1', (bool) $salle['a_machine']) !== '', ['id' => 'a_machine']); ?>
+        <?= form_label('Salle machine', 'a_machine', ['class' => 'mdp-label']); ?>
+    </div>
+
+    <div class="form-buttons">
+        <a href="<?= site_url('salle') ?>" class="btn-action btn-secondary">Annuler</a>
+
+        <?= form_submit('modifier', 'Enregistrer', ['class' => 'btn-action btn-primary']); ?>
+    </div>
+    <?= form_close(); ?>
+
+</div>
+<?= $this->endSection(); ?>

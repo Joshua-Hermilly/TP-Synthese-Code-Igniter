@@ -21,7 +21,7 @@ class SalleModel extends Model
 
 
 	/*--------------------------------------------------*/
-	/*                        GET                       */
+	/*                     ACCESSEURS                   */
 	/*--------------------------------------------------*/
 
 	public function getNumeros(): array
@@ -34,6 +34,10 @@ class SalleModel extends Model
 		return $this->ordreEtageNumero()->findAll();
 	}
 
+	/*--------------------------------------------------*/
+	/*                   MODIFICATEURS                  */
+	/*--------------------------------------------------*/
+
 	public function creerSalle(array $donnees): int|false
 	{
 		$id = $this->insert($donnees);
@@ -41,15 +45,26 @@ class SalleModel extends Model
 		return $id === false ? false : (int) $id;
 	}
 
-	
-	public function modifier(int $idSalle, array $donnees): bool
+	public function modifierSalle(int $idSalle, array $donnees): bool
 	{
 		return $this->update($idSalle, $donnees);
 	}
 
-	public function supprimer(int $idSalle): bool
+	public function supprimerSalle(int $idSalle): bool
 	{
 		return (bool) $this->delete($idSalle);
+	}
+
+	public function existe(string $numero, int $etage, ?int $idExclu = null): bool
+	{
+		$this->where('numero_salle', $numero)->where('etage', $etage);
+
+		if ($idExclu !== null)
+		{
+			$this->where('id_salle !=', $idExclu);
+		}
+
+		return $this->countAllResults() > 0;
 	}
 
 	/*--------------------------------------------------*/
