@@ -86,14 +86,22 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		});
 	});
 
-	$routes->group('ressources', ['filter' => 'estDE'], function ($routes)
+	$routes->group('eleves', ['filter' => 'estDE'], function ($routes)
 	{
-		// Ressources
-		$routes->get (''                    , 'RessourcesController::index'         );
-		$routes->post('ajouter'             , 'RessourcesController::ajouter'       );
-		$routes->get ('modifier/(:segment)' , 'RessourcesController::modifier/$1'   );
-		$routes->post('modifier/(:segment)' , 'RessourcesController::mettreAJour/$1');
-		$routes->get ('supprimer/(:segment)', 'RessourcesController::confirmerSuppression/$1');
-		$routes->post('supprimer/(:segment)', 'RessourcesController::supprimer/$1'  );
-	});
+		// Eleves
+		$routes->get ('', 'ElevesController::index');
+		$routes->post('importer', 'ElevesController::importer');
+		$routes->post('ajouter', 'ElevesController::ajouter');
+		$routes->get ('modifier/(:segment)', 'ElevesController::modifier/$1');
+		$routes->post('modifier/(:segment)', 'ElevesController::mettreAJour/$1');
+		$routes->get ('supprimer/(:segment)', 'ElevesController::confirmerSuppression/$1');
+		$routes->post('supprimer/(:segment)', 'ElevesController::supprimer/$1');
+
+    // Ressources
+    $routes->get (''                    , 'RessourcesController::index'         );
+    $routes->post('ajouter'             , 'RessourcesController::ajouter'       );
+    $routes->get ('modifier/(:segment)' , 'RessourcesController::modifier/$1'   );
+    $routes->post('modifier/(:segment)' , 'RessourcesController::mettreAJour/$1');
+    $routes->get ('supprimer/(:segment)', 'RessourcesController::confirmerSuppression/$1');
+    $routes->post('supprimer/(:segment)', 'RessourcesController::supprimer/$1'  );
 });

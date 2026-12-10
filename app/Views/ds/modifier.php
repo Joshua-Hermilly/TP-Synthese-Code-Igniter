@@ -21,9 +21,6 @@ MySGRDS | Modifier DS
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
-    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
-    <?php echo form_close(); ?>
-
     <?php echo form_open('ds/modifier/' . $ds['id_ds']); ?>
 
     <div class="ds-ajout-layout">
@@ -90,12 +87,12 @@ MySGRDS | Modifier DS
                 <input
                     type="text"
                     name="keyword"
-                    form="form-recherche"
                     placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
                 >
-                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
+                <?php // Recherche = retour en page 1 : le contrôleur mémorise d'abord les cases cochées ?>
+                <button type="submit" name="page" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -118,10 +115,11 @@ MySGRDS | Modifier DS
                             <td><?= esc(ucfirst($student['prenom'])) ?></td>
                             <td><?= esc($student['classe']) ?></td>
                             <td>
+                                <?php echo form_hidden('affiche[' . esc($student['id']) . ']', '1'); ?>
                                 <?php echo form_checkbox(
                                     'absent[' . esc($student['id']) . ']',
                                     '1',
-                                    set_checkbox('absent[' . esc($student['id']) . ']', '1', $student['absent']),
+                                    isset($selection['absent'][$student['id']]),
                                     'id="absent_' . esc($student['id']) . '"'
                                 ); ?>
                             </td>
@@ -129,7 +127,7 @@ MySGRDS | Modifier DS
                                 <?php echo form_checkbox(
                                     'justifie[' . esc($student['id']) . ']',
                                     '1',
-                                    set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie'] ?? false),
+                                    isset($selection['justifie'][$student['id']]),
                                     'id="justifie_' . esc($student['id']) . '"'
                                 ); ?>
                             </td>
@@ -139,7 +137,7 @@ MySGRDS | Modifier DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'boutons') ?>
                 </div>
             </div>
         </div>
