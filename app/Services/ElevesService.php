@@ -159,7 +159,7 @@ class ElevesService extends BaseService
 
 	private function traduireErreur(string $message, array $donnees): string
 	{
-		if (str_contains($message, 'duplicate key') && str_contains($message, '_pkey'))
+		if (str_contains($message, 'duplicate key') && str_contains($message, 'pk_etudiant'))		
 		{
 			return 'doublon';
 		}
