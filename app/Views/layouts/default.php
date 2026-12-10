@@ -64,6 +64,9 @@
 				<?php endif; ?>
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'rattrapage') ? 'active' : '' ?>" href="<?= base_url('rattrapage') ?>">Rattrapage</a>
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'ds') ? 'active' : '' ?>" href="<?= base_url('ds') ?>">DS</a>
+				<?php if ($role == 'DE'): ?>
+					<a class="btn btn-custom me-2 <?= ($segment1 == 'salle') ? 'active' : '' ?>" href="<?= base_url('salle') ?>">Salles</a>
+				<?php endif; ?>
 			</div>
 			<div class="navbar-title">
 				<?= $this->renderSection('navbarTitle') ?>
@@ -72,6 +75,10 @@
 			<div class="d-flex align-items-center" style="gap: 15px;">
 				<?php if ($pageType === 'ds' && $role == 'DE'): ?>
 					<a class="btn btn-custom me-2" href="<?= base_url('ds/ajouter') ?>">+ Ajouter un DS</a>
+				<?php endif; ?>
+
+				<?php if ($pageType === 'salle' && $role == 'DE'): ?>
+					<a class="btn btn-custom me-2" href="<?= base_url('salle/ajouter') ?>">+ Ajouter une salle</a>
 				<?php endif; ?>
 
 				<?php if ($userFirstName && $userName): ?>

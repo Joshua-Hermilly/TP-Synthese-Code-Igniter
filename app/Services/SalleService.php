@@ -35,6 +35,25 @@ class SalleService extends BaseService
 	}
 
 	/*---------------------------------------------------*/
+	/*                    MODIFICATEURS                  */
+	/*---------------------------------------------------*/
+
+	public function creerSalle(array $post): int|false
+	{
+		return $this->salleModel->creer($this->donneesSalle($post));
+	}
+
+	public function modifierSalle(int $idSalle, array $post): bool
+	{
+		return $this->salleModel->modifier($idSalle, $this->donneesSalle($post));
+	}
+
+	public function supprimerSalle(int $idSalle): bool
+	{
+		return $this->salleModel->supprimer($idSalle);
+	}
+
+	/*---------------------------------------------------*/
 	/*                     VALIDATION                    */
 	/*---------------------------------------------------*/
 
@@ -45,7 +64,6 @@ class SalleService extends BaseService
 		] + $this->reglesCommunes();
 	}
 
-	// Le numéro doit rester unique, sauf pour la salle qu'on modifie
 	public function reglesModification(int $idSalle): array
 	{
 		return [

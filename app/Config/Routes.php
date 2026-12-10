@@ -84,4 +84,20 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 			$routes->get('refuser/(:num)', 'RattrapageController::refuser/$1');
 		});
 	});
+
+	$routes->group('salle', function ($routes)
+	{
+		$routes->get('', 'SalleController::index');
+
+		$routes->group('', ['filter' => 'estDE'], function ($routes)
+		{
+			$routes->get('ajouter', 'SalleController::ajout');
+			$routes->post('sauvegarder', 'SalleController::save');
+
+			$routes->get('modifier/(:num)', 'SalleController::modifier/$1');
+			$routes->post('modifier/(:num)', 'SalleController::update/$1');
+
+			$routes->post('supprimer/(:num)', 'SalleController::supprimer/$1');
+		});
+	});
 });
