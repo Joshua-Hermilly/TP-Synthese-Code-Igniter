@@ -3,9 +3,11 @@
 namespace Config;
 
 use App\Services\AuthentificationService;
+use App\Services\ElevesService;
+use App\Services\EnseignantsService;
+use App\Services\ProfilService;
 use App\Services\RessourcesServices;
 use CodeIgniter\Config\BaseService;
-use App\Services\ElevesService;
 
 /**
  * Services Configuration file.
@@ -29,7 +31,7 @@ class Services extends BaseService
 			return static::getSharedInstance('notifier');
 		}
 
-		return new \App\Libraries\Notifier();
+		return new \App\Models\Notifier();
 	}
 
 	public static function eleves(bool $getShared = true): ElevesService
@@ -52,7 +54,27 @@ class Services extends BaseService
 		return new AuthentificationService();
 	}
 
-		public static function ressources(bool $getShared = true): RessourcesServices
+	public static function enseignants(bool $getShared = true): EnseignantsService
+	{
+		if ($getShared)
+		{
+			return static::getSharedInstance('enseignants');
+		}
+
+		return new EnseignantsService();
+	}
+
+	public static function profil(bool $getShared = true): ProfilService
+	{
+		if ($getShared)
+		{
+			return static::getSharedInstance('profil');
+		}
+
+		return new ProfilService();
+	}
+
+	public static function ressources(bool $getShared = true): RessourcesServices
 	{
 		if ($getShared)
 		{
