@@ -3,23 +3,12 @@
 namespace App\Controllers;
 
 use CodeIgniter\I18n\Time;
-use Config\Services;
-use App\Services\AuthentificationService;
 
 class AuthController extends BaseController
 {
-	private AuthentificationService $authService;
-
-	public function __construct()
-	{
-		$this->authService = Services::authentification();
-	}
-
     private function startSessionForUser(array $user): void
     {
-        $session = session();
-
-        $session->set([
+        session()->set([
             'connected' => true,
             'code'      => $user['code'],
             'nom'       => $user['nom'],
@@ -37,7 +26,7 @@ class AuthController extends BaseController
 
         if ($session->get('connected'))
 		{
-            $redirectUrl = session()->getTempdata('redirect_after_login');
+            $redirectUrl = $session->getTempdata('redirect_after_login');
             if ($redirectUrl)
 			{
                 return redirect()->to(site_url($redirectUrl));
@@ -49,12 +38,12 @@ class AuthController extends BaseController
 
 		if ($rememberToken)
 		{
-            $user = $this->authService->getParTokenConnexion($rememberToken);
+            $user = service('authentification')->getParTokenConnexion($rememberToken);
 
             if ($user)
 			{
                 $this->startSessionForUser($user);
-                $redirectUrl = session()->getTempdata('redirect_after_login');
+                $redirectUrl = $session->getTempdata('redirect_after_login');
                 if ($redirectUrl)
 				{
                     return redirect()->to(site_url($redirectUrl));
@@ -64,8 +53,8 @@ class AuthController extends BaseController
         }
 
         return view('auth/login', [
-            'error'   => session()->getFlashdata('error'),
-            'message' => session()->getFlashdata('message'),
+            'error'   => $session->getFlashdata('error'),
+            'message' => $session->getFlashdata('message'),
         ]);
     }
 
@@ -87,7 +76,7 @@ class AuthController extends BaseController
 			]
 		);
 
-		$this->authService->majTokenRemember($user['code'], $remember_token, $date_expiration);
+		service('authentification')->majTokenRemember($user['code'], $remember_token, $date_expiration);
 	}
 
     public function login()
@@ -108,7 +97,7 @@ class AuthController extends BaseController
         $password = $this->request->getPost('password');
         $remember = $this->request->getPost('remember');
 
-        $user = $this->authService->getUtilisateur($username);
+        $user = service('authentification')->getUtilisateur($username);
 
         if (! $user || ! password_verify($password, $user['motdepasse']))
 		{
@@ -140,10 +129,11 @@ class AuthController extends BaseController
     public function forgotPassword()
     {
         helper('form');
+		$session= session();
 
         return view('auth/forgot_password', [
-            'error'   => session()->getFlashdata('error'),
-            'message' => session()->getFlashdata('message'),
+            'error'   => $session->getFlashdata('error'),
+            'message' => $session->getFlashdata('message'),
         ]);
     }
 
@@ -163,7 +153,7 @@ class AuthController extends BaseController
             ]);
         }
 
-        $user = $this->authService->getUtilisateur($login);
+        $user = service('authentification')->getUtilisateur($login);
 
         if (! $user)
 		{
@@ -175,7 +165,7 @@ class AuthController extends BaseController
         $token   = bin2hex(random_bytes(16));
         $expires = Time::now()->addHours(1);
 
-		$this->authService->majTokenReset($user['code'], $token, $expires);
+		service('authentification')->majTokenReset($user['code'], $token, $expires);
 
         $resetLink = site_url('reinitialiser/' . $token);
 
@@ -202,21 +192,22 @@ class AuthController extends BaseController
             return redirect()->to(site_url('connecter'));
         }
 
-		$user = $this->authService->getParTokenReset($token);
+		$user = service('authentification')->getParTokenReset($token);
+		$session= session();
 
         if (! $user) {
-            session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
+            $session->setFlashdata('error', 'Lien de réinitialisation invalide.');
             return redirect()->to(site_url('connecter'));
         }
 
         if (! empty($user['reset_expires']) && Time::now()->isAfter($user['reset_expires'])) {
-            session()->setFlashdata('error', 'Lien de réinitialisation expiré.');
+            $session->setFlashdata('error', 'Lien de réinitialisation expiré.');
             return redirect()->to(site_url('connecter'));
         }
 
         return view('auth/reset_password', [
             'token'  => $token,
-            'error'  => session()->getFlashdata('error'),
+            'error'  => $session->getFlashdata('error'),
         ]);
     }
 
@@ -226,34 +217,36 @@ class AuthController extends BaseController
     public function doResetPassword(string $token)
     {
         helper('form');
+		$session= session();
 
         $rules = [
             'password'         => 'required|min_length[6]',
             'password_confirm' => 'required|matches[password]',
         ];
 
-        if (! $this->validate($rules)) {
-            session()->setFlashdata('error', 'Mot de passe invalide ou non identique.');
+        if (! $this->validate($rules))
+		{
+            $session->setFlashdata('error', 'Mot de passe invalide ou non identique.');
             return redirect()->to(site_url('reinitialiser/' . $token));
         }
 
-        $user  = $this->authService->getParTokenReset($token);
+        $user  = service('authentification')->getParTokenReset($token);
 
-        if (! $user) {
-            session()->setFlashdata('error', 'Lien de réinitialisation invalide.');
-            return redirect()->to(site_url('connecter'));
+        if (!$user)
+		{
+			return redirect()->to('connecter')->with('error', 'Lien de réinitialisation invalide.');
         }
 
-        if (! empty($user['reset_expires']) && Time::now()->isAfter($user['reset_expires'])) {
-            session()->setFlashdata('error', 'Lien de réinitialisation expiré.');
-            return redirect()->to(site_url('connecter'));
+        if (!empty($user['reset_expires']) && Time::now()->isAfter($user['reset_expires']))
+		{
+			return redirect()->to('connecter')->with('error', 'Lien de réinitialisation expiré.');
         }
 
         $newPassword = $this->request->getPost('password');
 
-        $this->authService->majMotDePasse($user['code'], $newPassword);
+        service('authentification')->majMotDePasse($user['code'], $newPassword);
 
-        session()->setFlashdata('message', 'Mot de passe modifié, vous pouvez vous connecter.');
+        $session->setFlashdata('message', 'Mot de passe modifié, vous pouvez vous connecter.');
         return redirect()->to(site_url('connecter'));
     }
 
@@ -262,10 +255,12 @@ class AuthController extends BaseController
      */
     public function logout()
     {
-		$user  = $this->authService->getUtilisateur(session()->get('code'));
-		$this->authService->majTokenRemember($user['code'], null, null);
+		$session = session();
+		$user    = service('authentification')->getUtilisateur($session->get('code'));
+
+		service('authentification')->majTokenRemember($user['code'], null, null);
         setcookie('remember_token', '', time() - 3600, '/');
-        session()->destroy();
+        $session->destroy();
 
         return redirect()->to('/connecter');
     }
