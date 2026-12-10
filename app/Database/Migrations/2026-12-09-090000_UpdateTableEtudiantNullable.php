@@ -15,6 +15,7 @@ class ModifyTableEtudiantNullable extends Migration
 
 	public function down()
 	{
+		$this->db->query('DELETE FROM etudiant WHERE classe IS NULL OR email IS NULL OR id_semestre IS NULL');
 		$this->db->query('ALTER TABLE etudiant ALTER COLUMN classe      SET NOT NULL');
 		$this->db->query('ALTER TABLE etudiant ALTER COLUMN email       SET NOT NULL');
 		$this->db->query('ALTER TABLE etudiant ALTER COLUMN id_semestre SET NOT NULL');

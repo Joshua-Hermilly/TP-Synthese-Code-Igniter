@@ -106,9 +106,9 @@ class ElevesService extends BaseService
 			$prenom   = $this->getCol($ligne, 'prenom'  ) ?? '';
 			$nom      = $this->getCol($ligne, 'nom'     ) ?? '';
 			$semestre = $this->getCol($ligne, 'semestre') ?? '';
-			$email    = trim($prenom) .  trim($nom) . '@univ-lehavre.fr';
+			$email    = trim($prenom) .  trim($nom) . '@etu.univ-lehavre.fr';
 
-			if ($email === '@univ-lehavre.fr') $email = null;
+			if ($email === '@etu.univ-lehavre.fr') $email = null;
 			$donnees = [
 				'code_etudiant' => $code   !== '' ? $code   : null,
 				'prenom'        => $prenom !== '' ? $prenom : null,
