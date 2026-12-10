@@ -15,83 +15,44 @@ MySGRDS | Élèves
 
 <?= $this->section('content') ?>
 
-<div>
-
-    <div>
-        <div>
-            <h2>Importer des élèves</h2>
-            <p>Importer un fichier CSV.</p>
-        </div>
-
-        <div>
-            Le semestre et la classe des élèves importés sont à compléter ensuite, un élève sans semestre n'apparaît pas dans les listes de DS.
-        </div>
-
-        <?= form_open_multipart('eleves/importer') ?>
-
-        <div>
-            <?= form_label('Fichier CSV', 'fichier') ?>
-            <?= form_upload('fichier', '', 'id="fichier" accept=".csv" required') ?>
-        </div>
-
-        <div>
-            <a href="<?= site_url('rattrapage') ?>">Annuler</a>
-            <?= form_submit('importer', 'Importer') ?>
-        </div>
-
-        <?= form_close() ?>
-    </div>
+<div class="ds-index-container">
 
     <?php if (! empty($succes)): ?>
-        <p><?= esc($succes) ?></p>
+        <div class="alert alert-success"><?= esc($succes) ?></div>
     <?php endif; ?>
 
-    <div>
-        <h2>Ajouter un élève</h2>
+    <!-- Section Import -->
+    <div class="filters-section">
+        <h2>Importer des élèves</h2>
 
-        <?= form_open('eleves/ajouter') ?>
+        <?= form_open_multipart('eleves/importer', ['class' => 'filters-form']) ?>
 
-        <div>
-            <?= form_label('Identifiant', 'code') ?>
-            <?= form_input('code', set_value('code'), 'id="code" maxlength="10" required') ?>
+        <div class="filters-row">
+            <div class="search-box" style="max-width: 600px;">
+                <?= form_upload('fichier', '', 'id="fichier" accept=".csv" required') ?>
+            </div>
 
-            <?= form_label('Nom', 'nom') ?>
-            <?= form_input('nom', set_value('nom'), 'id="nom" maxlength="100" required') ?>
-
-            <?= form_label('Prénom', 'prenom') ?>
-            <?= form_input('prenom', set_value('prenom'), 'id="prenom" maxlength="100" required') ?>
-
-            <?= form_label('Email', 'email') ?>
-            <?= form_input(['type' => 'email', 'name' => 'email', 'id' => 'email', 'value' => set_value('email'), 'maxlength' => '100', 'required' => 'required']) ?>
-
-            <?= form_label('Semestre', 'semestre') ?>
-            <?= form_dropdown('semestre', ['' => 'Choisir'] + $semestres, set_value('semestre'), ['id' => 'semestre', 'required' => 'required']) ?>
-
-            <?= form_submit('ajouter', 'Ajouter') ?>
+            <div class="filter-buttons">
+                <button type="submit" class="btn-filter btn-search">Importer</button>
+            </div>
         </div>
 
         <?= form_close() ?>
     </div>
 
     <?php if (! empty($resultat)): ?>
-        <div>
-            <div>
-                <h2>Résultat de l'import</h2>
-                <p>
-                    <?= (int) $resultat['total'] ?> ligne(s) lue(s) dans le fichier.
-                </p>
-            </div>
-
-            <div>
-                <span><?= (int) $resultat['ajoutes'  ] ?> ajoutée(s)</span>
-                <span><?= (int) $resultat['doublons' ] ?> doublon(s) ignoré(s)</span>
-                <span><?= (int) $resultat['sansEmail'] ?> sans email</span>
-            </div>
+        <div class="alert bg-white border border-black text-start">
+            <strong>Résultat de l'import :</strong> <?= (int) $resultat['total'] ?> ligne(s) lue(s) dans le fichier.
+            <ul class="mb-0">
+                <li><?= (int) $resultat['ajoutes'  ] ?> ajoutée(s)</li>
+                <li><?= (int) $resultat['doublons' ] ?> doublon(s) ignoré(s)</li>
+                <li><?= (int) $resultat['sansEmail'] ?> sans email</li>
+            </ul>
 
             <?php if (empty($resultat['invalides'])): ?>
-                <p>Toutes les lignes ont été traitées sans erreur.</p>
+                <p class="mb-0">Toutes les lignes ont été traitées sans erreur.</p>
             <?php else: ?>
-                <table>
+                <table class="table table-sm mt-2 mb-0">
                     <thead>
                         <tr>
                             <th>Ligne</th>
@@ -110,7 +71,42 @@ MySGRDS | Élèves
             <?php endif; ?>
         </div>
     <?php endif; ?>
-    <div class="ds-index-container">
+
+    <!-- Section Ajout -->
+    <div class="filters-section">
+        <h2>Ajouter un élève</h2>
+
+        <?= form_open('eleves/ajouter', ['class' => 'filters-form']) ?>
+
+        <div class="filters-row">
+            <div class="search-box">
+                <?= form_input('code', set_value('code'), 'placeholder="Identifiant" maxlength="10" required') ?>
+            </div>
+
+            <div class="search-box">
+                <?= form_input('nom', set_value('nom'), 'placeholder="Nom" maxlength="100" required') ?>
+            </div>
+
+            <div class="search-box">
+                <?= form_input('prenom', set_value('prenom'), 'placeholder="Prénom" maxlength="100" required') ?>
+            </div>
+
+            <div class="search-box">
+                <?= form_input(['type' => 'email', 'name' => 'email', 'value' => set_value('email'), 'placeholder' => 'Email', 'maxlength' => '100', 'required' => 'required']) ?>
+            </div>
+
+            <div class="dropdown-filters">
+                <?= form_dropdown('semestre', ['' => 'Semestre'] + $semestres, set_value('semestre'), ['class' => 'filter-select', 'required' => 'required']) ?>
+            </div>
+
+            <div class="filter-buttons">
+                <button type="submit" class="btn-filter btn-search">Ajouter</button>
+            </div>
+        </div>
+
+        <?= form_close() ?>
+    </div>
+
         <!-- Section Filtres -->
         <div class="filters-section">
             <?= form_open('eleves', ['method' => 'get', 'class' => 'filters-form']) ?>
@@ -138,6 +134,5 @@ MySGRDS | Élèves
             ]) ?>
         </div>
     </div>
-</div>
 
 <?= $this->endSection(); ?>

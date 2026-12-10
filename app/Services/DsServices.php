@@ -146,6 +146,23 @@ class DsServices extends BaseService
 	/*                     MODIFICATEUR                     */
 	/*------------------------------------------------------*/
 
+	public function getSelectionInitiale(int $idDs): array
+	{
+		$selection = ['absent' => [], 'justifie' => []];
+
+		foreach ($this->absenceModel->getParDs($idDs) as $absence)
+		{
+			$selection['absent'][$absence['code_etudiant']] = '1';
+
+			if ($absence['absence_justifiee'])
+			{
+				$selection['justifie'][$absence['code_etudiant']] = '1';
+			}
+		}
+
+		return $selection;
+	}
+
 	public function creer(array $post): int|false
 	{
 		$dureeMinutes = $this->enMinutes($post['duration']);

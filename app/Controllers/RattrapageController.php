@@ -54,9 +54,15 @@ class RattrapageController extends BaseController
 		{
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
-		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $idDs))
+		if (! $this->service->estEnseignentDs(session()->get('code'), $idDs))
 		{
 			return redirect()->to('ds')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
+		}
+
+		$cle = $this->cleSelectionAjout($idDs);
+		if (! session()->getFlashdata('garderSelection') || ! session()->has($cle))
+		{
+			session()->set($cle, []);
 		}
 
 		$keyword = $this->request->getGet('keyword') ?? '';
@@ -72,15 +78,26 @@ class RattrapageController extends BaseController
 		{
 			return redirect()->to('rattrapage')->with('error', 'DS non trouvé');
 		}
-		if (! $this->service->estEnseignentRattrapage(session()->get('code'), $idDs))
+		if (! $this->service->estEnseignentDs(session()->get('code'), $idDs))
 		{
 			return redirect()->to('rattrapage')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
 		}
 
-		$justifications = $this->request->getPost('justify') ?? [];
-		if (! \is_array($justifications)) 
+		$justifications = $this->request->getPost('justify' ) ?? [];
+		$affiches       = $this->request->getPost('affiches') ?? [];
+		if (! \is_array($justifications) || ! \is_array($affiches))
 		{
 			return redirect()->back()->withInput()->with('error', 'Les convocations transmises sont invalides.');
+		}
+
+		$cle       = $this->cleSelectionAjout($idDs);
+		$selection = $this->memoriserSelection($cle, 'justify');
+
+		if ($this->request->getPost('rechercher') !== null)
+		{
+			session()->setFlashdata('garderSelection', true);
+
+			return redirect()->to(site_url('rattrapage/ajouter/' . $idDs) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
 		}
 
 		$rules = [
@@ -98,26 +115,26 @@ class RattrapageController extends BaseController
 		$salle    = $this->request->getPost("room"    );
 		if( $this->service->aDejaRattrapage($date, $hour, $duration, $salle) )
 		{
+			session()->setFlashdata('garderSelection', true);
 			return redirect()->back()->withInput()->with('error', 'Une rattrapage existe déjà à ce moment, la salle, un éleve ou enseignant est disponible.');
 		}
 
 		if (! $this->validate($rules)) 
 		{
-			$keyword = $this->request->getGet('keyword') ?? '';
+			$keyword = $this->request->getPost('keyword') ?? '';
 
-			return view('rattrapage/ajout', $this->donneesAjout(
-				$ds,
-				$keyword,
-				$this->validator,
-				$justifications
-			));
+			return view('rattrapage/ajout', $this->donneesAjout($ds, $keyword, $this->validator));
 		}
 
-		$idRattrapage = $this->service->creer($ds, $this->request->getPost(), $justifications);
+		/* Toute la sélection (y compris les élèves masqués par la recherche) */
+		$idRattrapage = $this->service->creer($ds, $this->request->getPost(), array_fill_keys(array_keys($selection), 'on'));
 		if ($idRattrapage === false) 
 		{
+			session()->setFlashdata('garderSelection', true);
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la création du rattrapage');
 		}
+
+		session()->remove($cle);
 
 		return redirect()->to('rattrapage')->with('success', 'Rattrapage ajouté avec succès');
 	}
@@ -179,6 +196,12 @@ class RattrapageController extends BaseController
 			return redirect()->to('rattrapage')->with('error', 'Le DS n\'appartient pas à l\'enseignant.');
 		}
 
+		$cle = $this->cleSelectionModification((int) $id);
+		if (! session()->getFlashdata('garderSelection') || ! session()->has($cle))
+		{
+			session()->set($cle, $this->service->getSelectionInitiale((int) $id, (int) $rattrapage['id_ds']));
+		}
+
 		$keyword = $this->request->getGet('keyword') ?? '';
 
 		return view('rattrapage/modifier', $this->donneesModification(
@@ -216,9 +239,19 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'Les convocations transmises sont invalides.');
 		}
 
+		$cle       = $this->cleSelectionModification($id);
+		$selection = $this->memoriserSelection($cle, 'rattrape');
+
+		if ($this->request->getPost('rechercher') !== null)
+		{
+			session()->setFlashdata('garderSelection', true);
+
+			return redirect()->to(site_url('rattrapage/modifier/' . $id) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
+		}
+
 		if (! $this->validate($rules))
 		{
-			$keyword = $this->request->getGet('keyword') ?? '';
+			$keyword = $this->request->getPost('keyword') ?? '';
 
 			return view('rattrapage/modifier', $this->donneesModification(
 				$rattrapage,
@@ -227,15 +260,20 @@ class RattrapageController extends BaseController
 			));
 		}
 
-		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), $affiches, array_keys($convocations)))
+		/* Tous les absents du DS sont synchronisés avec la sélection complète */
+		$tousLesAbsents = array_column($this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], ''), 'id');
+		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), $tousLesAbsents, array_keys($selection)))
 		{
+			session()->setFlashdata('garderSelection', true);
 			return redirect()->back()->withInput()->with('error', 'Erreur lors de la modification du rattrapage');
 		}
+
+		session()->remove($cle);
 
 		return redirect()->to('rattrapage/detail/' . $id)->with('success', 'Rattrapage modifié avec succès');
 	}
 
-	private function donneesAjout(array $ds, string $keyword, $validation = null, array $justifications = [] ): array
+	private function donneesAjout(array $ds, string $keyword, $validation = null): array
 	{
 		$data = [
 			'DSInformation' => [
@@ -248,14 +286,14 @@ class RattrapageController extends BaseController
 				'duration'       => $ds['duree_minutes'],
 			],
 			'students' => $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $keyword),
-			'keyword'  => $keyword,
-			'types'    => TypeExam::pourSelect(),
+			'keyword'   => $keyword,
+			'selection' => session()->get($this->cleSelectionAjout((int) $ds['id_ds'])),
+			'types'     => TypeExam::pourSelect(),
 		];
 
 		if ($validation !== null) 
 		{
-			$data['validation' ] = $validation;
-			$data['old_justify'] = $justifications;
+			$data['validation'] = $validation;
 		}
 
 		return $data;
@@ -266,9 +304,46 @@ class RattrapageController extends BaseController
 		return [
 			'students'   => $this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], $keyword),
 			'keyword'    => $keyword,
+			'selection'  => session()->get($this->cleSelectionModification((int) $rattrapage['id_rattrapage'])),
 			'rattrapage' => $rattrapage,
 			'types'      => TypeExam::pourSelect(),
 			'validation' => $validation,
 		];
+	}
+
+	private function cleSelectionAjout(int $idDs): string
+	{
+		return 'selection_rattrapage_ajout_' . $idDs;
+	}
+
+	private function cleSelectionModification(int $idRattrapage): string
+	{
+		return 'selection_rattrapage_' . $idRattrapage;
+	}
+
+	/**
+	 * Met à jour la sélection en session ([code => '1']) avec les cases de la liste envoyée.
+	 * Seuls les élèves affichés (champ caché affiches[]) sont modifiés : ceux masqués par la recherche sont conservés.
+	 */
+	private function memoriserSelection(string $cle, string $champ): array
+	{
+		/* Tableau vide si la session a expiré entre l'affichage et l'envoi */
+		$selection = session()->get($cle) ?? [];
+		$affiches  = (array) ($this->request->getPost('affiches') ?? []);
+		$coches    = (array) ($this->request->getPost($champ   ) ?? []);
+
+		foreach ($affiches as $code)
+		{
+			unset($selection[$code]);
+
+			if (isset($coches[$code]))
+			{
+				$selection[$code] = '1';
+			}
+		}
+
+		session()->set($cle, $selection);
+
+		return $selection;
 	}
 }

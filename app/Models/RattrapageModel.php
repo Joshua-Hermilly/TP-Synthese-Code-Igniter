@@ -94,10 +94,10 @@ class RattrapageModel extends Model
 		return $result > 0;
 	}
 
-	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	public function estEnseignentRattrapage(string $enseignantCode, int $idRattrapage) : bool
 	{
 		$rattrapageId = $this->select('id_rattrapage')
-		                     ->where('id_rattrapage'  , $rattrapageId  )
+		                     ->where('id_rattrapage'  , $idRattrapage  )
 					         ->where('code_enseignant', $enseignantCode)
 							 ->countAllResults();
 		return $rattrapageId > 0;

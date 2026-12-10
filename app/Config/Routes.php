@@ -94,6 +94,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 		$routes->post('ajouter', 'ElevesController::ajouter');
 		$routes->get ('modifier/(:segment)', 'ElevesController::modifier/$1');
 		$routes->post('modifier/(:segment)', 'ElevesController::mettreAJour/$1');
+		$routes->get ('supprimer/(:segment)', 'ElevesController::confirmerSuppression/$1');
 		$routes->post('supprimer/(:segment)', 'ElevesController::supprimer/$1');
 	});
 });

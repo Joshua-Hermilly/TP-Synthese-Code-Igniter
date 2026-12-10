@@ -77,6 +77,15 @@ class DsModel extends Model
 		return $ds;
 	}
 
+	public function estEnseignentDs(string $enseignantCode, int $idDs) : bool
+	{
+		$rattrapageId = $this->select('id_ds')
+		                     ->where('id_ds'          , $idDs          )
+					         ->where('code_enseignant', $enseignantCode)
+							 ->countAllResults();
+		return $rattrapageId > 0;
+	}
+
 	/*----------------------------------*/
 	/* SET                              */
 	/*----------------------------------*/

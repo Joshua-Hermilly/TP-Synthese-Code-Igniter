@@ -20,6 +20,7 @@ MySGRDS | Ajout d'un DS
 
 <div class="ds-ajout-container">
     <?php echo form_open('ds/sauvegarder'); ?>
+    <?php echo form_hidden('semestre_affiche', $semester[0] ?? ''); ?>
     
     <div class="ds-ajout-layout">
         <!-- Colonne gauche: Évaluation -->
@@ -120,10 +121,11 @@ MySGRDS | Ajout d'un DS
                                 <td><?= esc($student['prenom']) ?></td>
                                 <td><?= esc($student['classe']) ?></td>
                                 <td>
+                                    <?php echo form_hidden('affiche[' . esc($student['id']) . ']', '1'); ?>
                                     <?php echo form_checkbox(
                                         'absent[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('absent[' . esc($student['id']) . ']', '1', isset($student['absent']) && $student['absent']),
+                                        isset($selection['absent'][$student['id']]),
                                         'id="absent_' . esc($student['id']) . '"'
                                     ); ?>
                                 </td>
@@ -132,7 +134,7 @@ MySGRDS | Ajout d'un DS
                                     <?php echo form_checkbox(
                                         'justifie[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('justifie[' . esc($student['id']) . ']', '1', isset($student['justifie']) && $student['justifie']),
+                                        isset($selection['justifie'][$student['id']]),
                                         'id="justifie_' . esc($student['id']) . '"'
                                     ); ?>
                                 </td>
@@ -156,7 +158,7 @@ MySGRDS | Ajout d'un DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'boutons') ?>
                 </div>
             </div>
         </div>
