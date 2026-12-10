@@ -35,7 +35,7 @@ class EtudiantModel extends Model
 					->joinAbsence($idDs)
 					->appliquerFiltres(['keyword' => $motCle])
 					->ordreAlphabetique()
-					->paginate($parPage, 'default');
+					->findAll();
 	}
 
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array

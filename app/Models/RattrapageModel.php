@@ -94,6 +94,15 @@ class RattrapageModel extends Model
 		return $result > 0;
 	}
 
+	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	{
+		$rattrapageId = $this->select('id_rattrapage')
+		                     ->where('id_rattrapage'  , $rattrapageId  )
+					         ->where('code_enseignant', $enseignantCode)
+							 ->countAllResults();
+		return $rattrapageId > 0;
+	}
+
 	/*----------------------------------*/
 	/* SET                              */
 	/*----------------------------------*/

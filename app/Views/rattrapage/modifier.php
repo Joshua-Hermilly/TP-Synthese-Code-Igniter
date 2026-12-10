@@ -11,15 +11,8 @@ Modifier Rattrapage
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
-<style>
-.form-group-row {
-    display: flex;
-    gap: 15px;
-}
-.form-group.half {
-    flex: 1;
-}
-</style>
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
+
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -29,10 +22,13 @@ MySGRDS | Modifier Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
+    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
+    <?php echo form_close(); ?>
+
     <?php echo form_open('rattrapage/modifier/' . $rattrapage['id_rattrapage']); ?>
     
     <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
+
         <div class="evaluation-section">
             <h2 class="section-title">Modifier le rattrapage</h2>
             
@@ -100,7 +96,7 @@ MySGRDS | Modifier Rattrapage
                         'class' => 'form-input',
                         'value' => set_value('room', $rattrapage['salle']),
                         'required' => true,
-                        'maxlength' => 3
+                        'maxlength' => 10
                     ]); ?>
                     <?= validation_show_error('room') ?>
                 </div>
@@ -109,7 +105,6 @@ MySGRDS | Modifier Rattrapage
             <div class="form-group">
                 <label for="duration">Durée de l'évaluation</label>
                 <?php 
-                    // Convertir les minutes en format HH:MM
                     $heures = floor($rattrapage['duree_minutes'] / 60);
                     $mins = $rattrapage['duree_minutes'] % 60;
                     $dureeFomatee = sprintf('%02d:%02d', $heures, $mins);
@@ -126,18 +121,19 @@ MySGRDS | Modifier Rattrapage
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Étudiants absents</h2>
             
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    form="form-recherche"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
-                    onkeyup="filterStudents()"
                 >
+                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -162,6 +158,7 @@ MySGRDS | Modifier Rattrapage
                                 <td><?= esc($student['classe']) ?></td>
                                 <td><?= $student['justifie'] ? 'Oui' : 'Non' ?></td>
                                 <td>
+                                    <?php echo form_hidden('affiches[]', $student['id']); ?>
                                     <?php echo form_checkbox(
                                         'rattrape[' . esc($student['id']) . ']',
                                         '1',
@@ -178,24 +175,19 @@ MySGRDS | Modifier Rattrapage
                         <?php endif; ?>
                     </tbody>
                 </table>
-
-                <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
-                </div>
             </div>
         </div>
     </div>
 
-    <!-- Boutons -->
     <div class="action-buttons" style="justify-content: space-between;">
         <div style="display: flex; gap: 10px;">
             <a href="<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-refuse" style="background-color: #6c757d; box-shadow: -4px -4px 0 #495057;">
                 <span class="btn-icon">←</span> Annuler
             </a>
-            <a href="<?= base_url('rattrapage/refuser/' . $rattrapage['id_rattrapage']) ?>" 
-               class="btn-action btn-refuse" 
-               style="background-color: #dc3545; box-shadow: -4px -4px 0 #c82333;"
-               onclick="return confirm('Êtes-vous sûr de vouloir annuler ce rattrapage ?');">
+            
+            <a href="<?= base_url('rattrapage/annuler/' . $rattrapage['id_rattrapage']) ?>"
+               class="btn-action btn-refuse"
+               style="background-color: #dc3545; box-shadow: -4px -4px 0 #c82333;">
                 <span class="btn-icon">x</span> Annuler le rattrapage
             </a>
         </div>
@@ -205,8 +197,4 @@ MySGRDS | Modifier Rattrapage
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/ds-detail.js') ?>"></script>
 <?= $this->endSection() ?>
