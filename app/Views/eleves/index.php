@@ -113,7 +113,7 @@ MySGRDS | Élèves
 
             <div class="filters-row">
                 <div class="search-box">
-                    <input type="text" name="keyword" placeholder="Rechercher (nom, prénom, classe)" value="<?= esc($filters['keyword'] ?? '') ?>">
+                    <input type="text" name="keyword" placeholder="Rechercher (nom, prénom, semestre)" value="<?= esc($filters['keyword'] ?? '') ?>">
                 </div>
 
                 <div class="filter-buttons">
