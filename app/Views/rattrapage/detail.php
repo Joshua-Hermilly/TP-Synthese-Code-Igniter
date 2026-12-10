@@ -99,52 +99,11 @@ MySGRDS | Visionner Rattrapage
                 <?php echo form_close(); ?>
             </div>
 
-            <div class="students-table-container">
-                <table class="students-table">
-                    <thead>
-                        <tr>
-                            <th>Identifiant</th>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Classe</th>
-                            <th>Absence</th>
-                            <th>Rattrapage</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($students)): ?>
-                            <?php foreach ($students as $student): ?>
-                                <tr>
-                                    <td><?= esc($student['id']) ?></td>
-                                    <td><?= esc(strtoupper($student['nom'])) ?></td>
-                                    <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                    <td><?= esc($student['classe']) ?></td>
-                                    <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
-                                    <td>
-                                        <input type="checkbox" checked disabled>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                            <?php for ($i = count($students ?? []); $i < 10; $i++): ?>
-                                <tr class="empty-row">
-                                    <?php for ($j = 0; $j < 6; $j++): ?>
-                                        <td></td>
-                                    <?php endfor; ?>
-                                </tr>
-                            <?php endfor; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="7" class="no-data">Aucun élève trouvé</td>
-                            </tr>
-                        <?php endif; ?>
-                            
-                    </tbody>
-                </table>
-
-                <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
-                </div>
-            </div>
+            <?= view('partials/tableau_etudiant', [
+                'etudiants' => $students,
+                'pager'     => $pager,
+                'colonnes'  => ['absence', 'rattrapage'],
+            ]) ?>
         </div>
     </div>
 

@@ -84,4 +84,11 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 			$routes->get('refuser/(:num)', 'RattrapageController::refuser/$1');
 		});
 	});
+
+	$routes->group('eleves', ['filter' => 'estDE'], function ($routes)
+	{
+		// Eleves
+		$routes->get('', 'ElevesController::index');
+		$routes->post('importer', 'ElevesController::importer');
+	});
 });

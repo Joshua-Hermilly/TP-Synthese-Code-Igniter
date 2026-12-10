@@ -10,6 +10,7 @@ MySGRDS | Élèves
 
 <?= $this->section('styles') ?>
 <link rel="stylesheet" href="<?= base_url('assets/css/ds-index.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/ds-detail.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -99,47 +100,11 @@ MySGRDS | Élèves
 
         <!-- Section Tableau -->
         <div class="table-section">
-            <table class="ds-table">
-                <thead>
-                    <tr>
-                        <th>Code</th>
-                        <th>Nom</th>
-                        <th>Prénom</th>
-                        <th>Email</th>
-                        <th>Classe</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (! empty($etudiants)): ?>
-                        <?php foreach ($etudiants as $etudiant): ?>
-                            <tr>
-                                <td><?= esc($etudiant['code_etudiant']) ?></td>
-                                <td><?= esc(strtoupper($etudiant['nom'])) ?></td>
-                                <td><?= esc(ucfirst($etudiant['prenom'])) ?></td>
-                                <td><?= esc($etudiant['email'] ?? '') ?></td>
-                                <td><?= esc($etudiant['classe'] ?? '') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-
-                        <?php for ($i = count($etudiants); $i < 10; $i++): ?>
-                            <tr class="empty-row">
-                                <?php for ($j = 0; $j < 5; $j++): ?>
-                                    <td></td>
-                                <?php endfor; ?>
-                            </tr>
-                        <?php endfor; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="5" class="no-data">Aucun élève trouvé</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="pagination-container">
-            <?= $pager->links('default', 'default_full') ?>
+            <?= view('partials/tableau_etudiant', [
+                'etudiants' => $etudiants,
+                'pager'     => $pager,
+                'colonnes'  => ['email'],
+            ]) ?>
         </div>
     </div>
 </div>

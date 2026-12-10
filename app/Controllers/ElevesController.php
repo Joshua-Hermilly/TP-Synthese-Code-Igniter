@@ -7,14 +7,12 @@ use App\Services\ElevesService;
 class ElevesController extends BaseController
 {
 	private ElevesService $service;
-	private Auth $authController;
 
 	public function __construct()
 	{
 		helper(['form']);
 
-		$this->service        = service('eleves');
-		$this->authController = new Auth();
+		$this->service = service('eleves');
 	}
 
 	public function index()

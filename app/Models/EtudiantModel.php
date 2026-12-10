@@ -22,9 +22,9 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	public function getPagines(int $parPage, array $filtres = []): array
 	{
-		return $this->select('*')
+		return $this->avecIdentite()
 					->appliquerFiltres($filtres)
-					->orderBy('code_etudiant', 'ASC')
+					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
 
