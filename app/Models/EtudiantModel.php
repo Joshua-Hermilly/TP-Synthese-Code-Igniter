@@ -20,14 +20,14 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
-	public function getAbsentsAvecConvocation(int $idDs, int $parPage, ?string $motCle = null): array
+	public function getAbsentsAvecConvocation(int $idDs, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
 					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
 					->joinAbsence($idDs)
 					->filtrerMotCle($motCle)
 					->ordreAlphabetique()
-					->paginate($parPage, 'default');
+					->findAll();
 	}
 
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array
@@ -40,7 +40,6 @@ class EtudiantModel extends Model
 					->paginate($parPage, 'default');
 	}
 
-	// Tous les absents du DS (sans pagination), pour les mails
 	public function getTousAbsentsDuDs(int $idDs): array
 	{
 		return $this->avecIdentite()

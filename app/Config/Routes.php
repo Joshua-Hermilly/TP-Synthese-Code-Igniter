@@ -77,6 +77,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 
 		$routes->group('', ['filter' => 'estENS'], function ($routes)
 		{
+			$routes->get('rattrapage/annuler/(:num)', 'RattrapageController::confirmerAnnulation/$1');
 			$routes->get('ajouter/(:num)', 'RattrapageController::ajout/$1');
 			$routes->post('sauvegarder/(:num)', 'RattrapageController::save/$1');
 			$routes->get('modifier/(:num)', 'RattrapageController::modifier/$1');
