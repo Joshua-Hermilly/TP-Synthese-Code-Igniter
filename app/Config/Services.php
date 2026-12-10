@@ -31,7 +31,7 @@ class Services extends BaseService
 			return static::getSharedInstance('notifier');
 		}
 
-		return new \App\Models\Notifier();
+		return new \App\Libraries\Notifier();
 	}
 
 	public static function eleves(bool $getShared = true): ElevesService

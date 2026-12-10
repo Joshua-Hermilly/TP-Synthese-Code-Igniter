@@ -166,7 +166,6 @@ class EtudiantModel extends Model
 		return $this->update($code, $donnees);
 	}
 
-	/* Ce qui sera supprimé en cascade avec l'élève */
 	public function compterDependances(string $code): array
 	{
 		return [
