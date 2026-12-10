@@ -21,8 +21,7 @@ class CreateTableAbscence extends Migration
 		/* Clés étrangères */
 		$this->forge->addForeignKey('id_ds'          ,        'ds',          'id_ds', 'CASCADE', 'CASCADE');
 		$this->forge->addForeignKey('code_etudiant'  ,  'etudiant',  'code_etudiant', 'CASCADE', 'CASCADE');
-		$this->forge->addForeignKey('id_rattrapage'  ,'rattrapage',  'id_rattrapage', 'CASCADE', 'SET NULL');
-
+		
 		/* Création de la table */
 		$this->forge->createTable('absence');
 	}

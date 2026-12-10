@@ -70,13 +70,41 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 
 		$routes->group('', ['filter' => 'estENS'], function ($routes)
 		{
-			$routes->get('rattrapage/annuler/(:num)', 'RattrapageController::confirmerAnnulation/$1');
+			$routes->get('annuler/(:num)', 'RattrapageController::confirmerAnnulation/$1');
 			$routes->get('ajouter/(:num)', 'RattrapageController::ajout/$1');
 			$routes->post('sauvegarder/(:num)', 'RattrapageController::save/$1');
 			$routes->get('modifier/(:num)', 'RattrapageController::modifier/$1');
 			$routes->post('modifier/(:num)', 'RattrapageController::update/$1');
 			$routes->get('refuser/(:num)', 'RattrapageController::refuser/$1');
 		});
+	});
+
+	$routes->group('salle', function ($routes)
+	{
+		$routes->get('', 'SalleController::index');
+
+		$routes->group('', ['filter' => 'estDE'], function ($routes)
+		{
+			$routes->get('ajouter', 'SalleController::ajout');
+			$routes->post('sauvegarder', 'SalleController::ajouterSalle');
+
+			$routes->get('modifier/(:num)', 'SalleController::modifier/$1');
+			$routes->post('modifier/(:num)', 'SalleController::modifierSalle/$1');
+
+			$routes->post('supprimer/(:num)', 'SalleController::supprimerSalle/$1');
+		});
+	});
+
+	$routes->group('eleves', ['filter' => 'estDE'], function ($routes)
+	{
+		// Eleves
+		$routes->get ('', 'ElevesController::index');
+		$routes->post('importer', 'ElevesController::importer');
+		$routes->post('ajouter', 'ElevesController::ajouter');
+		$routes->get ('modifier/(:segment)', 'ElevesController::modifier/$1');
+		$routes->post('modifier/(:segment)', 'ElevesController::mettreAJour/$1');
+		$routes->get ('supprimer/(:segment)', 'ElevesController::confirmerSuppression/$1');
+		$routes->post('supprimer/(:segment)', 'ElevesController::supprimer/$1');
 	});
 
 	$routes->group('ressources', ['filter' => 'estDE'], function ($routes)

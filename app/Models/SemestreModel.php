@@ -28,6 +28,11 @@ class SemestreModel extends Model
 		return array_combine($codes, $codes);
 	}
 
+	public function getPourSelectParId(): array
+	{
+		return array_column($this->orderBy('code', 'ASC')->findAll(), 'code', 'id_semestre');
+	}
+
 	public function getCodes(): array
 	{
 		$codes = $this->select('code')->orderBy('code', 'ASC')->findAll();
@@ -44,8 +49,4 @@ class SemestreModel extends Model
 		return $semestre ? (int) $semestre['id_semestre'] : null;
 	}
 
-	public function getPourSelectParId(): array
-	{
-		return array_column($this->orderBy('code', 'ASC')->findAll(), 'code', 'id_semestre');
-	}
 }

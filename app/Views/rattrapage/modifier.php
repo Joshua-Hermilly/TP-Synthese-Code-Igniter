@@ -22,9 +22,6 @@ MySGRDS | Modifier Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
-    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
-    <?php echo form_close(); ?>
-
     <?php echo form_open('rattrapage/modifier/' . $rattrapage['id_rattrapage']); ?>
     
     <div class="ds-ajout-layout">
@@ -128,12 +125,12 @@ MySGRDS | Modifier Rattrapage
                 <input
                     type="text"
                     name="keyword"
-                    form="form-recherche"
                     placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
                 >
-                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
+                <?php // La recherche passe par le formulaire principal : le contrôleur mémorise d'abord les cases cochées ?>
+                <button type="submit" name="rechercher" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -162,7 +159,7 @@ MySGRDS | Modifier Rattrapage
                                     <?php echo form_checkbox(
                                         'rattrape[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('rattrape[' . esc($student['id']) . ']', '1', (int) $student['id_rattrapage'] === (int) $rattrapage['id_rattrapage']),
+                                        isset($selection[$student['id']]),
                                         'id="rattrape_' . esc($student['id']) . '"'
                                     ); ?>
                                 </td>

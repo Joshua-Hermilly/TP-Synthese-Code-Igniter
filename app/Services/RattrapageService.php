@@ -54,6 +54,21 @@ class RattrapageService extends BaseService
 		return $this->etudiantModel->getAbsentsAvecConvocation($idDs, $motCle);
 	}
 
+	public function getSelectionInitiale(int $idRattrapage, int $idDs): array
+	{
+		$selection = [];
+
+		foreach ($this->etudiantModel->getAbsentsAvecConvocation($idDs, '') as $etudiant)
+		{
+			if ((int) $etudiant['id_rattrapage'] === $idRattrapage)
+			{
+				$selection[$etudiant['id']] = '1';
+			}
+		}
+
+		return $selection;
+	}
+
 	public function getConvoquesDuDs(int $idDs, int $parPage, string $motCle): array
 	{
 		$etudiants = $this->etudiantModel->getConvoquesDuDs($idDs, $parPage, $motCle);
@@ -77,9 +92,14 @@ class RattrapageService extends BaseService
 		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
 	} 
 
-	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	public function estEnseignentDs(string $enseignantCode, int $idDs) : bool
 	{
-		return $this->rattrapageModel->estEnseignentRattrapage($enseignantCode, $rattrapageId);
+		return $this->dsModel->estEnseignentDs($enseignantCode, $idDs);
+	}
+
+	public function estEnseignentRattrapage(string $enseignantCode, int $id) : bool
+	{
+		return $this->rattrapageModel->estEnseignentRattrapage($enseignantCode, $id);
 	}
 
 	public function creer(array $ds, array $donnees, array $justifications): int|false

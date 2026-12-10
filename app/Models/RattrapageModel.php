@@ -94,10 +94,10 @@ class RattrapageModel extends Model
 		return $result > 0;
 	}
 
-	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	public function estEnseignentRattrapage(string $enseignantCode, int $idRattrapage) : bool
 	{
 		$rattrapageId = $this->select('id_rattrapage')
-		                     ->where('id_rattrapage'  , $rattrapageId  )
+		                     ->where('id_rattrapage'  , $idRattrapage  )
 					         ->where('code_enseignant', $enseignantCode)
 							 ->countAllResults();
 		return $rattrapageId > 0;
@@ -157,16 +157,16 @@ class RattrapageModel extends Model
 				 ->like  ('ressource.nom_ressource' , $filtres['keyword'])
 				 ->orLike('ressource.code_ressource', $filtres['keyword'])
 				 ->orLike('enseignant.nom'         , $filtres['keyword'])
-				 ->orLike('enseignant.prenom'      , $filtres['keyword'])
+				 ->orLike('enseignant.prenom'       , $filtres['keyword'])
 				 ->groupEnd();
 		}
 
-		if (! empty($filtres['resource']))   $this->where('ds.code_ressource'            , $filtres['resource']);
-		if (! empty($filtres['semester']))   $this->where('semestre.code'                , $filtres['semester']);
-		if (! empty($filtres['teacher']))    $this->where('rattrapage.code_enseignant'   , $filtres['teacher']);
-		if (! empty($filtres['etat']))       $this->where('rattrapage.etat'              , $filtres['etat']);
+		if (! empty($filtres['resource'  ])) $this->where('ds.code_ressource'            , $filtres['resource'  ]);
+		if (! empty($filtres['semester'  ])) $this->where('semestre.code'                , $filtres['semester'  ]);
+		if (! empty($filtres['teacher'   ])) $this->where('rattrapage.code_enseignant'   , $filtres['teacher'   ]);
+		if (! empty($filtres['etat'      ])) $this->where('rattrapage.etat'              , $filtres['etat'      ]);
 		if (! empty($filtres['date_debut'])) $this->where('rattrapage.date_rattrapage >=', $filtres['date_debut']);
-		if (! empty($filtres['date_fin']))   $this->where('rattrapage.date_rattrapage <=', $filtres['date_fin']);
+		if (! empty($filtres['date_fin'  ])) $this->where('rattrapage.date_rattrapage <=', $filtres['date_fin'  ]);
 
 		return $this;
 	}
