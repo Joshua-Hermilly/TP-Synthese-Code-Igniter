@@ -11,6 +11,7 @@ Modifier DS
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -20,10 +21,12 @@ MySGRDS | Modifier DS
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
+    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
+    <?php echo form_close(); ?>
+
     <?php echo form_open('ds/modifier/' . $ds['id_ds']); ?>
 
     <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
         <div class="evaluation-section">
             <h2 class="section-title">Modifier le DS</h2>
 
@@ -64,7 +67,6 @@ MySGRDS | Modifier DS
             <div class="form-group">
                 <label for="duration">Durée de l'évaluation</label>
                 <?php 
-                    // Convertir les minutes en format HH:MM
                     $heures = floor($ds['duree_minutes'] / 60);
                     $mins = $ds['duree_minutes'] % 60;
                     $dureeFormatee = sprintf('%02d:%02d', $heures, $mins);
@@ -81,18 +83,19 @@ MySGRDS | Modifier DS
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
 
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    form="form-recherche"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
-                    onkeyup="filterStudents()"
                 >
+                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -119,20 +122,16 @@ MySGRDS | Modifier DS
                                     'absent[' . esc($student['id']) . ']',
                                     '1',
                                     set_checkbox('absent[' . esc($student['id']) . ']', '1', $student['absent']),
-                                    'id="absent_' . esc($student['id']) . '" onchange="toggleJustified(this)"'
+                                    'id="absent_' . esc($student['id']) . '"'
                                 ); ?>
                             </td>
                             <td>
-                                <?php 
-                                    $isAbsent = $student['absent'];
-                                    $isDisabled = !$isAbsent ? 'disabled' : '';
-                                    echo form_checkbox(
-                                        'justifie[' . esc($student['id']) . ']',
-                                        '1',
-                                        set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie'] ?? false),
-                                        'id="justifie_' . esc($student['id']) . '" ' . $isDisabled
-                                    ); 
-                                ?>
+                                <?php echo form_checkbox(
+                                    'justifie[' . esc($student['id']) . ']',
+                                    '1',
+                                    set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie'] ?? false),
+                                    'id="justifie_' . esc($student['id']) . '"'
+                                ); ?>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -157,11 +156,4 @@ MySGRDS | Modifier DS
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script>
-    document.body.setAttribute('data-base-url', '<?= base_url() ?>');
-</script>
-<script src="<?= base_url('assets/js/ds-ajout-common.js') ?>"></script>
 <?= $this->endSection() ?>

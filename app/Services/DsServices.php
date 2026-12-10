@@ -11,7 +11,6 @@ use App\Models\EtudiantModel;
 use App\Models\RessourceModel;
 use App\Models\SemestreModel;
 use CodeIgniter\Pager\Pager;
-use Config\Services;
 
 class DsServices extends BaseService
 {
@@ -95,13 +94,19 @@ class DsServices extends BaseService
 			'pager'    => $this->etudiantModel->pager ];
 	}
 
-	public function formulaireAjout(?string $semestre): array
+	public function formulaireAjout(?string $semestre, ?string $ressource = null): array
 	{
 		$semestres = $this->semestreModel->getPourSelect();
-		$semestre  = $semestre ?: (array_key_first($semestres) ?? '');
+		if (! isset($semestres[$semestre]))
+		{
+			$semestre = array_key_first($semestres) ?? '';
+		}
 
 		$ressources = $this->ressourceModel->getParSemestrePourSelect($semestre);
-		$ressource  = array_key_first($ressources) ?? '';
+		if (! isset($ressources[$ressource]))
+		{
+			$ressource = array_key_first($ressources) ?? '';
+		}
 
 		$enseignants = $this->enseignantModel->getByRessourceSelect($ressource);
 		$types       = TypeExam::pourSelect();
@@ -162,22 +167,18 @@ class DsServices extends BaseService
 		$absents    = $this->enregistrerAbsences($idDs, $post);
 		$enseignant = $this->enseignantModel->find($post['teacher']);
 
-		if ($enseignant !== null)
-		{
-			$this->envoyerMail($enseignant['email'], 'Nouveau DS Ajouté', $this->messageDs(
-				$enseignant['prenom'],
-				'Un nouveau DS a été ajouté avec succès.',
-				"Détails de l'examen :",
-				[
-					'Date'      => $post['date'],
-					'Ressource' => $post['resource'],
-					'Type'      => TypeExam::from($post['type'])->libelle(),
-					'Durée'     => $dureeMinutes . ' minutes',
-				],
-				$idDs,
-				$absents
-			));
-		}
+		service('notifier')->notifierNouveauDs(
+			$enseignant['email' ] ?? null,
+			$enseignant['prenom'] ?? '',
+			[
+				'id'             => $idDs,
+				'date_ds'        => $post['date'],
+				'ressource_code' => $post['resource'],
+				'type_exam'      => TypeExam::from($post['type'])->libelle(),
+				'duree_minutes'  => $dureeMinutes,
+			],
+			$this->etudiantModel->getNomsComplets($absents)
+		);
 
 		return $idDs;
 	}
@@ -196,18 +197,18 @@ class DsServices extends BaseService
 
 		$absents = $this->enregistrerAbsences($idDs, $post);
 
-		$this->envoyerMail($ds['enseignant_email'] ?? null, 'DS Modifié', $this->messageDs(
-			$ds['enseignant_prenom'],
-			'Le DS prévu le ' . $ds['date_ds'] . ' a été modifié.',
-			"Nouveaux détails de l'examen :",
+		service('notifier')->notifierDsModifie(
+			$ds['enseignant_email' ] ?? null,
+			$ds['enseignant_prenom'] ?? '',
+			['date_ds' => $ds['date_ds']],
 			[
-				'Date'  => $post['date'],
-				'Type'  => TypeExam::from($post['type'])->libelle(),
-				'Durée' => $dureeMinutes . ' minutes',
+				'id'            => $idDs,
+				'date_ds'       => $post['date'],
+				'type_exam'     => TypeExam::from($post['type'])->libelle(),
+				'duree_minutes' => $dureeMinutes,
 			],
-			$idDs,
-			$absents
-		));
+			$this->etudiantModel->getNomsComplets($absents)
+		);
 
 		return true;
 	}
@@ -215,31 +216,6 @@ class DsServices extends BaseService
 	public function refuserRattrapage(int $idDs): bool
 	{
 		return $this->dsModel->modifierEtat($idDs, Etat::REFUSE);
-	}
-
-	/*------------------------------------------------*/
-	/*                      AJAX                      */
-	/*------------------------------------------------*/
-
-	public function ressourcesPourAjax(string $codeSemestre): array
-	{
-		return $this->ressourceModel->getParSemestrePourAjax($codeSemestre);
-	}
-
-	public function enseignantsParRessource(string $codeRessource): array
-	{
-		$resultat = [];
-		foreach ($this->enseignantModel->getByRessource($codeRessource) as $enseignant)
-		{
-			$resultat[] = ['code' => $enseignant['code'], 'fullname' => $enseignant['nom_complet'] ];
-		}
-
-		return $resultat;
-	}
-
-	public function etudiantsPourAjax(string $codeSemestre, string $motCle): array
-	{
-		return $this->etudiantModel->getEtudiantsDuSemestrePourAjax($codeSemestre, $motCle);
 	}
 
 	/*-------------------------------------------------------*/
@@ -255,50 +231,5 @@ class DsServices extends BaseService
 		$this->dsModel->recalculerEtat($idDs);
 
 		return $absents;
-	}
-
-	private function messageDs(string $prenom, string $intro, string $titre, array $details, int $idDs, array $absents): string
-	{
-		$lignes = '';
-		foreach ($details as $libelle => $valeur)
-		{
-			$lignes .= esc($libelle) . ' : ' . esc((string) $valeur) . '<br>';
-		}
-
-		$participants = '';
-		foreach ($this->etudiantModel->getNomsComplets($absents) as $nomComplet)
-		{
-			$participants .= '<p> - ' . esc($nomComplet) . '</p>';
-		}
-
-		return '<p>Bonjour ' . esc($prenom) . ',</p>'
-			. '<p>' . esc($intro) . '</p>'
-			. '<p><b>' . esc($titre) . '</b><br>' . $lignes . '<br>'
-			. 'Lien vers le DS : <a href="' . base_url('ds/detail/' . $idDs) . '">Cliquez ici</a></p>'
-			. '<p>Les participants aux rattrapages sont :</p>'
-			. ($participants !== '' ? $participants : '<p>Aucun.</p>')
-			. "<p>Cordialement,<br>L'équipe MySGRDS</p>";
-	}
-
-	private function envoyerMail(?string $destinataire, string $sujet, string $message): bool
-	{
-		if ($destinataire === null || $destinataire === '')
-		{
-			return false;
-		}
-
-		$email = Services::email(null, false);
-		$email->setTo($destinataire);
-		$email->setSubject($sujet);
-		$email->setMessage($message);
-
-		if ($email->send())
-		{
-			return true;
-		}
-
-		log_message('error', 'Échec de l\'envoi du mail à {to} : {debug}', [ 'to'    => $destinataire, 'debug' => $email->printDebugger(['headers']) ]);
-
-		return false;
 	}
 }

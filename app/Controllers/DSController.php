@@ -2,23 +2,21 @@
 
 namespace App\Controllers;
 
-use App\Controllers\BaseController;
 use App\Enums\TypeExam;
 use App\Services\DsServices;
 
 class DsController extends BaseController
 {
-	protected Auth       $authController;
 	protected DsServices $dsService;
 
 	public function __construct()
 	{
 		helper(['form']);
+		$session = session();
 
-		$this->authController = new Auth();
 		$this->dsService      = new DsServices();
 
-		session()->set('role', $this->dsService->fonctionEnseignant(session()->get('code') ?? ''));
+		$session->set('role', $this->dsService->fonctionEnseignant($session->get('code') ?? ''));
 	}
 
 	/**
@@ -26,11 +24,6 @@ class DsController extends BaseController
 	 */
 	public function index()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		$this->dsService->majEtats();
 
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
@@ -40,8 +33,7 @@ class DsController extends BaseController
 			'semester'   => $this->request->getGet('semester'  ) ?? '',
 			'teacher'    => $this->request->getGet('teacher'   ) ?? '',
 			'date_debut' => $this->request->getGet('date_debut') ?? '',
-			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '',
-		];
+			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '', ];
 
 		$data = [
 			'dsList'  => $this->dsService->getPagines($perPage, $filters),
@@ -58,12 +50,6 @@ class DsController extends BaseController
 	 */
 	public function detail($id = null)
 	{
-		if ($this->authController->isConnected())
-		{
-			session()->setTempdata('redirect_after_login', 'ds/detail/' . $id, 300);
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		if (! $id)
 		{
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
@@ -91,20 +77,11 @@ class DsController extends BaseController
 	 */
 	public function ajout()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
 
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword = $this->request->getGet('keyword') ?? '';
 
-		$data      = $this->dsService->formulaireAjout($this->request->getGet('semester'));
+		$data      = $this->dsService->formulaireAjout($this->request->getGet('semester'), $this->request->getGet('resource'));
 		$etudiants = $this->dsService->getEtudiantsDuSemestre($data['semester'][0], $perPage, $keyword);
 
 		$data['students'  ] = $etudiants['students'];
@@ -115,21 +92,18 @@ class DsController extends BaseController
 		return view('ds/ajout', $data);
 	}
 
-	/**
-	 * Sauvegarde d'un nouveau DS
-	 */
+	public function actualiserAjout()
+	{
+		$parametres = [
+			'semester' => $this->request->getPost('semester') ?? '',
+			'resource' => $this->request->getPost('resource') ?? '',
+			'keyword'  => $this->request->getPost('keyword' ) ?? '' ];
+
+		return redirect()->to(site_url('ds/ajouter') . '?' . http_build_query($parametres))->withInput();
+	}
+
 	public function save()
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		if (! $this->validate($this->dsService->reglesAjout()))
 		{
 			return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -144,21 +118,8 @@ class DsController extends BaseController
 		return redirect()->to('ds/detail/' . $idDs)->with('success', 'DS ajouté avec succès');
 	}
 
-	/**
-	 * Formulaire de modification d'un DS
-	 */
 	public function modifier($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
 		if (! $ds)
 		{
@@ -171,20 +132,8 @@ class DsController extends BaseController
 		return view('ds/modifier', $this->donneesModification( $ds, $perPage, $keyword,	\Config\Services::validation() ));
 	}
 
-	/**
-	 * Mise à jour d'un DS
-	 */
 	public function update($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isDE())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$ds = $this->dsService->getDsAvecDetails((int) $id);
 		if (! $ds)
 		{
@@ -207,39 +156,12 @@ class DsController extends BaseController
 		return redirect()->to('ds/detail/' . $ds['id_ds'])->with('success', 'DS modifié avec succès');
 	}
 
-	/**
-	 * Valider un rattrapage pour un DS
-	 */
 	public function validerRattrapage($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
-		// TODO: Implémenter la validation de rattrapage
 		return redirect()->to('ds/detail/' . $id)->with('success', 'Rattrapage validé');
 	}
-
-	/**
-	 * Refuser un rattrapage pour un DS
-	 */
 	public function refuserRattrapage($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
-		if ($this->authController->isENS())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		if (! $id)
 		{
 			return redirect()->to('ds')->with('error', 'ID du DS non spécifié');
@@ -256,25 +178,6 @@ class DsController extends BaseController
 		}
 
 		return redirect()->to('ds')->with('success', 'Rattrapage refusé avec succès. État du DS mis à jour.');
-	}
-
-	/*-----------------------------------------------*/
-	/*                       AJAX                    */
-	/*-----------------------------------------------*/
-
-	public function getResourcesBySemester()
-	{
-		return $this->response->setJSON($this->dsService->ressourcesPourAjax($this->request->getGet('semester') ?? ''));
-	}
-
-	public function getTeachersByResource()
-	{
-		return $this->response->setJSON($this->dsService->enseignantsParRessource($this->request->getGet('resource') ?? ''));
-	}
-
-	public function getStudentsBySemester()
-	{
-		return $this->response->setJSON($this->dsService->etudiantsPourAjax($this->request->getGet('semester') ?? '', $this->request->getGet('keyword') ?? ''));
 	}
 
 	/*---------------------------------------------------*/
