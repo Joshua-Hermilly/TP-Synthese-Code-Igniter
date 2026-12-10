@@ -25,8 +25,6 @@ class ElevesService extends BaseService
 	/*----------------------------------*/
 	public function __construct()
 	{
-		parent::__construct();
-
 		$this->etudiantModel = new EtudiantModel();
 	}
 
