@@ -57,21 +57,14 @@ class ElevesService extends BaseService
 
 		foreach ($lignes as $index => $ligne)
 		{
-			if ($this->ligneVide($ligne))
-			{
-				continue;
-			}
+			if ($this->ligneVide($ligne)) continue;
 
 			$code   = $this->getCol($ligne, 'code'  ) ?? '';
 			$prenom = $this->getCol($ligne, 'prenom') ?? '';
 			$nom    = $this->getCol($ligne, 'nom'   ) ?? '';
-			$email  = $this->genererEmail($prenom, $nom);
+			$email  = trim($prenom) .  trim($nom) . '@univ-lehavre.fr';
 
-			if ($email !== null && (in_array($email, $emailsExistants, true) || mb_strlen($email) > 100))
-			{
-				$email = null;
-			}
-
+			if ($email !== '@univ-lehavre.fr') $email = null;
 			$donnees = [
 				'code_etudiant' => $code   !== '' ? $code   : null,
 				'prenom'        => $prenom !== '' ? $prenom : null,
@@ -172,13 +165,5 @@ class ElevesService extends BaseService
 		}
 
 		return 'erreur lors de l\'insertion en base';
-	}
-
-	private function genererEmail(string $prenom, string $nom): ?string
-	{
-		$local = iconv('UTF-8', 'ASCII//TRANSLIT', mb_strtolower($prenom . '.' . $nom)) ?: '';
-		$local = preg_replace('/[^a-z0-9._-]+/', '', $local) ?: '';
-
-		return trim($local, '.') === '' ? null : $local . '@univ-lehavre.fr';
 	}
 }
