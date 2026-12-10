@@ -129,15 +129,6 @@ class RattrapageController extends BaseController
 
 	public function confirmerAnnulation($id)
 	{
-		if ($this->authController->isConnected())
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS())
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
 		if (! $rattrapage)
 		{
