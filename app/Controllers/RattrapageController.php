@@ -23,11 +23,6 @@ class RattrapageController extends BaseController
 
 	public function index()
 	{
-		if (! session()->get('connected')) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-
 		$this->service->majEtats();
 
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
