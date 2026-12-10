@@ -20,19 +20,14 @@ class ElevesController extends BaseController
 	public function index()
 	{
 		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
-		$filters = [
-			'keyword'    => $this->request->getGet('keyword'   ) ?? '',
-			'resource'   => $this->request->getGet('resource'  ) ?? '',
-			'semester'   => $this->request->getGet('semester'  ) ?? '',
-			'teacher'    => $this->request->getGet('teacher'   ) ?? '',
-			'date_debut' => $this->request->getGet('date_debut') ?? '',
-			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '',
-		];
+		$nom     = ucfirst(strtolower( $this->request->getGet('keyword') )) ?? '';
+		$filters = ['keyword' => $nom];
 
 		$data = [
-			'rattrapagesList' => $this->service->getPagines($perPage, $filters),
-			'pager'           => $this->service->getPager(),
-			'filters'         => $filters,
+			'etudiants' => $this->service->getPagines($perPage, $filters),
+			'pager'     => $this->service->getPager(),
+			'filters'   => $filters,
+			'resultat'  => session()->getFlashdata('resultat'),
 		];
 		return view('eleves/index', $data);
 	}

@@ -9,7 +9,7 @@ MySGRDS | Élèves
 <?= $this->endSection() ?>
 
 <?= $this->section('styles') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/eleves.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/ds-index.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -78,7 +78,70 @@ MySGRDS | Élèves
             <?php endif; ?>
         </div>
     <?php endif; ?>
+    <div class="ds-index-container">
+        <!-- Section Filtres -->
+        <div class="filters-section">
+            <?= form_open('eleves', ['method' => 'get', 'class' => 'filters-form']) ?>
 
+            <div class="filters-row">
+                <div class="search-box">
+                    <input type="text" name="keyword" placeholder="Rechercher (nom, prénom, classe)" value="<?= esc($filters['keyword'] ?? '') ?>">
+                </div>
+
+                <div class="filter-buttons">
+                    <a href="<?= site_url('eleves') ?>" class="btn-filter btn-reset">Retirer les filtres</a>
+                    <button type="submit" class="btn-filter btn-search">Rechercher</button>
+                </div>
+            </div>
+
+            <?= form_close() ?>
+        </div>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="ds-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Email</th>
+                        <th>Classe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (! empty($etudiants)): ?>
+                        <?php foreach ($etudiants as $etudiant): ?>
+                            <tr>
+                                <td><?= esc($etudiant['code_etudiant']) ?></td>
+                                <td><?= esc(strtoupper($etudiant['nom'])) ?></td>
+                                <td><?= esc(ucfirst($etudiant['prenom'])) ?></td>
+                                <td><?= esc($etudiant['email'] ?? '') ?></td>
+                                <td><?= esc($etudiant['classe'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php for ($i = count($etudiants); $i < 10; $i++): ?>
+                            <tr class="empty-row">
+                                <?php for ($j = 0; $j < 5; $j++): ?>
+                                    <td></td>
+                                <?php endfor; ?>
+                            </tr>
+                        <?php endfor; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="5" class="no-data">Aucun élève trouvé</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <?= $pager->links('default', 'default_full') ?>
+        </div>
+    </div>
 </div>
 
 <?= $this->endSection(); ?>
