@@ -9,10 +9,10 @@ class Notifier
         $message = '<p>Bonjour ' . esc($prenom) . ',</p>'
             . '<p>Un nouveau DS a été ajouté avec succès.</p>'
             . '<p><b>Détails de l\'examen :</b><br>'
-            . 'Date : ' . esc($ds['date_ds']) . '<br>'
-            . 'Ressource : ' . esc($ds['ressource_code']) . '<br>'
-            . 'Type : ' . esc($ds['type_exam']) . '<br>'
-            . 'Durée : ' . esc($ds['duree_minutes']) . ' minutes</p>'
+            . 'Date      : ' . esc($ds['date_ds'               ]) . '<br>'
+            . 'Ressource : ' . esc($ds['ressource_code'        ]) . '<br>'
+            . 'Type      : ' . esc($ds['type_exam'             ]) . '<br>'
+            . 'Durée     : ' . esc($ds['duree_minutes'         ]) . ' minutes</p>'
             . '<p><a href="' . base_url('ds/detail/' . $ds['id']) . '">Voir le DS</a></p>'
             . $this->listeAbsents($absents)
             . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
@@ -25,8 +25,8 @@ class Notifier
         $message = '<p>Bonjour ' . esc($nom) . ',</p>'
             . '<p>Le DS prévu le ' . esc($ancienDs['date_ds']) . ' a été modifié.</p>'
             . '<p><b>Nouveaux détails de l\'examen :</b><br>'
-            . 'Date : ' . esc($nouveauDs['date_ds']) . '<br>'
-            . 'Type : ' . esc($nouveauDs['type_exam']) . '<br>'
+            . 'Date  : ' . esc($nouveauDs['date_ds'      ]) . '<br>'
+            . 'Type  : ' . esc($nouveauDs['type_exam'    ]) . '<br>'
             . 'Durée : ' . esc($nouveauDs['duree_minutes']) . ' minutes</p>'
             . '<p><a href="' . base_url('ds/detail/' . $nouveauDs['id']) . '">Voir le DS</a></p>'
             . $this->listeAbsents($absents)
@@ -40,11 +40,11 @@ class Notifier
         $message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
             . '<p>Un rattrapage a été programmé pour le DS initialement prévu le ' . esc($ds['date_ds']) . '.</p>'
             . '<p><b>Détails du rattrapage :</b><br>'
-            . 'Date : ' . esc($rattrapage['date']) . '<br>'
+            . 'Date  : ' . esc($rattrapage['date' ]) . '<br>'
             . 'Heure : ' . esc($rattrapage['heure']) . '<br>'
             . 'Durée : ' . esc($rattrapage['duree']) . '<br>'
             . 'Salle : ' . esc($rattrapage['salle']) . '<br>'
-            . 'Type : ' . esc($rattrapage['type']) . '</p>'
+            . 'Type  : ' . esc($rattrapage['type' ]) . '</p>'
             . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
             . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
 
@@ -67,11 +67,11 @@ class Notifier
             . '<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>'
             . '<p><b>Détails du rattrapage :</b><br>'
             . 'Ressource : ' . esc($rattrapage['ressource']) . '<br>'
-            . 'Date : ' . esc($rattrapage['date']) . '<br>'
+            . 'Date  : ' . esc($rattrapage['date']) . '<br>'
             . 'Heure : ' . esc($rattrapage['heure']) . '<br>'
             . 'Durée : ' . esc($rattrapage['duree']) . '<br>'
             . 'Salle : ' . esc($rattrapage['salle']) . '<br>'
-            . 'Type : ' . esc($rattrapage['type']) . '</p>'
+            . 'Type  : ' . esc($rattrapage['type']) . '</p>'
             . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
             . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
 
@@ -87,6 +87,17 @@ class Notifier
             . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message.</p>';
 
         return $this->envoyer($utilisateur['email'], 'Réinitialisation de votre mot de passe', $message);
+    }
+
+    public function notifierInvitation(array $enseignant, string $lien, int $dureeHeures): bool
+    {
+        $message = '<p>Bonjour ' . esc($enseignant['prenom']) . ' ' . esc($enseignant['nom']) . ',</p>'
+            . '<p>Un compte a été créé pour vous (identifiant : ' . esc($enseignant['username']) . ').<br>'
+            . 'Cliquez sur le lien ci-dessous pour définir votre mot de passe (valable ' . $dureeHeures . ' heures) :</p>'
+            . '<p><a href="' . esc($lien, 'attr') . '">Définir mon mot de passe</a></p>'
+            . '<p>Cordialement,<br>L\'équipe MySGRDS.</p>';
+
+        return $this->envoyer($enseignant['email'], 'Création de votre compte', $message);
     }
 
     private function listeAbsents(array $absents): string
