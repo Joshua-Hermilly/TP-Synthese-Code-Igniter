@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use PhpOffice\PhpSpreadsheet\Reader\Exception as ExceptionLecture;
 use App\Models\EtudiantModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
-use PhpOffice\PhpSpreadsheet\IOFactory;
+use CodeIgniter\Files\File;
+use SplFileObject;
 
 class ElevesService extends BaseService
 {
@@ -13,6 +13,7 @@ class ElevesService extends BaseService
 	/* ATTRIBUT                         */
 	/*----------------------------------*/
 	private EtudiantModel $etudiantModel;
+	private const SEPARATEUR     = ';';
 	private const CLEES_COLONNES =
 	[
 		'code'   => 0,
@@ -43,8 +44,11 @@ class ElevesService extends BaseService
 			return $resultat;
 		}
 
-		$donnees           = array_slice($lignes['donnees'], 1, null, true);
-		$resultat['total'] = count(array_filter($donnees, fn ($ligne) => ! $this->ligneVide($ligne)));
+		$donnees = array_slice($lignes['donnees'], 1, null, true);
+		foreach ($donnees as $ligne)
+		{
+			if (! $this->ligneVide($ligne)) $resultat['total']++;
+		}
 
 		return $this->importerLignes($donnees, $resultat);
 	}
@@ -99,27 +103,36 @@ class ElevesService extends BaseService
 	/*----------------------------------*/
 	private function lireCSV(string $chemin): array
 	{
-		try
-		{
-			$spreadsheet = IOFactory::load($chemin);
-		}
-		catch (ExceptionLecture)
+		$fichier = new File($chemin);
+		if (! $fichier->isFile() || ! $fichier->isReadable())
 		{
 			return ['erreur' => 'Le fichier est introuvable ou illisible.', 'donnees' => []];
 		}
 
-		$donnees = $spreadsheet->getActiveSheet()->toArray(false, true);
-		if (array_filter($donnees, fn ($ligne) => ! $this->ligneVide($ligne)) === [])
+		$csv = $fichier->openFile('r');
+		$csv->setFlags(SplFileObject::READ_CSV);
+		$csv->setCsvControl(self::SEPARATEUR, '"', '');
+
+		$donnees = [];
+		foreach ($csv as $ligne)
 		{
-			return ['erreur' => 'Le fichier est vide.', 'donnees' => []];
+			$donnees[] = $ligne;
 		}
 
-		return ['erreur' => null, 'donnees' => $donnees];
+		foreach ($donnees as $ligne)
+		{
+			if (! $this->ligneVide($ligne))
+			{
+				return ['erreur' => null, 'donnees' => $donnees];
+			}
+		}
+
+		return ['erreur' => 'Le fichier est vide.', 'donnees' => []];
 	}
 
 	private function ligneVide(array $champs): bool
 	{
-		return ! array_filter($champs, static fn ($champ) => trim((string) $champ) !== '');
+		return trim(implode('', $champs)) === '';
 	}
 
 	private function getCol(array $ligne, string $cle): ?string
