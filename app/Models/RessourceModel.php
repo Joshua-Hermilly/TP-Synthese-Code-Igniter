@@ -21,7 +21,8 @@ class RessourceModel extends Model
 	/*----------------------------------*/
 	public function getPagines(int $parPage, array $filtres = []): array
 	{
-		return $this->select('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre')
+		return $this->select('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre, s.code')
+		            ->join ('semestre s', 's.id_semestre = ressource.id_semestre')
 					->appliquerFiltres($filtres)
 					->paginate($parPage, 'default');
 	}

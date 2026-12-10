@@ -32,14 +32,14 @@ class RessourcesController extends BaseController
 
 		$data = [
 			'ressources' => $this->service->getPagines($perPage, $filters),
-			'pager'     => $this->service->getPager(),
-			'filters'   => $filters,
-			'resultat'  => session()->getFlashdata('resultat'),
-			'succes'    => session()->getFlashdata('success'),
-			'semestres' => $this->service->getSemestres(),
+			'pager'      => $this->service->getPager(),
+			'filters'    => $filters,
+			'resultat'   => session()->getFlashdata('resultat'),
+			'succes'     => session()->getFlashdata('success'),
+			'semestres'  => $this->service->getSemestres(),
 		];
 
-		return view('eleves/index', array_merge($data, $this->service->getSelects()));
+		return view('ressources/index', $data);
 	}
 
 	/*----------------------------------*/
@@ -62,7 +62,7 @@ class RessourcesController extends BaseController
 			return redirect()->back()->withInput()->with('error', $raison);
 		}
 
-		return redirect()->to(site_url('eleves'))->with('success', 'Élève ajouté.');
+		return redirect()->to(site_url('ressources'))->with('success', 'Élève ajouté.');
 	}
 
 	/*----------------------------------*/
@@ -70,14 +70,14 @@ class RessourcesController extends BaseController
 	/*----------------------------------*/
 	public function modifier(string $code)
 	{
-		$etudiant = $this->service->getEtudiant($code);
-		if ($etudiant === null)
+		$ressource = $this->service->getRessource($code);
+		if ($ressource === null)
 		{
-			return redirect()->to(site_url('eleves'))->with('error', 'L\'élève n\'existe pas.');
+			return redirect()->to(site_url('ressources'))->with('error', 'L\'élève n\'existe pas.');
 		}
 
-		return view('eleves/modifier', [
-			'etudiant'  => $etudiant,
+		return view('ressources/modifier', [
+			'ressources'  => $ressource,
 			'semestres' => $this->service->getSemestres(),
 		]);
 	}
