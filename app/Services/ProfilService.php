@@ -6,7 +6,6 @@ use App\Models\EnseignantModel;
 use App\Models\RessourceModel;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\I18n\Time;
-use Config\Services;
 
 class ProfilService
 {
@@ -104,30 +103,11 @@ class ProfilService
 	/*----------------------------------*/
 	public function envoyerInvitation(array $infos, string $jeton): bool
 	{
-		$lien = site_url('reinitialiser/' . $jeton);
-
-		$message = 'Bonjour ' . esc($infos['prenom']) . ' ' . esc($infos['nom']) . ',<br><br>'
-		         . 'Un compte a été créé pour vous (identifiant : ' . esc($infos['username']) . ').<br>'
-		         . 'Cliquez sur le lien ci-dessous pour définir votre mot de passe '
-		         . '(valable ' . self::DUREE_INVITATION_H . ' heures) :<br><br>'
-		         . '<a href="' . $lien . '">Définir mon mot de passe</a>';
-
-		return $this->envoyerMail($infos['email'], 'Création de votre compte', $message);
-	}
-
-	private function envoyerMail(string $destinataire, string $sujet, string $message): bool
-	{
-		$email = Services::email();
-		$email->setTo($destinataire);
-		$email->setSubject($sujet);
-		$email->setMessage($message);
-
-		if ($email->send()) return true;
-
-		log_message('error', 'Échec de l\'envoi d\'un e-mail : {errors}',
-		            ['errors' => $email->printDebugger(['headers'])]);
-
-		return false;
+		return service('notifier')->notifierInvitation(
+			$infos,
+			site_url('reinitialiser/' . $jeton),
+			self::DUREE_INVITATION_H
+		);
 	}
 
 	/*----------------------------------*/
