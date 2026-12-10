@@ -10,9 +10,7 @@ class ConnexionFilter implements FilterInterface
 {
 	public function before(RequestInterface $request, $arguments = null)
 	{
-		$session = session();
-
-		if (!$session->get('connected'))
+		if (!session()->get('connected'))
 		{
 			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
 		}

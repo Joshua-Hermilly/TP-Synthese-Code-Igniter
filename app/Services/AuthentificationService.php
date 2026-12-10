@@ -38,10 +38,10 @@ class AuthentificationService
 
 	public function majTokenRemember(string $code, ?string $token, ?int $expiration): bool
 	{
-		return $this->enseignantModel->modifier($code,
-			['remember_token' => hash('sha256', $token),
-				'remember_expires_at' => gmdate('Y-m-d H:i:s', $expiration),
-			]);
+		return $this->enseignantModel->modifier($code,[
+			'remember_token' => hash('sha256', $token),
+			'remember_expires_at' => gmdate('Y-m-d H:i:s', $expiration),
+		]);
 	}
 
 	public function majTokenReset(string $code, ?string $token, ?int $expiration): bool

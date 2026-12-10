@@ -27,8 +27,9 @@ class ProfilController extends BaseController
 
 	public function mettreAJour()
 	{
-		$code  = session()->get('code');
-		$photo = $this->request->getFile('photo');
+		$session = session();
+		$code    = $session->get('code');
+		$photo   = $this->request->getFile('photo');
 
 		$rules = [
 			'nom'    => 'required|max_length[100]',
@@ -59,13 +60,13 @@ class ProfilController extends BaseController
 
 		$cheminPhoto = $this->profilService->modifierInfos($code, $infos, $photo);
 
-		session()->set([
+		$session->set([
 			'nom'    => $infos['nom'   ],
 			'prenom' => $infos['prenom'],
 			'email'  => $infos['email' ],
 		]);
 
-		if ($cheminPhoto !== null) session()->set('photo', $cheminPhoto);
+		if ($cheminPhoto !== null) $session->set('photo', $cheminPhoto);
 
 		return redirect()->to(site_url('profil'))
 		                 ->with('message', 'Votre profil a été mis à jour avec succès.');
@@ -73,7 +74,6 @@ class ProfilController extends BaseController
 
 	public function modifierMotDePasse()
 	{
-
 		return view('profil/modifier_mdp');
 	}
 
@@ -192,11 +192,12 @@ class ProfilController extends BaseController
 	/*----------------------------------*/
 	private function donneesProfil(): array
 	{
+		$session = session();
 		return [
-			'user'       => $this->profilService->getEnseignant(session()->get('code')),
-			'validation' => session()->getFlashdata('validation'),
-			'error'      => session()->getFlashdata('error'),
-			'message'    => session()->getFlashdata('message'),
+			'user'       => $this->profilService->getEnseignant($session->get('code')),
+			'validation' => $session->getFlashdata('validation'),
+			'error'      => $session->getFlashdata('error'),
+			'message'    => $session->getFlashdata('message'),
 		];
 	}
 }

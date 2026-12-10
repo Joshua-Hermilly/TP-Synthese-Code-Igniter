@@ -10,8 +10,7 @@ class EnseignantFilter implements FilterInterface
 {
 	public function before(RequestInterface $request, $arguments = null)
 	{
-		$session = session();
-		$role    = $session->get('fonction');
+		$role    = session()->get('fonction');
 
 		if ($role !== 'ENS')
 		{

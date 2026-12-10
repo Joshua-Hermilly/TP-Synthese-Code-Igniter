@@ -9,17 +9,16 @@ use App\Services\RattrapageService;
 class RattrapageController extends BaseController
 {
 	protected RattrapageService $service;
-	protected AuthController $authController;
 
 	public function __construct()
 	{
 		helper(['form']);
+		$session = session();
 
 		$this->service = new RattrapageService();
-		$this->authController = new AuthController();
 
 		$enseignantModel = new EnseignantModel();
-		session()->set('role', $enseignantModel->getFonction(session()->get('code') ?? ''));
+		$session->set('role', $enseignantModel->getFonction($session->get('code') ?? ''));
 	}
 
 	public function index()

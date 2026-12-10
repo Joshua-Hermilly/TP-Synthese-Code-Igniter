@@ -12,10 +12,11 @@ class DsController extends BaseController
 	public function __construct()
 	{
 		helper(['form']);
+		$session = session();
 
 		$this->dsService      = new DsServices();
 
-		session()->set('role', $this->dsService->fonctionEnseignant(session()->get('code') ?? ''));
+		$session->set('role', $this->dsService->fonctionEnseignant($session->get('code') ?? ''));
 	}
 
 	/**
@@ -32,8 +33,7 @@ class DsController extends BaseController
 			'semester'   => $this->request->getGet('semester'  ) ?? '',
 			'teacher'    => $this->request->getGet('teacher'   ) ?? '',
 			'date_debut' => $this->request->getGet('date_debut') ?? '',
-			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '',
-		];
+			'date_fin'   => $this->request->getGet('date_fin'  ) ?? '', ];
 
 		$data = [
 			'dsList'  => $this->dsService->getPagines($perPage, $filters),
