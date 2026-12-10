@@ -19,6 +19,13 @@ class RessourceModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
+	public function getPagines(int $parPage, array $filtres = []): array
+	{
+		return $this->select('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre')
+					->appliquerFiltres($filtres)
+					->paginate($parPage, 'default');
+	}
+
 	public function getParSemestre(string $codeSemestre): array
 	{
 		return $this->select ('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre')
@@ -72,8 +79,40 @@ class RessourceModel extends Model
 	}
 
 	/*----------------------------------*/
+	/* SET                              */
+	/*----------------------------------*/
+	public function ajouter(array $donnees): bool
+	{
+		return (bool) $this->insert($donnees, false);
+	}
+
+	public function modifier(string $code, array $donnees): bool
+	{
+		return $this->update($code, $donnees);
+	}
+
+	public function supprimer(string $code): bool
+	{
+		return (bool) $this->delete($code);
+	}
+
+	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
+	private function appliquerFiltres(array $filtres): static
+	{
+		if (! empty($filtres['keyword']))
+		{
+			$this->groupStart()
+				   ->like  ('ressource.code_ressource', $filtres['keyword'], 'both', null, true)
+				   ->orLike('ressource.id_semestre'   , $filtres['keyword'], 'both', null, true)
+				   ->orLike('ressource.nom_ressource' , $filtres['keyword'], 'both', null, true)
+				 ->groupEnd();
+		}
+
+		return $this;
+	}
+
 	private function joinSemestre(string $codeSemestre): static
 	{
 		return $this->join ('semestre s', 's.id_semestre = ressource.id_semestre')
