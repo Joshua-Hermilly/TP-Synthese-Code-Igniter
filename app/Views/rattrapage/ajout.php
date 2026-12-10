@@ -19,9 +19,6 @@ MySGRDS | Ajouter Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-ajout-container">
-    <?php echo form_open(current_url(), ['method' => 'get', 'id' => 'form-recherche']); ?>
-    <?php echo form_close(); ?>
-
     <?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
     
     <div class="ds-ajout-layout">
@@ -124,12 +121,12 @@ MySGRDS | Ajouter Rattrapage
                 <input
                     type="text"
                     name="keyword"
-                    form="form-recherche"
                     placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword ?? '') ?>"
                 >
-                <button type="submit" form="form-recherche" class="btn-recherche">Rechercher</button>
+                <?php // La recherche passe par le formulaire principal : le contrôleur mémorise d'abord les cases cochées ?>
+                <button type="submit" name="rechercher" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -148,10 +145,8 @@ MySGRDS | Ajouter Rattrapage
                         <?php if (!empty($students)): ?>
 
                             <?php 
-                            $oldJustify = $old_justify ?? [];
                             foreach ($students as $student): 
                                 $sid = esc($student['id']);
-                                $checked = isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
                             ?>
                             <tr>
                                 <td><?= esc($student['id']) ?></td>
@@ -160,8 +155,8 @@ MySGRDS | Ajouter Rattrapage
                                 <td><?= esc($student['classe']) ?></td>
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
-                                    <?php echo form_hidden("justify[{$sid}]", 'off'); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', $checked); ?>
+                                    <?php echo form_hidden('affiches[]', $student['id']); ?>
+                                    <?php echo form_checkbox("justify[{$sid}]", 'on', isset($selection[$student['id']])); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

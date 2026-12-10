@@ -30,9 +30,7 @@
                             <?php elseif ($colonne === 'actions'): ?>
                                 <td>
                                     <a href="<?= site_url('eleves/modifier/' . $etudiant['id']) ?>">Modifier</a>
-                                    <?= form_open('eleves/supprimer/' . $etudiant['id'], ['style' => 'display: inline;', 'onsubmit' => 'return confirm("Supprimer cet élève et ses absences ?");']) ?>
-                                        <button type="submit">Supprimer</button>
-                                    <?= form_close() ?>
+                                    <a href="<?= site_url('eleves/supprimer/' . $etudiant['id']) ?>">Supprimer</a>
                                 </td>
                             <?php endif; ?>
                         <?php endforeach; ?>

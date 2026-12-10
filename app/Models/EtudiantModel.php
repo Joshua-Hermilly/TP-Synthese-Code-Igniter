@@ -28,7 +28,7 @@ class EtudiantModel extends Model
 					->paginate($parPage, 'default');
 	}
 
-	public function getAbsentsAvecConvocation(int $idDs, int $parPage, ?string $motCle = null): array
+	public function getAbsentsAvecConvocation(int $idDs, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
 					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
@@ -164,6 +164,20 @@ class EtudiantModel extends Model
 	public function modifier(string $code, array $donnees): bool
 	{
 		return $this->update($code, $donnees);
+	}
+
+	/* Ce qui sera supprimé en cascade avec l'élève */
+	public function compterDependances(string $code): array
+	{
+		return [
+			'absences'     => $this->db->table('absence')
+								   ->where('code_etudiant', $code)
+								   ->countAllResults(),
+			'convocations' => $this->db->table('absence')
+								   ->where('code_etudiant', $code)
+								   ->where('id_rattrapage IS NOT NULL')
+								   ->countAllResults(),
+		];
 	}
 
 	public function supprimer(string $code): bool

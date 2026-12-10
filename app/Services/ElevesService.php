@@ -56,6 +56,11 @@ class ElevesService extends BaseService
 	{
 		return $this->etudiantModel->find($code);
 	}
+
+	public function getDependances(string $code): array
+	{
+		return $this->etudiantModel->compterDependances($code);
+	}
 	
 	/*----------------------------------*/
 	/* SET                              */
@@ -106,7 +111,7 @@ class ElevesService extends BaseService
 			$prenom   = $this->getCol($ligne, 'prenom'  ) ?? '';
 			$nom      = $this->getCol($ligne, 'nom'     ) ?? '';
 			$semestre = $this->getCol($ligne, 'semestre') ?? '';
-			$email    = trim($prenom) .  trim($nom) . '@etu.univ-lehavre.fr';
+			$email    = strtolower(trim($prenom)) . '.' . strtolower(trim($nom)) . '@etu.univ-lehavre.fr';
 
 			if ($email === '@etu.univ-lehavre.fr') $email = null;
 			$donnees = [

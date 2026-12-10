@@ -104,6 +104,20 @@ class ElevesController extends BaseController
 	/*----------------------------------*/
 	/* SUPPRESSION                      */
 	/*----------------------------------*/
+	public function confirmerSuppression(string $code)
+	{
+		$etudiant = $this->service->getEtudiant($code);
+		if ($etudiant === null)
+		{
+			return redirect()->to(site_url('eleves'))->with('error', 'L\'élève n\'existe pas.');
+		}
+
+		return view('eleves/supprimer', [
+			'etudiant'    => $etudiant,
+			'dependances' => $this->service->getDependances($code),
+		]);
+	}
+
 	public function supprimer(string $code)
 	{
 		if ($this->service->getEtudiant($code) === null)
