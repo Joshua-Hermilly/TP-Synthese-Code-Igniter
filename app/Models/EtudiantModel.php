@@ -20,6 +20,11 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
+	public function getByCode(string $code) : array
+	{
+		return $this->select('*')->where('code_etudiant', $code)->first();
+	}
+	
 	public function getPagines(int $parPage, array $filtres = []): array
 	{
 		return $this->avecIdentite()
@@ -159,6 +164,16 @@ class EtudiantModel extends Model
 	public function ajouter(array $donnees): bool
 	{
 		return (bool) $this->insert($donnees, false);
+	}
+
+	public function modifier(array $etudiant): bool
+	{
+		return $this->update($etudiant['code'], $etudiant);
+	}
+
+	public function supprimer(array $etudiant): bool
+	{
+		return $this->delete($etudiant['code']);
 	}
 
 	/*----------------------------------*/
