@@ -49,8 +49,4 @@ class SemestreModel extends Model
 		return $semestre ? (int) $semestre['id_semestre'] : null;
 	}
 
-	public function getPourSelectParId(): array
-	{
-		return array_column($this->orderBy('code', 'ASC')->findAll(), 'code', 'id_semestre');
-	}
 }

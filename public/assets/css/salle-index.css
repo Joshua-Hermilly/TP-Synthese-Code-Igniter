@@ -1,0 +1,3 @@
+.action-discrete          { font-size: .85rem; opacity: .7; }
+.action-discrete:hover    { opacity: 1; color: #0d6efd !important; }
+.action-supprimer:hover   { color: #dc3545 !important; }
