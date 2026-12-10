@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Services\ElevesService;
 use App\Services\RessourcesServices;
 
 class RessourcesController extends BaseController
@@ -23,7 +22,7 @@ class RessourcesController extends BaseController
 	}
 
 	/*----------------------------------*/
-	/* GET                              */
+	/* LISTE                            */
 	/*----------------------------------*/
 	public function index()
 	{
@@ -34,7 +33,6 @@ class RessourcesController extends BaseController
 			'ressources' => $this->service->getPagines($perPage, $filters),
 			'pager'      => $this->service->getPager(),
 			'filters'    => $filters,
-			'resultat'   => session()->getFlashdata('resultat'),
 			'succes'     => session()->getFlashdata('success'),
 			'semestres'  => $this->service->getSemestres(),
 		];
@@ -43,7 +41,7 @@ class RessourcesController extends BaseController
 	}
 
 	/*----------------------------------*/
-	/* POST                             */
+	/* AJOUT                            */
 	/*----------------------------------*/
 	public function ajouter()
 	{
@@ -55,29 +53,29 @@ class RessourcesController extends BaseController
 		$raison = $this->service->inserer($this->donneesFormulaire($this->request->getPost('code')));
 		if ($raison === 'doublon')
 		{
-			return redirect()->back()->withInput()->with('error', 'Un élève avec cet identifiant existe déjà.');
+			return redirect()->back()->withInput()->with('error', 'Une ressource avec ce code existe déjà.');
 		}
 		if ($raison !== null)
 		{
 			return redirect()->back()->withInput()->with('error', $raison);
 		}
 
-		return redirect()->to(site_url('ressources'))->with('success', 'Élève ajouté.');
+		return redirect()->to(site_url('ressources'))->with('success', 'Ressource ajoutée.');
 	}
 
 	/*----------------------------------*/
-	/* PATCH                            */
+	/* MODIFICATION                     */
 	/*----------------------------------*/
 	public function modifier(string $code)
 	{
 		$ressource = $this->service->getRessource($code);
 		if ($ressource === null)
 		{
-			return redirect()->to(site_url('ressources'))->with('error', 'L\'élève n\'existe pas.');
+			return redirect()->to(site_url('ressources'))->with('error', 'La ressource n\'existe pas.');
 		}
 
 		return view('ressources/modifier', [
-			'ressources'  => $ressource,
+			'ressource' => $ressource,
 			'semestres' => $this->service->getSemestres(),
 		]);
 	}
@@ -86,7 +84,7 @@ class RessourcesController extends BaseController
 	{
 		if ($this->service->getRessource($code) === null)
 		{
-			return redirect()->to(site_url('ressource'))->with('error', 'La ressource n\'existe pas.');
+			return redirect()->to(site_url('ressources'))->with('error', 'La ressource n\'existe pas.');
 		}
 
 		if (! $this->validate($this->regles(false)))
@@ -99,15 +97,29 @@ class RessourcesController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'La modification a échoué.');
 		}
 
-		return redirect()->to(site_url('ressource'))->with('success', 'Ressource modifié.');
+		return redirect()->to(site_url('ressources'))->with('success', 'Ressource modifiée.');
 	}
 
 	/*----------------------------------*/
-	/* DELETE                            */
-	/*----------------------------------*/	
+	/* SUPPRESSION                      */
+	/*----------------------------------*/
+	public function confirmerSuppression(string $code)
+	{
+		$ressource = $this->service->getRessource($code);
+		if ($ressource === null)
+		{
+			return redirect()->to(site_url('ressources'))->with('error', 'La ressource n\'existe pas.');
+		}
+
+		return view('ressources/supprimer', [
+			'ressource'   => $ressource,
+			'dependances' => $this->service->getDependances($code),
+		]);
+	}
+
 	public function supprimer(string $code)
 	{
-		if ($this->service->getEtudiant($code) === null)
+		if ($this->service->getRessource($code) === null)
 		{
 			return redirect()->to(site_url('ressources'))->with('error', 'La ressource n\'existe pas.');
 		}
@@ -117,7 +129,7 @@ class RessourcesController extends BaseController
 			return redirect()->to(site_url('ressources'))->with('error', 'La suppression a échoué.');
 		}
 
-		return redirect()->to(site_url('ressources'))->with('success', 'Ressource supprimé.');
+		return redirect()->to(site_url('ressources'))->with('success', 'Ressource supprimée.');
 	}
 
 	/*----------------------------------*/
@@ -126,13 +138,13 @@ class RessourcesController extends BaseController
 	private function regles(bool $avecCode): array
 	{
 		$regles = [
-			'id_semestre'    => 'required|is_not_unique[semestre.id_semestre]',
-			'nom_ressource'  => 'required|min_length[10]|max_length[100]',
+			'nom'      => 'required|max_length[100]',
+			'semestre' => 'required|is_not_unique[semestre.id_semestre]',
 		];
 
 		if ($avecCode)
 		{
-			$regles['code_ressource'] = 'required|min_length[10]|max_length[10]';
+			$regles['code'] = 'required|alpha_numeric_punct|max_length[10]';
 		}
 
 		return $regles;
@@ -142,8 +154,8 @@ class RessourcesController extends BaseController
 	{
 		return [
 			'code_ressource' => $code,
-			'id_semestre'    => $this->request->getPost('id_semestre'  ),
-			'nom_ressource'  => $this->request->getPost('nom_ressource'),
+			'nom_ressource'  => $this->request->getPost('nom'),
+			'id_semestre'    => (int) $this->request->getPost('semestre'),
 		];
 	}
 }

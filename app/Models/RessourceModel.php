@@ -21,9 +21,10 @@ class RessourceModel extends Model
 	/*----------------------------------*/
 	public function getPagines(int $parPage, array $filtres = []): array
 	{
-		return $this->select('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre, s.code')
-		            ->join ('semestre s', 's.id_semestre = ressource.id_semestre')
+		return $this->select  ('ressource.code_ressource, ressource.nom_ressource, ressource.id_semestre, s.code AS semestre_code')
+					->join    ('semestre s', 's.id_semestre = ressource.id_semestre', 'left')
 					->appliquerFiltres($filtres)
+					->orderBy ('ressource.code_ressource', 'ASC')
 					->paginate($parPage, 'default');
 	}
 
@@ -67,6 +68,27 @@ class RessourceModel extends Model
 		return array_column($this->select('code_ressource')->findAll(), 'code_ressource');
 	}
 
+	/* Ce qui sera supprimé en cascade avec la ressource */
+	public function compterDependances(string $codeRessource): array
+	{
+		return [
+			'ds'          => $this->db->table('ds')
+									  ->where('code_ressource', $codeRessource)
+									  ->countAllResults(),
+			'absences'    => $this->db->table('absence a')
+									  ->join ('ds', 'ds.id_ds = a.id_ds')
+									  ->where('ds.code_ressource', $codeRessource)
+									  ->countAllResults(),
+			'rattrapages' => $this->db->table('rattrapage r')
+									  ->join ('ds', 'ds.id_ds = r.id_ds')
+									  ->where('ds.code_ressource', $codeRessource)
+									  ->countAllResults(),
+			'enseignants' => $this->db->table('enseignantRessource')
+									  ->where('code_ressource', $codeRessource)
+									  ->countAllResults(),
+		];
+	}
+
 	public function getNom(string $codeRessource): ?string
 	{
 		return $this->find($codeRessource)['nom_ressource'] ?? null;
@@ -106,8 +128,8 @@ class RessourceModel extends Model
 		{
 			$this->groupStart()
 				   ->like  ('ressource.code_ressource', $filtres['keyword'], 'both', null, true)
-				   ->orLike('ressource.id_semestre'   , $filtres['keyword'], 'both', null, true)
 				   ->orLike('ressource.nom_ressource' , $filtres['keyword'], 'both', null, true)
+				   ->orLike('s.code'                  , $filtres['keyword'], 'both', null, true)
 				 ->groupEnd();
 		}
 
