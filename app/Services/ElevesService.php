@@ -2,24 +2,27 @@
 
 namespace App\Services;
 
+use PhpOffice\PhpSpreadsheet\Reader\Exception as ExceptionLecture;
 use App\Models\EtudiantModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Reader\Exception as ExceptionLecture;
 
 class ElevesService extends BaseService
 {
+	/*----------------------------------*/
+	/* ATTRIBUT                         */
+	/*----------------------------------*/
+	private EtudiantModel $etudiantModel;
 	private const CLEES_COLONNES =
 	[
 		'code'   => 0,
 		'prenom' => 1,
 		'nom'    => 2,
 	];
-
-	private const ENTETES = ['login', 'prenom', 'nom'];
-
-	private EtudiantModel $etudiantModel;
-
+	
+	/*----------------------------------*/
+	/* CONSTRUCTEUR                     */
+	/*----------------------------------*/
 	public function __construct()
 	{
 		parent::__construct();
