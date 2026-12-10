@@ -6,37 +6,30 @@ use App\Services\ProfilService;
 
 class ProfilController extends BaseController
 {
-	private Auth          $authController;
 	private ProfilService $profilService;
 
 	public function __construct()
 	{
 		helper(['form']);
 
-		$this->authController = new Auth();
 		$this->profilService  = new ProfilService();
 	}
 
 	public function afficher()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		return view('profil/profil', $this->donneesProfil());
 	}
 
 	public function modifier()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		return view('profil/modification', $this->donneesProfil());
 	}
 
 	public function mettreAJour()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
-		$code  = session()->get('code');
-		$photo = $this->request->getFile('photo');
+		$session = session();
+		$code    = $session->get('code');
+		$photo   = $this->request->getFile('photo');
 
 		$rules = [
 			'nom'    => 'required|max_length[100]',
@@ -67,13 +60,13 @@ class ProfilController extends BaseController
 
 		$cheminPhoto = $this->profilService->modifierInfos($code, $infos, $photo);
 
-		session()->set([
+		$session->set([
 			'nom'    => $infos['nom'   ],
 			'prenom' => $infos['prenom'],
 			'email'  => $infos['email' ],
 		]);
 
-		if ($cheminPhoto !== null) session()->set('photo', $cheminPhoto);
+		if ($cheminPhoto !== null) $session->set('photo', $cheminPhoto);
 
 		return redirect()->to(site_url('profil'))
 		                 ->with('message', 'Votre profil a été mis à jour avec succès.');
@@ -81,15 +74,11 @@ class ProfilController extends BaseController
 
 	public function modifierMotDePasse()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		return view('profil/modifier_mdp');
 	}
 
 	public function sauvegarderMotDePasse()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		$rules = [
 			'current_password' => 'required',
 			'new_password'     => 'required|min_length[8]',
@@ -127,15 +116,11 @@ class ProfilController extends BaseController
 
 	public function creerEnseignant()
 	{
-		if ($this->authController->isConnected() || $this->authController->isDE()) return redirect()->to(site_url('profil'));
-
 		return view('profil/creer_enseignant');
 	}
 
 	public function sauvegarderEnseignant()
 	{
-		if ($this->authController->isConnected() || $this->authController->isDE()) return redirect()->to(site_url('profil'));
-
 		$rules = [
 			'username' => 'required|min_length[3]|max_length[10]|is_unique[enseignant.code]',
 			'nom'      => 'required|min_length[2]|max_length[100]',
@@ -176,8 +161,6 @@ class ProfilController extends BaseController
 
 	public function gererRessources()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		return view('profil/gestion_ressources', [
 			'enseignantRessource' => $this->profilService->getCodesRessources(session()->get('code')),
 		]);
@@ -185,8 +168,6 @@ class ProfilController extends BaseController
 
 	public function mettreAJourRessources()
 	{
-		if ($this->authController->isConnected()) return $this->versConnexion();
-
 		$ressources = $this->request->getPost('resources') ?? [];
 
 		if (! $this->profilService->remplacerRessources(session()->get('code'), $ressources))
@@ -201,8 +182,6 @@ class ProfilController extends BaseController
 
 	public function getRessourcesParSemestre()
 	{
-		if ($this->authController->isConnected()) return $this->response->setStatusCode(401)->setJSON([]);
-
 		$semestre = $this->request->getGet('semester') ?? '';
 
 		return $this->response->setJSON($this->profilService->getRessourcesDuSemestre($semestre));
@@ -210,19 +189,15 @@ class ProfilController extends BaseController
 
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
-	/*----------------------------------*/	
-	private function versConnexion()
-	{
-		return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-	}
-
+	/*----------------------------------*/
 	private function donneesProfil(): array
 	{
+		$session = session();
 		return [
-			'user'       => $this->profilService->getEnseignant(session()->get('code')),
-			'validation' => session()->getFlashdata('validation'),
-			'error'      => session()->getFlashdata('error'),
-			'message'    => session()->getFlashdata('message'),
+			'user'       => $this->profilService->getEnseignant($session->get('code')),
+			'validation' => $session->getFlashdata('validation'),
+			'error'      => $session->getFlashdata('error'),
+			'message'    => $session->getFlashdata('message'),
 		];
 	}
 }

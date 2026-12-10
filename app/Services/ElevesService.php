@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EtudiantModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Files\File;
+use CodeIgniter\Pager\Pager;
 use SplFileObject;
 
 class ElevesService extends BaseService
