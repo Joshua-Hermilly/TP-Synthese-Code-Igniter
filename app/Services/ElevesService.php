@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\EtudiantModel;
+use App\Models\SemestreModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Files\File;
 use CodeIgniter\Pager\Pager;
@@ -17,9 +18,10 @@ class ElevesService extends BaseService
 	private const SEPARATEUR     = ';';
 	private const CLEES_COLONNES =
 	[
-		'code'   => 0,
-		'prenom' => 1,
-		'nom'    => 2,
+		'code'     => 0,
+		'prenom'   => 1,
+		'nom'      => 2,
+		'semestre' => 3,
 	];
 	
 	/*----------------------------------*/
@@ -27,6 +29,8 @@ class ElevesService extends BaseService
 	/*----------------------------------*/
 	public function __construct()
 	{
+		parent::__construct();
+
 		$this->etudiantModel = new EtudiantModel();
 	}
 
@@ -43,22 +47,27 @@ class ElevesService extends BaseService
 		return $this->etudiantModel->pager;
 	}
 
-	public function getEtudiant(string $code): array 
+	public function getSemestres(): array
 	{
-		return $this->etudiantModel->getByCode($code);
+		return model(SemestreModel::class)->getPourSelectParId();
+	}
+
+	public function getEtudiant(string $code): ?array
+	{
+		return $this->etudiantModel->find($code);
 	}
 	
 	/*----------------------------------*/
 	/* SET                              */
 	/*----------------------------------*/
-	public function modifier(array $etudiant) 
+	public function modifier(string $code, array $donnees): bool
 	{
-		return $this->etudiantModel->modifier($etudiant);
+		return $this->etudiantModel->modifier($code, $donnees);
 	}
 
-	public function supprimer(array $etudiant)
+	public function supprimer(string $code): bool
 	{
-		return $this->etudiantModel->supprimer($etudiant);
+		return $this->etudiantModel->supprimer($code);
 	}
 
 	/*----------------------------------*/
@@ -93,10 +102,11 @@ class ElevesService extends BaseService
 		{
 			if ($this->ligneVide($ligne)) continue;
 
-			$code   = $this->getCol($ligne, 'code'  ) ?? '';
-			$prenom = $this->getCol($ligne, 'prenom') ?? '';
-			$nom    = $this->getCol($ligne, 'nom'   ) ?? '';
-			$email  = trim($prenom) .  trim($nom) . '@univ-lehavre.fr';
+			$code     = $this->getCol($ligne, 'code'    ) ?? '';
+			$prenom   = $this->getCol($ligne, 'prenom'  ) ?? '';
+			$nom      = $this->getCol($ligne, 'nom'     ) ?? '';
+			$semestre = $this->getCol($ligne, 'semestre') ?? '';
+			$email    = trim($prenom) .  trim($nom) . '@univ-lehavre.fr';
 
 			if ($email === '@univ-lehavre.fr') $email = null;
 			$donnees = [
@@ -104,6 +114,7 @@ class ElevesService extends BaseService
 				'prenom'        => $prenom !== '' ? $prenom : null,
 				'nom'           => $nom    !== '' ? $nom    : null,
 				'email'         => $email,
+				'id_semestre'   => $semestre !== '' ? (int) $semestre : null,
 			];
 
 			$raison = $this->inserer($donnees);
@@ -194,6 +205,11 @@ class ElevesService extends BaseService
 		if (str_contains($message, 'duplicate key') && str_contains($message, 'pk_etudiant'))		
 		{
 			return 'doublon';
+		}
+
+		if (str_contains($message, 'id_semestre') && str_contains($message, 'foreign key'))
+		{
+			return 'semestre inconnu.';
 		}
 
 		if (preg_match('/null value in column "(\w+)"/', $message, $trouve))

@@ -20,11 +20,6 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
-	public function getByCode(string $code) : array
-	{
-		return $this->select('*')->where('code_etudiant', $code)->first();
-	}
-	
 	public function getPagines(int $parPage, array $filtres = []): array
 	{
 		return $this->avecIdentite()
@@ -166,14 +161,14 @@ class EtudiantModel extends Model
 		return (bool) $this->insert($donnees, false);
 	}
 
-	public function modifier(array $etudiant): bool
+	public function modifier(string $code, array $donnees): bool
 	{
-		return $this->update($etudiant['code'], $etudiant);
+		return $this->update($code, $donnees);
 	}
 
-	public function supprimer(array $etudiant): bool
+	public function supprimer(string $code): bool
 	{
-		return $this->delete($etudiant['code']);
+		return (bool) $this->delete($code);
 	}
 
 	/*----------------------------------*/
@@ -184,9 +179,9 @@ class EtudiantModel extends Model
 		if (! empty($filtres['keyword']))
 		{
 			$this->groupStart()
-				   ->like  ('etudiant.nom'   , $filtres['keyword'])
-				   ->orLike('etudiant.prenom', $filtres['keyword'])
-				   ->orLike('etudiant.classe', $filtres['keyword'])
+				   ->like  ('etudiant.nom'   , $filtres['keyword'], 'both', null, true)
+				   ->orLike('etudiant.prenom', $filtres['keyword'], 'both', null, true)
+				   ->orLike('etudiant.classe', $filtres['keyword'], 'both', null, true)
 				 ->groupEnd();
 		}
 

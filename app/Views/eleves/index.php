@@ -42,6 +42,37 @@ MySGRDS | Élèves
         <?= form_close() ?>
     </div>
 
+    <?php if (! empty($succes)): ?>
+        <p><?= esc($succes) ?></p>
+    <?php endif; ?>
+
+    <div>
+        <h2>Ajouter un élève</h2>
+
+        <?= form_open('eleves/ajouter') ?>
+
+        <div>
+            <?= form_label('Identifiant', 'code') ?>
+            <?= form_input('code', set_value('code'), 'id="code" maxlength="10" required') ?>
+
+            <?= form_label('Nom', 'nom') ?>
+            <?= form_input('nom', set_value('nom'), 'id="nom" maxlength="100" required') ?>
+
+            <?= form_label('Prénom', 'prenom') ?>
+            <?= form_input('prenom', set_value('prenom'), 'id="prenom" maxlength="100" required') ?>
+
+            <?= form_label('Email', 'email') ?>
+            <?= form_input(['type' => 'email', 'name' => 'email', 'id' => 'email', 'value' => set_value('email'), 'maxlength' => '100', 'required' => 'required']) ?>
+
+            <?= form_label('Semestre', 'semestre') ?>
+            <?= form_dropdown('semestre', ['' => 'Choisir'] + $semestres, set_value('semestre'), ['id' => 'semestre', 'required' => 'required']) ?>
+
+            <?= form_submit('ajouter', 'Ajouter') ?>
+        </div>
+
+        <?= form_close() ?>
+    </div>
+
     <?php if (! empty($resultat)): ?>
         <div>
             <div>
@@ -103,7 +134,7 @@ MySGRDS | Élèves
             <?= view('partials/tableau_etudiant', [
                 'etudiants' => $etudiants,
                 'pager'     => $pager,
-                'colonnes'  => ['email'],
+                'colonnes'  => ['email', 'actions'],
             ]) ?>
         </div>
     </div>
