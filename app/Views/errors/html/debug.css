@@ -1,4 +1,5 @@
-:root {
+:root 
+{
     --main-bg-color: #fff;
     --main-text-color: #555;
     --dark-text-color: #222;
@@ -8,7 +9,8 @@
     --dark-bg-color: #404040;
 }
 
-body {
+body
+{
     height: 100%;
     background: var(--main-bg-color);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
@@ -17,55 +19,78 @@ body {
     margin: 0;
     padding: 0;
 }
-h1 {
+
+h1 
+{
     font-weight: lighter;
     font-size: 3rem;
     color: var(--dark-text-color);
     margin: 0;
 }
-h1.headline {
+
+h1.headline 
+{
     margin-top: 20%;
     font-size: 5rem;
 }
-.text-center {
+
+.text-center 
+{
     text-align: center;
 }
-p.lead {
+
+p.lead 
+{
     font-size: 1.6rem;
 }
-.container {
+
+.container 
+{
     max-width: 75rem;
     margin: 0 auto;
     padding: 1rem;
 }
-.header {
+
+.header 
+{
     background: var(--light-bg-color);
     color: var(--dark-text-color);
     margin-top: 2.17rem;
 }
-.header .container {
+
+.header .container 
+{
     padding: 1rem;
 }
-.header h1 {
+
+.header h1 
+{
     font-size: 2.5rem;
     font-weight: 500;
 }
-.header p {
+
+.header p 
+{
     font-size: 1.2rem;
     margin: 0;
     line-height: 2.5;
 }
-.header a {
+
+.header a 
+{
     color: var(--brand-primary-color);
     margin-left: 2rem;
     display: none;
     text-decoration: none;
 }
-.header:hover a {
+
+.header:hover a 
+{
     display: inline;
 }
 
-.environment {
+.environment 
+{
     background: var(--brand-primary-color);
     color: var(--main-bg-color);
     text-align: center;
@@ -75,7 +100,8 @@ p.lead {
     position: fixed;
 }
 
-.source {
+.source 
+{
     background: #343434;
     color: var(--light-text-color);
     padding: 0.5em 1em;
@@ -85,33 +111,46 @@ p.lead {
     margin: 0;
     overflow-x: scroll;
 }
-.source span.line {
+
+.source span.line 
+{
     line-height: 1.4;
 }
-.source span.line .number {
+
+.source span.line .number 
+{
     color: #666;
 }
-.source .line .highlight {
+
+.source .line .highlight 
+{
     display: block;
     background: var(--dark-text-color);
     color: var(--light-text-color);
 }
-.source span.highlight .number {
+
+.source span.highlight .number 
+{
     color: #fff;
 }
 
-.tabs {
+.tabs
+{
     list-style: none;
     list-style-position: inside;
     margin: 0;
     padding: 0;
     margin-bottom: -1px;
 }
-.tabs li {
+
+.tabs li 
+{
     display: inline;
 }
+
 .tabs a:link,
-.tabs a:visited {
+.tabs a:visited 
+{
     padding: 0 1rem;
     line-height: 2.7;
     text-decoration: none;
@@ -123,26 +162,37 @@ p.lead {
     border-top-right-radius: 5px;
     display: inline-block;
 }
-.tabs a:hover {
+
+.tabs a:hover 
+{
     background: var(--light-bg-color);
     border-color: rgba(0,0,0,0.15);
 }
-.tabs a.active {
+
+.tabs a.active 
+{
     background: var(--main-bg-color);
     color: var(--main-text-color);
 }
-.tab-content {
+
+.tab-content 
+{
     background: var(--main-bg-color);
     border: 1px solid rgba(0,0,0,0.15);
 }
-.content {
+
+.content 
+{
     padding: 1rem;
 }
-.hide {
+
+.hide 
+{
     display: none;
 }
 
-.alert {
+.alert 
+{
     margin-top: 2rem;
     display: block;
     text-align: center;
@@ -153,42 +203,62 @@ p.lead {
     color: #31708f;
 }
 
-table {
+table 
+{
     width: 100%;
     overflow: hidden;
 }
-th {
+
+th 
+{
     text-align: left;
     border-bottom: 1px solid #e7e7e7;
     padding-bottom: 0.5rem;
 }
-td {
+
+td 
+{
     padding: 0.2rem 0.5rem 0.2rem 0;
 }
-tr:hover td {
+
+tr:hover td 
+{
     background: #f1f1f1;
 }
-td pre {
+
+td pre 
+{
     white-space: pre-wrap;
 }
 
-.trace a {
+.trace a 
+{
     color: inherit;
 }
-.trace table {
+
+.trace table 
+{
     width: auto;
 }
-.trace tr td:first-child {
+
+.trace tr td:first-child 
+{
     min-width: 5em;
     font-weight: bold;
 }
-.trace td {
+
+.trace td 
+{
     background: var(--light-bg-color);
     padding: 0 1rem;
 }
-.trace td pre {
+
+.trace td pre 
+{
     margin: 0;
 }
-.args {
+
+.args 
+{
     display: none;
 }
