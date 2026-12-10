@@ -19,56 +19,7 @@ MySGRDS | Rattrapage
 
 <div class="ds-index-container">
 
-    <div class="filters-section">
-        <?php echo form_open('rattrapage', ['method' => 'get', 'class' => 'filters-form']); ?>
-        
-        <div class="filters-row">
-            <div class="search-box">
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($filters['keyword'] ?? '') ?>">
-            </div>
-            
-            <div class="date-filters">
-                <label>Debut :</label>
-                <input type="date" name="date_debut" value="<?= esc($filters['date_debut'] ?? '') ?>">
-            </div>
-        </div>
-        
-        <div class="filters-row">
-            <div class="dropdown-filters">
-                <select name="resource" class="filter-select">
-                    <option value="">Ressource</option>
-                    <?php foreach ($resources as $code => $nom): ?>
-                        <option value="<?= esc($code) ?>" <?= ($filters['resource'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nom) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                
-                <select name="semester" class="filter-select">
-                    <option value="">Semestre</option>
-                    <?php foreach ($semesters as $code => $label): ?>
-                        <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-
-                <?= form_dropdown(
-                    'teacher',
-                    ['' => 'Enseignant'] + array_column($teachers, 'nom_complet', 'code'),
-                    $filters['teacher'] ?? '',
-                    ['class' => 'filter-select']
-                ) ?>
-                </div>
-            <div class="date-filters">
-                <label>Fin :</label>
-                <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">
-            </div>
-            
-            <div class="filter-buttons">
-                <a href="<?= base_url('rattrapage') ?>" class="btn-filter btn-reset">Retirer les filtres</a>
-                <button type="submit" class="btn-filter btn-search">Rechercher</button>
-            </div>
-        </div>
-        
-        <?php echo form_close(); ?>
-    </div>
+    <?= view('layouts/filters', ['action' => 'rattrapage']) ?>
 
     <div class="table-section">
         <table class="ds-table">
