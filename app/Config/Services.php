@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Services\AuthentificationService;
 use CodeIgniter\Config\BaseService;
+use App\Services\ElevesService;
 
 /**
  * Services Configuration file.
@@ -28,6 +29,16 @@ class Services extends BaseService
 		}
 
 		return new \App\Libraries\Notifier();
+	}
+
+	public static function eleves(bool $getShared = true): ElevesService
+	{
+		if ($getShared)
+		{
+			return static::getSharedInstance('eleves');
+		}
+
+		return new ElevesService();
 	}
 
 	public static function authentification(bool $getShared = true): AuthentificationService

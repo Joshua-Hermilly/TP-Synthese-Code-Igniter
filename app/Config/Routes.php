@@ -77,6 +77,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 
 		$routes->group('', ['filter' => 'estENS'], function ($routes)
 		{
+			$routes->get('annuler/(:num)', 'RattrapageController::confirmerAnnulation/$1');
 			$routes->get('ajouter/(:num)', 'RattrapageController::ajout/$1');
 			$routes->post('sauvegarder/(:num)', 'RattrapageController::save/$1');
 			$routes->get('modifier/(:num)', 'RattrapageController::modifier/$1');
@@ -99,5 +100,16 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 
 			$routes->post('supprimer/(:num)', 'SalleController::supprimer/$1');
 		});
+	});
+
+	$routes->group('eleves', ['filter' => 'estDE'], function ($routes)
+	{
+		// Eleves
+		$routes->get ('', 'ElevesController::index');
+		$routes->post('importer', 'ElevesController::importer');
+		$routes->post('ajouter', 'ElevesController::ajouter');
+		$routes->get ('modifier/(:segment)', 'ElevesController::modifier/$1');
+		$routes->post('modifier/(:segment)', 'ElevesController::mettreAJour/$1');
+		$routes->post('supprimer/(:segment)', 'ElevesController::supprimer/$1');
 	});
 });

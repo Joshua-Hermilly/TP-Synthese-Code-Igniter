@@ -20,14 +20,22 @@ class EtudiantModel extends Model
 	/*----------------------------------*/
 	/* GET                              */
 	/*----------------------------------*/
+	public function getPagines(int $parPage, array $filtres = []): array
+	{
+		return $this->avecIdentite()
+					->appliquerFiltres($filtres)
+					->ordreAlphabetique()
+					->paginate($parPage, 'default');
+	}
+
 	public function getAbsentsAvecConvocation(int $idDs, int $parPage, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
 					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
 					->joinAbsence($idDs)
-					->filtrerMotCle($motCle)
+					->appliquerFiltres(['keyword' => $motCle])
 					->ordreAlphabetique()
-					->paginate($parPage, 'default');
+					->findAll();
 	}
 
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array
@@ -35,12 +43,11 @@ class EtudiantModel extends Model
 		return $this->avecIdentite()
 					->select('a.absence_justifiee AS justifie')
 					->joinAbsence($idDs)
-					->filtrerMotCle($motCle)
+					->appliquerFiltres(['keyword' => $motCle])
 					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
 
-	// Tous les absents du DS (sans pagination), pour les mails
 	public function getTousAbsentsDuDs(int $idDs): array
 	{
 		return $this->avecIdentite()
@@ -56,7 +63,7 @@ class EtudiantModel extends Model
 					->select('a.absence_justifiee AS justifie')
 					->joinAbsence($idDs)
 					->where('a.id_rattrapage IS NOT NULL')
-					->filtrerMotCle($motCle)
+					->appliquerFiltres(['keyword' => $motCle])
 					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
@@ -77,8 +84,7 @@ class EtudiantModel extends Model
 
 		if ($idDs !== null)
 		{
-			$this->select('(a.code_etudiant IS NOT NULL) AS absent, a.absence_justifiee AS justifie', false)
-				 ->joinAbsence($idDs, 'left');
+			$this->avecAbsence($idDs);
 		}
 
 		return $this->findAll();
@@ -88,7 +94,7 @@ class EtudiantModel extends Model
 	{
 		return $this->avecIdentite()
 					->joinSemestre($codeSemestre)
-					->filtrerMotCle($motCle)
+					->appliquerFiltres(['keyword' => $motCle])
 					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
@@ -96,9 +102,8 @@ class EtudiantModel extends Model
 	public function getEtudiantsAvecAbsence(int $idDs, int $parPage, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
-					->select('(a.code_etudiant IS NOT NULL) AS absent, a.absence_justifiee AS justifie', false)
-					->joinAbsence($idDs, 'left')
-					->filtrerMotCle($motCle)
+					->avecAbsence($idDs)
+					->appliquerFiltres(['keyword' => $motCle])
 					->orderBy('absent', 'DESC')
 					->ordreAlphabetique()
 					->paginate($parPage, 'default');
@@ -107,10 +112,9 @@ class EtudiantModel extends Model
 	public function getEtudiantsDuSemestreAvecAbsencePagines(string $codeSemestre, int $idDs, int $parPage, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
-					->select('(a.code_etudiant IS NOT NULL) AS absent, a.absence_justifiee AS justifie', false)
-					->joinAbsence($idDs, 'left')
+					->avecAbsence($idDs)
 					->joinSemestre($codeSemestre)
-					->filtrerMotCle($motCle)
+					->appliquerFiltres(['keyword' => $motCle])
 					->orderBy('absent', 'DESC')
 					->ordreAlphabetique()
 					->paginate($parPage, 'default');
@@ -144,12 +148,55 @@ class EtudiantModel extends Model
 		return array_column($etudiants, 'nom_complet');
 	}
 
+	public function getEmails(): array
+	{
+		return array_column($this->select('email')->findAll(), 'email');
+	}
+
+	/*----------------------------------*/
+	/* SET                              */
+	/*----------------------------------*/
+	public function ajouter(array $donnees): bool
+	{
+		return (bool) $this->insert($donnees, false);
+	}
+
+	public function modifier(string $code, array $donnees): bool
+	{
+		return $this->update($code, $donnees);
+	}
+
+	public function supprimer(string $code): bool
+	{
+		return (bool) $this->delete($code);
+	}
+
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
+	private function appliquerFiltres(array $filtres): static
+	{
+		if (! empty($filtres['keyword']))
+		{
+			$this->groupStart()
+				   ->like  ('etudiant.nom'   , $filtres['keyword'], 'both', null, true)
+				   ->orLike('etudiant.prenom', $filtres['keyword'], 'both', null, true)
+				   ->orLike('etudiant.classe', $filtres['keyword'], 'both', null, true)
+				 ->groupEnd();
+		}
+
+		return $this;
+	}
+
 	private function avecIdentite(): static
 	{
 		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, etudiant.classe');
+	}
+
+	private function avecAbsence(int $idDs): static
+	{
+		return $this->select('(a.code_etudiant IS NOT NULL) AS absent, a.absence_justifiee AS justifie', false)
+					->joinAbsence($idDs, 'left');
 	}
 
 	private function joinAbsence(int $idDs, string $type = 'inner'): static
@@ -161,20 +208,6 @@ class EtudiantModel extends Model
 	{
 		return $this->join ('semestre s', 's.id_semestre = etudiant.id_semestre')
 					->where('s.code', $codeSemestre);
-	}
-
-	private function filtrerMotCle(?string $motCle): static
-	{
-		if ($motCle !== null && $motCle !== '')
-		{
-			$this->groupStart()
-				   ->like  ('etudiant.nom'   , $motCle)
-				   ->orLike('etudiant.prenom', $motCle)
-				   ->orLike('etudiant.classe', $motCle)
-				 ->groupEnd();
-		}
-
-		return $this;
 	}
 
 	private function ordreAlphabetique(): static

@@ -49,14 +49,9 @@ class RattrapageService extends BaseService
 		return $this->rattrapageModel->getAvecDetails($idRattrapage);
 	}
 
-	public function getAbsentsAvecConvocation(int $idDs, int $parPage, string $motCle): array
+	public function getAbsentsAvecConvocation(int $idDs, string $motCle): array
 	{
-		$etudiants = $this->etudiantModel->getAbsentsAvecConvocation($idDs, $parPage, $motCle);
-
-		return [
-			'students' => $etudiants,
-			'pager'    => $this->etudiantModel->pager,
-		];
+		return $this->etudiantModel->getAbsentsAvecConvocation($idDs, $motCle);
 	}
 
 	public function getConvoquesDuDs(int $idDs, int $parPage, string $motCle): array
@@ -81,6 +76,11 @@ class RattrapageService extends BaseService
 
 		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
 	} 
+
+	public function estEnseignentRattrapage(string $enseignantCode, int $rattrapageId) : bool
+	{
+		return $this->rattrapageModel->estEnseignentRattrapage($enseignantCode, $rattrapageId);
+	}
 
 	public function creer(array $ds, array $donnees, array $justifications): int|false
 	{
@@ -132,7 +132,11 @@ class RattrapageService extends BaseService
 		}
 	}
 
-	public function modifier(int $idRattrapage, array $rattrapage, array $donnees, array $codesConvoques): bool
+	/**
+	 * $codesAffiches : étudiants affichés dans le formulaire (la recherche peut en masquer).
+	 * Seuls ceux-là sont convoqués / déconvoqués, les autres gardent leur convocation.
+	 */
+	public function modifier(int $idRattrapage, array $rattrapage, array $donnees, array $codesAffiches, array $codesConvoques): bool
 	{
 		$success = $this->rattrapageModel->modifier($idRattrapage, [
 			'date_rattrapage' => $donnees['date'],
@@ -146,7 +150,7 @@ class RattrapageService extends BaseService
 		if (! $success) return false;
 
 		$idDs = (int) $rattrapage['id_ds'];
-		$this->absenceModel->synchroniserConvocations($idRattrapage, $idDs, $codesConvoques);
+		$this->absenceModel->synchroniserConvocations($idRattrapage, $idDs, $codesAffiches, $codesConvoques);
 		$this->dsModel->recalculerEtat($idDs);
 		$this->notifierModification($idRattrapage, $rattrapage, $donnees);
 

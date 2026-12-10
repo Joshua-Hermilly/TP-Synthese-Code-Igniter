@@ -14,6 +14,7 @@ MySGRDS | Visionner Rattrapage
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -28,7 +29,7 @@ MySGRDS | Visionner Rattrapage
 
 <div class="ds-detail-container">
     <div class="ds-detail-layout">
-        <!-- Colonne gauche: Évaluation -->
+
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
@@ -89,66 +90,24 @@ MySGRDS | Visionner Rattrapage
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
             
             <div class="search-input-group">
-                <?php echo form_open('rattrapage/detail/' . $rattrapage['id_rattrapage'], ['method' => 'get']); ?>
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>" onchange="this.form.submit()">
+                <?php echo form_open('rattrapage/detail/' . $rattrapage['id_rattrapage'], ['method' => 'get', 'class' => 'form-recherche']); ?>
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>">
+                <button type="submit" class="btn-recherche">Rechercher</button>
                 <?php echo form_close(); ?>
             </div>
 
-            <div class="students-table-container">
-                <table class="students-table">
-                    <thead>
-                        <tr>
-                            <th>Identifiant</th>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Classe</th>
-                            <th>Absence</th>
-                            <th>Rattrapage</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($students)): ?>
-                            <?php foreach ($students as $student): ?>
-                                <tr>
-                                    <td><?= esc($student['id']) ?></td>
-                                    <td><?= esc(strtoupper($student['nom'])) ?></td>
-                                    <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                    <td><?= esc($student['classe']) ?></td>
-                                    <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
-                                    <td>
-                                        <input type="checkbox" checked disabled>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                            <?php for ($i = count($students ?? []); $i < 10; $i++): ?>
-                                <tr class="empty-row">
-                                    <?php for ($j = 0; $j < 6; $j++): ?>
-                                        <td></td>
-                                    <?php endfor; ?>
-                                </tr>
-                            <?php endfor; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="7" class="no-data">Aucun élève trouvé</td>
-                            </tr>
-                        <?php endif; ?>
-                            
-                    </tbody>
-                </table>
-
-                <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
-                </div>
-            </div>
+            <?= view('partials/tableau_etudiant', [
+                'etudiants' => $students,
+                'pager'     => $pager,
+                'colonnes'  => ['absence', 'rattrapage'],
+            ]) ?>
         </div>
     </div>
 
-    <!-- Bouton d'action -->
     <?php if (session()->get('fonction') === 'ENS'): ?>
     <div class="action-buttons">
         <a href="<?= base_url('rattrapage/modifier/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-validate">

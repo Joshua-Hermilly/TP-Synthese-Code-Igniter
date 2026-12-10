@@ -1,8 +1,9 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
-<?= $this->section('pageType'); ?>salle<?= $this->endSection(); ?>
+<?= $this->section('pageType'); ?>rattrapage<?= $this->endSection(); ?>
 
 <?= $this->section('title') ?>
-Liste des salles
+Liste des Rattrapages
 <?= $this->endSection() ?>
 
 <?= $this->section('styles') ?>
@@ -10,63 +11,144 @@ Liste des salles
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
-MySGRDS | Salles
+MySGRDS | Rattrapage
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 
-<?php $estDE = (session()->get('fonction') === 'DE'); ?>
-
 <div class="ds-index-container">
+    <!-- Section Filtres -->
+    <div class="filters-section">
+        <?php echo form_open('rattrapage', ['method' => 'get', 'class' => 'filters-form']); ?>
+        
+        <div class="filters-row">
+            <div class="search-box">
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($filters['keyword'] ?? '') ?>">
+            </div>
+            
+            <div class="date-filters">
+                <label>Debut :</label>
+                <input type="date" name="date_debut" value="<?= esc($filters['date_debut'] ?? '') ?>">
+            </div>
+        </div>
+        
+        <div class="filters-row">
+            <div class="dropdown-filters">
+                <select name="resource" class="filter-select">
+                    <option value="">Ressource</option>
+                    <?php foreach ($resources as $code => $nom): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['resource'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nom) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                
+                <select name="semester" class="filter-select">
+                    <option value="">Semestre</option>
+                    <?php foreach ($semesters as $code => $label): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
 
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
-    <?php endif; ?>
+                <?= form_dropdown(
+                    'teacher',
+                    ['' => 'Enseignant'] + array_column($teachers, 'nom_complet', 'code'),
+                    $filters['teacher'] ?? '',
+                    ['class' => 'filter-select']
+                ) ?>
+                </div>
+            <div class="date-filters">
+                <label>Fin :</label>
+                <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">
+            </div>
+            
+            <div class="filter-buttons">
+                <a href="<?= base_url('rattrapage') ?>" class="btn-filter btn-reset">Retirer les filtres</a>
+                <button type="submit" class="btn-filter btn-search">Rechercher</button>
+            </div>
+        </div>
+        
+        <?php echo form_close(); ?>
+    </div>
 
     <!-- Section Tableau -->
     <div class="table-section">
         <table class="ds-table">
             <thead>
                 <tr>
-                    <th>Numéro</th>
-                    <th>Étage</th>
+                    <th>Ressource</th>
+                    <th>Enseignant</th>
+                    <th>Date DS</th>
+                    <th>Date rattrapage</th>
+                    <th>Horaire</th>
+                    <th>Durée</th>
+                    <th>Salle</th>
                     <th>Type</th>
-                    <th>Machines</th>
-                    <?php if ($estDE): ?>
-                        <th>Actions</th>
-                    <?php endif; ?>
+                    <th>Etat</th>
                 </tr>
             </thead>
             <tbody>
-                <?php if (!empty($salles)): ?>
-                    <?php foreach ($salles as $salle): ?>
-                        <tr>
-                            <td><?= esc($salle['numero_salle']) ?></td>
-                            <td><?= esc($salle['etage']) ?></td>
-                            <td><?= esc($salle['type_salle']) ?></td>
-                            <td><?= $salle['a_machine'] ? 'Oui' : 'Non' ?></td>
-                            <?php if ($estDE): ?>
-                                <td>
-                                    <a class="btn btn-custom btn-sm" href="<?= base_url('salle/modifier/' . $salle['id_salle']) ?>">Modifier</a>
-
-                                    <?= form_open('salle/supprimer/' . $salle['id_salle'], [
-                                        'class'    => 'd-inline',
-                                        'onsubmit' => "return confirm('Supprimer cette salle ?');",
-                                    ]) ?>
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
-                                    <?= form_close() ?>
-                                </td>
-                            <?php endif; ?>
+                <?php if (!empty($rattrapagesList)): ?>
+                    <?php foreach ($rattrapagesList as $rattrapage): ?>
+                        <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
+                            <td><?= esc($rattrapage['code_ressource']) ?></td>
+                            <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
+                            <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></td>
+                            <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></td>
+                            <td><?= esc(substr($rattrapage['heure_debut'], 0, 5)) ?></td>
+                            <td><?= esc($rattrapage['duree_formatee']) ?></td>
+                            <td><?= esc($rattrapage['salle']) ?></td>
+                            <td><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></td>
+                            <td>
+                                <?php
+                                switch ($rattrapage['etat']) {
+                                    case 'PREVU':
+                                        $etatTexte = 'Prévu';
+                                        $etatClass = 'etat-prevu';
+                                        break;
+                                    case 'REFUSE':
+                                        $etatTexte = 'Annulé';
+                                        $etatClass = 'etat-refuse';
+                                        break;
+                                    case 'TERMINE':
+                                        $etatTexte = 'Terminé';
+                                        $etatClass = 'etat-termine';
+                                        break;
+                                    case 'EN ATTENTE':
+                                    default:
+                                        $etatTexte = 'En attente';
+                                        $etatClass = 'etat-en-attente';
+                                        break;
+                                }
+                                ?>
+                                <span class="etat-badge <?= $etatClass ?>">
+                                    <?= esc($etatTexte) ?>
+                                </span>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
+
+                    <?php for ($i = count($rattrapagesList ?? []); $i < 10; $i++): ?>
+                        <tr class="empty-row">
+                            <?php for ($j = 0; $j < 8; $j++): ?>
+                                <td></td>
+                            <?php endfor; ?>
+                        </tr>
+                    <?php endfor; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="<?= $estDE ? 5 : 4 ?>" class="no-data">Aucune salle trouvée</td>
+                        <td colspan="8" class="no-data">Aucun rattrapage trouvé</td>
                     </tr>
                 <?php endif; ?>
+                
+
             </tbody>
         </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <?= $pager->links('default', 'default_full') ?>
     </div>
 </div>
 
 <?= $this->endSection() ?>
+

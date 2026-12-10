@@ -67,6 +67,9 @@
 				<?php if ($role == 'DE'): ?>
 					<a class="btn btn-custom me-2 <?= ($segment1 == 'salle') ? 'active' : '' ?>" href="<?= base_url('salle') ?>">Salles</a>
 				<?php endif; ?>
+				<?php if ($role === 'DE'): ?>
+					<a class="btn btn-custom me-2 <?= ($segment1 == 'eleves') ? 'active' : '' ?>" href="<?= base_url('eleves') ?>">Élèves</a>
+				<?php endif; ?>
 			</div>
 			<div class="navbar-title">
 				<?= $this->renderSection('navbarTitle') ?>
