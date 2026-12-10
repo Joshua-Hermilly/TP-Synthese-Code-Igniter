@@ -32,10 +32,15 @@ class CreateTableRattrapage extends Migration
 
 		/* Création de la table */
 		$this->forge->createTable('rattrapage');
+
+		/* absence est créée avant rattrapage : sa clé étrangère vers rattrapage est ajoutée ici */
+		$this->db->query('ALTER TABLE absence ADD CONSTRAINT absence_id_rattrapage_foreign
+		                  FOREIGN KEY (id_rattrapage) REFERENCES rattrapage (id_rattrapage) ON DELETE SET NULL ON UPDATE CASCADE');
 	}
 
 	public function down()
 	{
+		$this->db->query('ALTER TABLE absence DROP CONSTRAINT IF EXISTS absence_id_rattrapage_foreign');
 		$this->forge->dropTable('rattrapage');
 	}
 }
