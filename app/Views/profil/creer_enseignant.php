@@ -1,95 +1,93 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Créer un enseignant</title>
-    <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
-    <style>
-        /* Petit ajout pour centrer le bouton retour */
-        .btn-back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #555;
-            text-decoration: none;
-        }
-        .btn-back:hover { text-decoration: underline; }
-    </style>
-</head>
-<body>
+<?= $this->extend('layouts/default') ?>
 
-<div class="auth-container">
-    <h1 class="logo-text">Ajouter un Enseignant</h1>
-    <p class="subtitle">Le mot de passe sera : <strong>changeme123</strong></p>
+<?= $this->section('title') ?>Créer un enseignant<?= $this->endSection() ?>
 
-    <?php
-    helper('form');
-    // Gestion des erreurs
-    if (isset($validation)) : ?>
-        <div class="alert-error" style="color: red; margin-bottom: 15px;">
-            <?= $validation->listErrors(); ?>
+<?= $this->section('pageType'); ?>profil<?= $this->endSection(); ?>
+
+<?= $this->section('backUrl') ?><?= base_url('profil') ?><?= $this->endSection() ?>
+
+<?= $this->section('styles') ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/profil.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/profil_modifier_mdp.css') ?>">
+<?= $this->endSection() ?>
+
+<?= $this->section('navbarTitle') ?>
+MySGRDS | Ajouter un enseignant
+<?= $this->endSection() ?>
+
+<?= $this->section('content'); ?>
+
+<div class="auth-container compte-card mdp-card">
+
+    <div class="mdp-header">
+        <h2>Ajouter un enseignant</h2>
+        <p class="subtitle">L'enseignant va recevoir un email pour définir son mot de passe.</p>
+    </div>
+
+    <?php if (isset($validation)): ?>
+        <div class="alert alert-danger">
+            <?= $validation->listErrors() ?>
         </div>
     <?php endif; ?>
 
-    <?= form_open('profil/sauvegarder-enseignant'); ?>
-        <table>
-            <tr class="inline-fields-row">
-                <td>
-                    <?= form_label('Nom', 'nom'); ?>
-                    <?= form_input(
-                        'nom',
-                        set_value('nom'),
-                        'id="nom" required placeholder="Nom"'
-                    ); ?>
-                </td>
+    <?php helper('form'); ?>
+    <?= form_open('profil/sauvegarder-enseignant', ['class' => 'form-mdp']); ?>
 
-                <td>
-                    <?= form_label('Prénom', 'prenom'); ?>
-                    <?= form_input(
-                        'prenom',
-                        set_value('prenom'),
-                        'id="prenom" required placeholder="Prénom"'
-                    ); ?>
-                </td>
-            </tr>
+    <div class="form-group">
+        <?= form_label('Nom', 'nom', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'name'        => 'nom',
+            'id'          => 'nom',
+            'value'       => set_value('nom'),
+            'class'       => 'mdp-input',
+            'placeholder' => 'Nom',
+            'required'    => 'required'
+        ]); ?>
+    </div>
 
-            <tr>
-                <th>
-                    <?= form_label('Email', 'email'); ?>
-                </th>
-                <td>
-                    <?= form_input(
-                        'email',
-                        set_value('email'),
-                        'id="email" type="email" required placeholder="email@univ.fr"'
-                    ); ?>
-                </td>
-            </tr>
+    <div class="form-group">
+        <?= form_label('Prénom', 'prenom', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'name'        => 'prenom',
+            'id'          => 'prenom',
+            'value'       => set_value('prenom'),
+            'class'       => 'mdp-input',
+            'placeholder' => 'Prénom',
+            'required'    => 'required'
+        ]); ?>
+    </div>
 
-            <tr>
-                <th>
-                    <?= form_label('Identifiant (Code Enseignant)', 'username'); ?>
-                </th>
-                <td>
-                    <?= form_input(
-                        'username',
-                        set_value('username'),
-                        'id="username" required placeholder="Ex: de000001"'
-                    ); ?>
-                </td>
-            </tr>
+    <div class="form-group">
+        <?= form_label('Email', 'email', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'type'        => 'email',
+            'name'        => 'email',
+            'id'          => 'email',
+            'value'       => set_value('email'),
+            'class'       => 'mdp-input',
+            'placeholder' => 'email@univ.fr',
+            'required'    => 'required'
+        ]); ?>
+    </div>
 
-            <tr>
-                <td colspan="2" style="padding-top: 20px;">
-                    <?= form_submit('creer', 'Créer l\'enseignant'); ?>
-                </td>
-            </tr>
-        </table>
+    <div class="form-group">
+        <?= form_label('Identifiant (code enseignant)', 'username', ['class' => 'mdp-label']); ?>
+        <?= form_input([
+            'name'        => 'username',
+            'id'          => 'username',
+            'value'       => set_value('username'),
+            'class'       => 'mdp-input',
+            'placeholder' => 'Ex : de000001',
+            'required'    => 'required'
+        ]); ?>
+    </div>
+
+    <div class="form-buttons">
+        <a href="<?= site_url('profil') ?>" class="btn-action btn-secondary">Annuler</a>
+
+        <?= form_submit('creer', 'Créer l\'enseignant', ['class' => 'btn-action btn-primary']); ?>
+    </div>
     <?= form_close(); ?>
 
-    <div class="links">
-        <a href="<?= site_url('profil'); ?>" class="btn-back">← Retour au profil</a>
-    </div>
 </div>
-
-</body>
-</html>
+<?= $this->endSection(); ?>

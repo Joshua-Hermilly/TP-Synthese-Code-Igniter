@@ -9,17 +9,16 @@ use App\Services\RattrapageService;
 class RattrapageController extends BaseController
 {
 	protected RattrapageService $service;
-	protected Auth $authController;
 
 	public function __construct()
 	{
 		helper(['form']);
+		$session = session();
 
 		$this->service = new RattrapageService();
-		$this->authController = new Auth();
 
 		$enseignantModel = new EnseignantModel();
-		session()->set('role', $enseignantModel->getFonction(session()->get('code') ?? ''));
+		$session->set('role', $enseignantModel->getFonction($session->get('code') ?? ''));
 	}
 
 	public function index()
@@ -54,18 +53,9 @@ class RattrapageController extends BaseController
 
 	public function ajout($idDs)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS()) 
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$idDs = (int) $idDs;
 		$ds   = $this->service->getDsAvecDetails($idDs);
-		if (! $ds) 
+		if (! $ds)
 		{
 			return redirect()->to('ds')->with('error', 'DS non trouvé');
 		}
@@ -81,15 +71,6 @@ class RattrapageController extends BaseController
 
 	public function save($idDs)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS()) 
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$idDs = (int) $idDs;
 		$ds   = $this->service->getDsAvecDetails($idDs);
 		if (! $ds) 
@@ -168,15 +149,6 @@ class RattrapageController extends BaseController
 
 	public function refuser($id)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS()) 
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
 		if (! $rattrapage) 
 		{
@@ -190,10 +162,6 @@ class RattrapageController extends BaseController
 
 	public function detail($id)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
 
 		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
 		if (! $rattrapage) 
@@ -215,15 +183,6 @@ class RattrapageController extends BaseController
 
 	public function modifier($id)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS()) 
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$rattrapage = $this->service->getRattrapageAvecDetails((int) $id);
 		if (! $rattrapage) 
 		{
@@ -245,15 +204,6 @@ class RattrapageController extends BaseController
 
 	public function update($id)
 	{
-		if ($this->authController->isConnected()) 
-		{
-			return redirect()->to('connecter')->with('error', 'Vous n\'êtes pas connecté.');
-		}
-		if ($this->authController->isENS()) 
-		{
-			return redirect()->to('rattrapage')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
-		}
-
 		$id         = (int) $id;
 		$rattrapage = $this->service->getRattrapageAvecDetails($id);
 		if (! $rattrapage) 

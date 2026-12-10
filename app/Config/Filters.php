@@ -2,6 +2,9 @@
 
 namespace Config;
 
+use App\Filters\ConnexionFilter;
+use App\Filters\DirecteurDesEtudesFilter;
+use App\Filters\EnseignantFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -34,6 +37,9 @@ class Filters extends BaseFilters
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
+		'connexion'     => ConnexionFilter::class,
+		'estDE'         => DirecteurDesEtudesFilter::class,
+		'estENS'        => EnseignantFilter::class,
     ];
 
     /**
@@ -73,7 +79,7 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            // 'csrf',
+			 'csrf',
             // 'invalidchars',
         ],
         'after' => [

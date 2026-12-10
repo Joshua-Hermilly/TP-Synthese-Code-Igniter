@@ -1,4 +1,5 @@
-:root {
+:root
+{
     --primary-color: #FFC107;
     --secondary-color: #FF9800;
     --button-color: #5ABD89;
@@ -6,7 +7,8 @@
     --text-color: #000;
 }
 
-.compte-card {
+.compte-card
+{
     background-color: var(--primary-color) !important;
     border: 5px solid var(--secondary-color) !important;
     border-radius: 20px;
@@ -18,7 +20,8 @@
     box-sizing: border-box;
 }
 
-.compte-layout {
+.compte-layout
+{
     display: flex;
     flex-direction: row;
     align-items: stretch;
@@ -27,7 +30,8 @@
     width: 100%;
 }
 
-.compte-left {
+.compte-left
+{
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -37,7 +41,8 @@
     padding-top: 5px;
 }
 
-.compte-right {
+.compte-right
+{
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -45,7 +50,8 @@
     flex: 0 0 53%;
 }
 
-.compte-separator {
+.compte-separator
+{
     display: block;
     width: 6px;
     background-color: var(--secondary-color);
@@ -55,16 +61,17 @@
     flex-shrink: 0;
 }
 
-.profile-photo-block {
+.profile-photo-block
+{
     width: 180px;
     height: 180px;
     margin-bottom: 30px;
     position: relative;
-
     margin-right: 10px;
 }
 
-.profile-photo-round {
+.profile-photo-round
+{
     width: 100%;
     height: 100%;
     border-radius: 50%;
@@ -73,7 +80,8 @@
     background-color: white;
 }
 
-.compte-name-block {
+.compte-name-block
+{
     min-height: 180px;
     margin-bottom: 30px;
     display: flex;
@@ -83,7 +91,8 @@
     overflow: hidden;
 }
 
-.compte-nom {
+.compte-nom
+{
     font-family: 'Itim', cursive;
     font-size: clamp(1.8rem, 4vw, 2.6rem);
     font-weight: 800;
@@ -98,7 +107,8 @@
     hyphens: auto;
 }
 
-.compte-buttons-row {
+.compte-buttons-row
+{
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -107,7 +117,8 @@
     margin-top: 20px;
 }
 
-.compte-prenom {
+.compte-prenom
+{
     font-family: 'Itim', cursive;
     font-size: clamp(1.6rem, 3.5vw, 2.4rem);
     font-weight: 500;
@@ -119,14 +130,16 @@
 }
 
 .compte-left-labels,
-.compte-info-lines {
+.compte-info-lines
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
     width: 100%;
 }
 
-.compte-label {
+.compte-label
+{
     font-weight: 700;
     font-size: 1.2rem;
     color: black;
@@ -137,7 +150,8 @@
     justify-content: flex-end;
 }
 
-.compte-info {
+.compte-info
+{
     font-size: 1.2rem;
     font-weight: 600;
     color: white;
@@ -148,7 +162,8 @@
     white-space: nowrap;
 }
 
-.icon-edit {
+.icon-edit
+{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -161,7 +176,8 @@
     border: 1px solid white;
 }
 
-.icon-edit::after {
+.icon-edit::after
+{
     content: '';
     display: block;
     width: 12px;
@@ -170,7 +186,8 @@
     width: 100%;
 }
 
-.compte-input {
+.compte-input
+{
     background: transparent;
     border: 1px solid transparent;
     /* Bordure invisible */
@@ -183,12 +200,14 @@
     cursor: text;
 }
 
-.compte-input:focus {
+.compte-input:focus
+{
     background-color: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-input.compte-nom {
+input.compte-nom
+{
     font-size: 2.6rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -197,27 +216,31 @@ input.compte-nom {
     height: auto;
 }
 
-input.compte-prenom {
+input.compte-prenom
+{
     font-size: 2.4rem;
     font-weight: 500;
     color: white;
     height: auto;
 }
 
-input.compte-info {
+input.compte-info
+{
     font-size: 1.2rem;
     font-weight: 600;
     color: white;
     height: 35px;
 }
 
-.overlay-icon {
+.overlay-icon
+{
     position: absolute;
     right: -30px;
     pointer-events: none;
 }
 
-.static-text {
+.static-text
+{
     display: flex;
     align-items: center;
     height: 35px;
@@ -225,13 +248,15 @@ input.compte-info {
     color: white;
 }
 
-.edit-photo-btn {
+.edit-photo-btn
+{
     position: absolute;
     top: 0;
     width: 100%;
 }
 
-.compte-left {
+.compte-left
+{
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -241,7 +266,8 @@ input.compte-info {
     padding-top: 5px;
 }
 
-.compte-right {
+.compte-right
+{
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -249,7 +275,8 @@ input.compte-info {
     flex: 0 0 53%;
 }
 
-.compte-separator {
+.compte-separator
+{
     display: block;
     width: 6px;
     background-color: var(--secondary-color);
@@ -259,16 +286,17 @@ input.compte-info {
     flex-shrink: 0;
 }
 
-.profile-photo-block {
+.profile-photo-block
+{
     width: 180px;
     height: 180px;
     margin-bottom: 30px;
     position: relative;
-
     margin-right: 10px;
 }
 
-.profile-photo-round {
+.profile-photo-round
+{
     width: 100%;
     height: 100%;
     border-radius: 50%;
@@ -277,7 +305,8 @@ input.compte-info {
     background-color: white;
 }
 
-.compte-name-block {
+.compte-name-block
+{
     min-height: 180px;
     margin-bottom: 30px;
     display: flex;
@@ -287,7 +316,8 @@ input.compte-info {
     overflow: hidden;
 }
 
-.compte-nom {
+.compte-nom
+{
     font-family: 'Itim', cursive;
     font-size: clamp(1.8rem, 4vw, 2.6rem);
     font-weight: 800;
@@ -302,7 +332,8 @@ input.compte-info {
     hyphens: auto;
 }
 
-.compte-prenom {
+.compte-prenom
+{
     font-family: 'Itim', cursive;
     font-size: clamp(1.6rem, 3.5vw, 2.4rem);
     font-weight: 500;
@@ -314,14 +345,16 @@ input.compte-info {
 }
 
 .compte-left-labels,
-.compte-info-lines {
+.compte-info-lines
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
     width: 100%;
 }
 
-.compte-label {
+.compte-label
+{
     font-weight: 700;
     font-size: 1.2rem;
     color: black;
@@ -332,7 +365,8 @@ input.compte-info {
     justify-content: flex-end;
 }
 
-.compte-info {
+.compte-info
+{
     font-size: 1.2rem;
     font-weight: 600;
     color: white;
@@ -343,7 +377,8 @@ input.compte-info {
     white-space: nowrap;
 }
 
-.icon-edit {
+.icon-edit
+{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -356,7 +391,8 @@ input.compte-info {
     border: 1px solid white;
 }
 
-.icon-edit::after {
+.icon-edit::after
+{
     content: '';
     display: block;
     width: 12px;
@@ -365,7 +401,8 @@ input.compte-info {
     width: 100%;
 }
 
-.compte-input {
+.compte-input
+{
     background: transparent;
     border: 1px solid transparent;
     /* Bordure invisible */
@@ -378,12 +415,14 @@ input.compte-info {
     cursor: text;
 }
 
-.compte-input:focus {
+.compte-input:focus
+{
     background-color: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-input.compte-nom {
+input.compte-nom
+{
     font-size: 2.6rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -392,27 +431,31 @@ input.compte-nom {
     height: auto;
 }
 
-input.compte-prenom {
+input.compte-prenom
+{
     font-size: 2.4rem;
     font-weight: 500;
     color: white;
     height: auto;
 }
 
-input.compte-info {
+input.compte-info
+{
     font-size: 1.2rem;
     font-weight: 600;
     color: white;
     height: 35px;
 }
 
-.overlay-icon {
+.overlay-icon
+{
     position: absolute;
     right: -30px;
     pointer-events: none;
 }
 
-.static-text {
+.static-text
+{
     display: flex;
     align-items: center;
     height: 35px;
@@ -420,7 +463,8 @@ input.compte-info {
     color: white;
 }
 
-.edit-photo-btn {
+.edit-photo-btn
+{
     position: absolute;
     top: 0;
     right: 0;
@@ -429,7 +473,8 @@ input.compte-info {
 }
 
 /* Styles supprimés car définis dans default.css */
-.edit-link {
+.edit-link
+{
     color: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -438,10 +483,12 @@ input.compte-info {
     vertical-align: middle;
 }
 
-.edit-link:hover {
+.edit-link:hover
+{
     opacity: 0.7;
 }
 
-.auth-container:empty {
+.auth-container:empty
+{
     display: none;
 }

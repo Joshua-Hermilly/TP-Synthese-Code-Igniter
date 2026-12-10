@@ -9,7 +9,6 @@ use App\Models\DsModel;
 use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
 use CodeIgniter\Pager\Pager;
-use Config\Services;
 use DateInterval;
 use DateTime;
 
@@ -129,12 +128,7 @@ class RattrapageService extends BaseService
 		{
 			if (empty($etudiant['email'])) continue;
 
-			$message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
-					 . '<p>Le rattrapage initialement prévu le ' . esc($rattrapage['date_rattrapage'])
-					 . ' pour le DS du ' . esc($rattrapage['date_ds']) . ' a été annulé.</p>'
-					 . '<p>Cordialement,<br>L\'équipe MySGRDS</p>';
-
-			$this->envoyerMail( $etudiant['email'], 'Rattrapage ANNULÉ pour le DS du ' . $rattrapage['date_ds'], $message );
+			service('notifier')->notifierRattrapageAnnule($etudiant, $rattrapage);
 		}
 	}
 
@@ -165,67 +159,37 @@ class RattrapageService extends BaseService
 
 	private function notifierCreation(int $idRattrapage, array $ds, array $donnees): void
 	{
-		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant) 
+		$details = $this->detailsRattrapage($donnees);
+
+		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant)
 		{
 			if (empty($etudiant['email'])) continue;
 
-			$message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
-					 . '<p>Un rattrapage a été programmé pour le DS initialement prévu le '
-					 . esc($ds['date_ds']) . '.</p>'
-					 . $this->detailsRattrapage($donnees)
-					 . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
-					 . '<p>Cordialement,<br>L\'équipe MySGRDS</p>';
-
-			$this->envoyerMail( $etudiant['email'], 'Nouveau Rattrapage le ' . $donnees['date'], $message );
+			service('notifier')->notifierNouveauRattrapage($etudiant, $ds, $details);
 		}
 	}
 
 	private function notifierModification(int $idRattrapage, array $rattrapage, array $donnees): void
 	{
-		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant) 
+		$details = $this->detailsRattrapage($donnees, $rattrapage['code_ressource'] . ' ' . $rattrapage['nom_ressource']);
+
+		foreach ($this->etudiantModel->getConvoquesDuRattrapage($idRattrapage) as $etudiant)
 		{
 			if (empty($etudiant['email'])) continue;
 
-			$ressource = $rattrapage['code_ressource'] . ' ' . $rattrapage['nom_ressource'];
-			$message = '<p>Bonjour ' . esc($etudiant['prenom']) . ' ' . esc($etudiant['nom']) . ',</p>'
-					 . '<p>Le rattrapage initialement prévu a été modifié. Voici les nouveaux détails :</p>'
-					 . $this->detailsRattrapage($donnees, $ressource)
-					 . '<p>Veuillez vous présenter à l\'heure indiquée.</p>'
-					 . '<p>Cordialement,<br>L\'équipe MySGRDS</p>';
-
-			$this->envoyerMail( $etudiant['email'], 'Modification Rattrapage le ' . $donnees['date'], $message );
+			service('notifier')->notifierRattrapageModifie($etudiant, $details);
 		}
 	}
 
-	private function detailsRattrapage(array $donnees, ?string $ressource = null): string
+	private function detailsRattrapage(array $donnees, ?string $ressource = null): array
 	{
-		$details = '<p><b>Détails du rattrapage :</b><br>';
-		if ($ressource !== null) 
-		{
-			$details .= 'Ressource : ' . esc($ressource) . '<br>';
-		}
-
-		return $details
-			. 'Date : '  . esc($donnees['date'    ]) . '<br>'
-			. 'Heure : ' . esc($donnees['hour'    ]) . '<br>'
-			. 'Durée : ' . esc($donnees['duration']) . '<br>'
-			. 'Salle : ' . esc($donnees['room'    ]) . '<br>'
-			. 'Type : '  . esc(TypeExam::from($donnees['type'])->libelle()) . '</p>';
-	}
-
-	private function envoyerMail(string $destinataire, string $sujet, string $message): void
-	{
-		$email = Services::email();
-		$email->setTo($destinataire);
-		$email->setSubject($sujet);
-		$email->setMessage($message);
-
-		if (! $email->send()) 
-		{
-			log_message('error', 
-						'Échec de l\'envoi d\'un e-mail de rattrapage : {errors}', 
-						['errors' => $email->printDebugger(['headers'])]
-					   );
-		}
+		return [
+			'ressource' => $ressource,
+			'date'      => $donnees['date'    ],
+			'heure'     => $donnees['hour'    ],
+			'duree'     => $donnees['duration'],
+			'salle'     => $donnees['room'    ],
+			'type'      => TypeExam::from($donnees['type'])->libelle(),
+		];
 	}
 }

@@ -115,15 +115,6 @@ class EtudiantModel extends Model
 					->paginate($parPage, 'default');
 	}
 
-	public function getEtudiantsDuSemestrePourAjax(string $codeSemestre, ?string $motCle = null): array
-	{
-		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.classe')
-					->joinSemestre($codeSemestre)
-					->filtrerMotCle($motCle)
-					->ordreAlphabetique()
-					->findAll();
-	}
-
 	public function getCodesDuSemestre(string $codeSemestre): array
 	{
 		return array_column(

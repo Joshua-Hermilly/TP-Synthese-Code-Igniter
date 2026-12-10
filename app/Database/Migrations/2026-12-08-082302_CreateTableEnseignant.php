@@ -16,12 +16,13 @@ class CreateTableEnseignant extends Migration
 			'email'              => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false , 'unique' => true],
 			'motdepasse'         => ['type' =>   'VARCHAR', 'constraint' => '255', 'null' => false],
 			'fonction'           => ['type' =>   'VARCHAR', 'constraint' => '10' , 'null' => false],
-			'reset_token'        => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
+			'reset_token'        => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => true],
 			'reset_expires'      => ['type' => 'TIMESTAMP', 'null' => true],
-			'remeber_token'      => ['type' =>   'VARCHAR', 'null' => true],
+			'remember_token'     => ['type' =>   'VARCHAR', 'null' => true],
 			'remember_expires_at'=> ['type' => 'TIMESTAMP', 'null' => true],
+			'photo'              => ['type' =>   'VARCHAR', 'constraint' => '255', 'null' => true],
 
-			"CONSTRAINT check_fonction CHECK (fonction IN ('Ens', 'DE'))"
+			"CONSTRAINT check_fonction CHECK (fonction IN ('ENS', 'DE'))"
 
 		]);
 
