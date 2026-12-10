@@ -195,7 +195,7 @@ class EtudiantModel extends Model
 			$this->groupStart()
 				   ->like  ('etudiant.nom'   , $filtres['keyword'], 'both', null, true)
 				   ->orLike('etudiant.prenom', $filtres['keyword'], 'both', null, true)
-				   ->orLike('etudiant.classe', $filtres['keyword'], 'both', null, true)
+				   ->orLike('sem.code'       , $filtres['keyword'], 'both', null, true)
 				 ->groupEnd();
 		}
 
@@ -204,7 +204,9 @@ class EtudiantModel extends Model
 
 	private function avecIdentite(): static
 	{
-		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, etudiant.classe');
+		/* Jointure gauche : un élève importé sans semestre reste affiché */
+		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, sem.code AS semestre')
+					->join  ('semestre sem', 'sem.id_semestre = etudiant.id_semestre', 'left');
 	}
 
 	private function avecAbsence(int $idDs): static

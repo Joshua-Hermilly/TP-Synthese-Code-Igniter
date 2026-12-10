@@ -136,7 +136,7 @@ MySGRDS | Ajouter Rattrapage
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absence</th>
                             <th>Rattrapage</th>
                         </tr>
@@ -152,7 +152,7 @@ MySGRDS | Ajouter Rattrapage
                                 <td><?= esc($student['id']) ?></td>
                                 <td><?= esc(strtoupper($student['nom'])) ?></td>
                                 <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
+                                <td><?= esc($student['semestre'] ?? '') ?></td>
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
                                     <?php echo form_hidden('affiches[]', $student['id']); ?>
