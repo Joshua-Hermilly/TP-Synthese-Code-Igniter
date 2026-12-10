@@ -85,4 +85,15 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 			$routes->get('refuser/(:num)', 'RattrapageController::refuser/$1');
 		});
 	});
+
+	$routes->group('ressources', ['filter' => 'estDE'], function ($routes)
+	{
+		// Ressources
+		$routes->get (''                    , 'RessourcesController::index'         );
+		$routes->post('ajouter'             , 'RessourcesController::ajouter'       );
+		$routes->get ('modifier/(:segment)' , 'RessourcesController::modifier/$1'   );
+		$routes->post('modifier/(:segment)' , 'RessourcesController::mettreAJour/$1');
+		$routes->get ('supprimer/(:segment)', 'RessourcesController::confirmerSuppression/$1');
+		$routes->post('supprimer/(:segment)', 'RessourcesController::supprimer/$1'  );
+	});
 });

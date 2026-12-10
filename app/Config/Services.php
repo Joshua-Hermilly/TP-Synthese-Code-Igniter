@@ -3,6 +3,7 @@
 namespace Config;
 
 use App\Services\AuthentificationService;
+use App\Services\RessourcesServices;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -38,5 +39,15 @@ class Services extends BaseService
 		}
 
 		return new AuthentificationService();
+	}
+
+		public static function ressources(bool $getShared = true): RessourcesServices
+	{
+		if ($getShared)
+		{
+			return static::getSharedInstance('ressources');
+		}
+
+		return new RessourcesServices();
 	}
 }
