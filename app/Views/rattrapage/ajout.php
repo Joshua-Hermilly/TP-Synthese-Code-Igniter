@@ -91,8 +91,9 @@ MySGRDS | Ajouter Rattrapage
                         'class="form-select" id="room" required'
                     ); ?>
 
-                    <?php // Pas de JS : le bouton renvoie le formulaire pour ne proposer que les salles du type choisi ?>
-                    <button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+                    <div class="mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
 
                     <?= validation_show_error('room') ?>
                 </div>

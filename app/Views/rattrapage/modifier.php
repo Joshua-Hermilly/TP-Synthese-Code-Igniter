@@ -94,8 +94,9 @@ MySGRDS | Modifier Rattrapage
                         'class="form-select" id="room" required'
                     ); ?>
 
-                    <?php // Pas de JS : le bouton renvoie le formulaire pour ne proposer que les salles du type choisi ?>
-                    <button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+                    <div class= "mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
 
                     <?= validation_show_error('room') ?>
                 </div>
@@ -131,7 +132,7 @@ MySGRDS | Modifier Rattrapage
                     id="student-search"
                     value="<?= esc($keyword) ?>"
                 >
-                <?php // La recherche passe par le formulaire principal : le contrôleur mémorise d'abord les cases cochées ?>
+
                 <button type="submit" name="rechercher" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
