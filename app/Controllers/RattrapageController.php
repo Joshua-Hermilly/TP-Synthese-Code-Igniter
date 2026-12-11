@@ -290,7 +290,6 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', $messageType);
 		}
 
-		/* Tous les absents du DS sont synchronisés avec la sélection complète */
 		$tousLesAbsents = array_column($this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], ''), 'id');
 		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), $tousLesAbsents, array_keys($selection)))
 		{
