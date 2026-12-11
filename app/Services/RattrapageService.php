@@ -19,7 +19,7 @@ class RattrapageService extends BaseService
 	private DsModel $dsModel;
 	private AbsenceModel $absenceModel;
 	private EtudiantModel $etudiantModel;
-	private SalleModel    $salleModel;
+	private SalleModel $salleModel;
 
 	public function __construct()
 	{
@@ -57,11 +57,6 @@ class RattrapageService extends BaseService
 		return $this->etudiantModel->getAbsentsAvecConvocation($idDs, $motCle);
 	}
 
-	public function getAbsentsAvecJustifi(int $idDs, string $motCle): array
-	{
-		return $this->etudiantModel->getAbsentsAvecJustifi($idDs, $motCle);
-	}
-
 	public function getSelectionInitiale(int $idRattrapage, int $idDs): array
 	{
 		$selection = [];
@@ -91,18 +86,9 @@ class RattrapageService extends BaseService
 	/*                       SALLES                      */
 	/*---------------------------------------------------*/
 
-	public function getSallePourSelect() : array
+	public function getSallesPourSelect(string $typeExam): array
 	{
-		return $this->salleModel->getPourSelect();
-	}
-
-	public function getLibelleTypeSalle(?string $numeroSalle): ?string
-	{
-		if ($numeroSalle === null || $numeroSalle === '') return null;
-
-		$salle = $this->salleModel->getParNumero($numeroSalle);
-
-		return $salle ? TypeExam::from($salle['type_salle'])->libelle() : null;
+		return $this->salleModel->getPourSelect($typeExam);
 	}
 
 	public function verifierTypeSalle(string $numeroSalle, string $typeExam): ?string
@@ -113,13 +99,9 @@ class RattrapageService extends BaseService
 			return null;
 		}
 
-		if ($salle['type_salle'] === $typeExam)
-		{
-			return null;
-		}
+		if ($salle['type_salle'] === $typeExam) return null;
 
-		return 'La sallese ' . $salle['numero_salle'] . ' est de type "' . TypeExam::from($salle['type_salle'])->libelle()
-		     . '", alors que l\'évaluation est de type "' . TypeExam::from($typeExam)->libelle() . '".';
+		return 'La salleest ' . $salle['numero_salle'] . ' est de type "' . TypeExam::from($salle['type_salle'])->libelle() . '", alors que l\'évaluation est de type "' . TypeExam::from($typeExam)->libelle() . '".';
 	}
 
 	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle): bool
@@ -195,6 +177,10 @@ class RattrapageService extends BaseService
 		}
 	}
 
+	/**
+	 * $codesAffiches : étudiants affichés dans le formulaire (la recherche peut en masquer).
+	 * Seuls ceux-là sont convoqués / déconvoqués, les autres gardent leur convocation.
+	 */
 	public function modifier(int $idRattrapage, array $rattrapage, array $donnees, array $codesAffiches, array $codesConvoques): bool
 	{
 		$success = $this->rattrapageModel->modifier($idRattrapage, [

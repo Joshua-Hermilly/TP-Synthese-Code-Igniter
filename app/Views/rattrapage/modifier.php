@@ -87,15 +87,20 @@ MySGRDS | Modifier Rattrapage
 
                 <div class="form-group half">
                     <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room', $rattrapage['salle']),
-                        'required' => true,
-                        'maxlength' => 10
-                    ]); ?>
+                    <?php echo form_dropdown(
+                        'room',
+                        ['' => 'Choisir une salle'] + $salles,
+                        $salleChoisie ?? '',
+                        'class="form-select" id="room" required'
+                    ); ?>
+
+                    <?php // Pas de JS : le bouton renvoie le formulaire pour afficher le type de la salle choisie ?>
+                    <button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser la salle</button>
+
+                    <?php if ($typeSalle !== null): ?>
+                        <div class="info-value">Type de salle : <?= esc($typeSalle) ?></div>
+                    <?php endif; ?>
+
                     <?= validation_show_error('room') ?>
                 </div>
             </div>

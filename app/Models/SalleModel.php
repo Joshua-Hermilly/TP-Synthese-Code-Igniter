@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\TypeExam;
 use CodeIgniter\Model;
 
 class SalleModel extends Model
@@ -11,15 +10,14 @@ class SalleModel extends Model
 	/*                     ATTRIBUTS                    */
 	/*--------------------------------------------------*/
 
-    protected $table            = 'salle';
-    protected $primaryKey       = 'id_salle';
-    protected $useAutoIncrement = true;
-    protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;
-    protected $protectFields    = true;
-    protected $allowedFields    = ['id_salle', 'numero_salle', 'etage' , 'type_salle' , 'a_machine'];
+	protected $table            = 'salle';
+	protected $primaryKey       = 'id_salle';
+	protected $useAutoIncrement = true;
+	protected $returnType       = 'array';
+	protected $useSoftDeletes   = false;
+	protected $protectFields    = true;
+	protected $allowedFields    = ['numero_salle', 'etage', 'type_salle', 'a_machine'];
 	protected array $casts      = ['etage' => 'integer', 'a_machine' => 'boolean'];
-
 
 	/*--------------------------------------------------*/
 	/*                     ACCESSEURS                   */
@@ -30,7 +28,7 @@ class SalleModel extends Model
 		return array_column($this->select('numero_salle')->ordreEtageNumero()->findAll(), 'numero_salle');
 	}
 
-	public function getToutesLesSalles() : array
+	public function getToutesLesSalles(): array
 	{
 		return $this->ordreEtageNumero()->findAll();
 	}
@@ -40,12 +38,17 @@ class SalleModel extends Model
 		return $this->where('numero_salle', $numeroSalle)->first();
 	}
 
-	public function getPourSelect(): array
+	public function getPourSelect(?string $typeSalle = null): array
 	{
+		if ($typeSalle !== null && $typeSalle !== '')
+		{
+			$this->where('type_salle', $typeSalle);
+		}
+
 		$options = [];
 		foreach ($this->ordreEtageNumero()->findAll() as $salle)
 		{
-			$options[$salle['numero_salle']] = 'Salle ' . $salle['numero_salle'] . ' au ' . $salle['etage'] . ' ème étage (' . TypeExam::from($salle['type_salle'])->libelle() . ')';
+			$options[$salle['numero_salle']] = $salle['numero_salle'] . ' à étage ' . $salle['etage'];
 		}
 
 		return $options;
@@ -77,9 +80,9 @@ class SalleModel extends Model
 		return (bool) $this->delete($idSalle);
 	}
 
-	public function existe(string $numero, int $etage, ?int $idExclu = null): bool
+	public function existe(string $numero, ?int $idExclu = null): bool
 	{
-		$this->where('numero_salle', $numero)->where('etage', $etage);
+		$this->where('numero_salle', $numero);
 
 		if ($idExclu !== null)
 		{
@@ -90,7 +93,7 @@ class SalleModel extends Model
 	}
 
 	/*--------------------------------------------------*/
-	/*                     UTILIATIAIRE                 */
+	/*                     UTILITAIRES                  */
 	/*--------------------------------------------------*/
 
 	private function ordreEtageNumero(): static
