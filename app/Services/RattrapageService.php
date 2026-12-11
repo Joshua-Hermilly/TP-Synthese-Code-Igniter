@@ -54,6 +54,11 @@ class RattrapageService extends BaseService
 		return $this->etudiantModel->getAbsentsAvecConvocation($idDs, $motCle);
 	}
 
+	public function getAbsentsAvecJustifi(int $idDs, string $motCle): array
+	{
+		return $this->etudiantModel->getAbsentsAvecJustifi($idDs, $motCle);
+	}
+
 	public function getSelectionInitiale(int $idRattrapage, int $idDs): array
 	{
 		$selection = [];
@@ -152,10 +157,6 @@ class RattrapageService extends BaseService
 		}
 	}
 
-	/**
-	 * $codesAffiches : étudiants affichés dans le formulaire (la recherche peut en masquer).
-	 * Seuls ceux-là sont convoqués / déconvoqués, les autres gardent leur convocation.
-	 */
 	public function modifier(int $idRattrapage, array $rattrapage, array $donnees, array $codesAffiches, array $codesConvoques): bool
 	{
 		$success = $this->rattrapageModel->modifier($idRattrapage, [

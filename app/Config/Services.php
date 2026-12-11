@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Libraries\Notifier;
 use App\Services\AuthentificationService;
 use App\Services\ElevesService;
 use App\Services\EnseignantsService;
@@ -24,14 +25,14 @@ use CodeIgniter\Config\BaseService;
  */
 class Services extends BaseService
 {
-	public static function notifier(bool $getShared = true)
+	public static function notifier(bool $getShared = true) : Notifier
 	{
 		if ($getShared)
 		{
 			return static::getSharedInstance('notifier');
 		}
 
-		return new \App\Libraries\Notifier();
+		return new Notifier();
 	}
 
 	public static function eleves(bool $getShared = true): ElevesService
