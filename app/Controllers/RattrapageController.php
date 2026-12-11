@@ -126,7 +126,6 @@ class RattrapageController extends BaseController
 			return view('rattrapage/ajout', $this->donneesAjout($ds, $keyword, $this->validator));
 		}
 
-		/* Toute la sélection (y compris les élèves masqués par la recherche) */
 		$idRattrapage = $this->service->creer($ds, $this->request->getPost(), array_fill_keys(array_keys($selection), 'on'));
 		if ($idRattrapage === false) 
 		{
@@ -260,7 +259,6 @@ class RattrapageController extends BaseController
 			));
 		}
 
-		/* Tous les absents du DS sont synchronisés avec la sélection complète */
 		$tousLesAbsents = array_column($this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], ''), 'id');
 		if (! $this->service->modifier($id, $rattrapage, $this->request->getPost(), $tousLesAbsents, array_keys($selection)))
 		{
@@ -285,7 +283,7 @@ class RattrapageController extends BaseController
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $keyword),
+			'students' => $this->service->getAbsentsAvecJustifi((int) $ds['id_ds'], $keyword),
 			'keyword'   => $keyword,
 			'selection' => session()->get($this->cleSelectionAjout((int) $ds['id_ds'])),
 			'types'     => TypeExam::pourSelect(),
@@ -321,13 +319,8 @@ class RattrapageController extends BaseController
 		return 'selection_rattrapage_' . $idRattrapage;
 	}
 
-	/**
-	 * Met à jour la sélection en session ([code => '1']) avec les cases de la liste envoyée.
-	 * Seuls les élèves affichés (champ caché affiches[]) sont modifiés : ceux masqués par la recherche sont conservés.
-	 */
 	private function memoriserSelection(string $cle, string $champ): array
 	{
-		/* Tableau vide si la session a expiré entre l'affichage et l'envoi */
 		$selection = session()->get($cle) ?? [];
 		$affiches  = (array) ($this->request->getPost('affiches') ?? []);
 		$coches    = (array) ($this->request->getPost($champ   ) ?? []);
