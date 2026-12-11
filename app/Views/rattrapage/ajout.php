@@ -84,16 +84,17 @@ MySGRDS | Ajouter Rattrapage
 
                 <div class="form-group half">
                     <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room'),
-                        'required' => true,
-                        'placeholder' => '707',
-                        'maxlength' => 10
-                    ]); ?>
+                    <?php echo form_dropdown(
+                        'room',
+                        ['' => 'Choisir une salle'] + $salles,
+                        $salleChoisie ?? '',
+                        'class="form-select" id="room" required'
+                    ); ?>
+
+                    <div class="mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
+
                     <?= validation_show_error('room') ?>
                 </div>
             </div>
