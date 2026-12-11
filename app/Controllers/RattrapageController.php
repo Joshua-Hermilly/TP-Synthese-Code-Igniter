@@ -375,13 +375,8 @@ class RattrapageController extends BaseController
 		return 'selection_rattrapage_' . $idRattrapage;
 	}
 
-	/**
-	 * Met à jour la sélection en session ([code => '1']) avec les cases de la liste envoyée.
-	 * Seuls les élèves affichés (champ caché affiches[]) sont modifiés : ceux masqués par la recherche sont conservés.
-	 */
 	private function memoriserSelection(string $cle, string $champ): array
 	{
-		/* Tableau vide si la session a expiré entre l'affichage et l'envoi */
 		$selection = session()->get($cle) ?? [];
 		$affiches  = (array) ($this->request->getPost('affiches') ?? []);
 		$coches    = (array) ($this->request->getPost($champ   ) ?? []);
