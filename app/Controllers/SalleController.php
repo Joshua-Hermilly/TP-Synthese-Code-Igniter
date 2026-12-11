@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Services\SalleService;
-use CodeIgniter\HTTP\ResponseInterface;
 
 class SalleController extends BaseController
 {
@@ -14,27 +13,32 @@ class SalleController extends BaseController
 	{
 		helper(['form']);
 
-		$this->salleService  = new SalleService();
+		$this->salleService = new SalleService();
 	}
 
-    public function index()
-    {
-
+	public function index()
+	{
 		return view('salle/index', ['salles' => $this->salleService->getSalles()]);
-    }
+	}
 
 	public function ajout()
 	{
 		return view('salle/ajout', [
+			'types'  => $this->salleService->getTypesSalle(),
 			'errors' => session()->getFlashdata('errors') ?? [],
 		]);
 	}
 
 	public function ajouterSalle()
 	{
+		if (! $this->validate($this->salleService->regles()))
+		{
+			return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+		}
+
 		if ($this->salleService->existeDeja($this->request->getPost()))
 		{
-			return redirect()->back()->withInput()->with('errors', ['numero_salle' => 'Cette salle existe déjà à cet étage.']);
+			return redirect()->back()->withInput()->with('errors', ['numero_salle' => 'Ce numéro de salle existe déjà.']);
 		}
 
 		if ($this->salleService->creerSalle($this->request->getPost()) === false)
@@ -55,6 +59,7 @@ class SalleController extends BaseController
 
 		return view('salle/modifier', [
 			'salle'  => $salle,
+			'types'  => $this->salleService->getTypesSalle(),
 			'errors' => session()->getFlashdata('errors') ?? [],
 		]);
 	}
@@ -67,15 +72,14 @@ class SalleController extends BaseController
 			return redirect()->to('salle')->with('error', 'Salle non trouvée.');
 		}
 
-		if ($this->salleService->existeDeja($this->request->getPost(), $id))
-		{
-			return redirect()->back()->withInput()->with('errors', ['numero_salle' => 'Cette salle existe déjà à cet étage.']);
-		}
-
-		
 		if (! $this->validate($this->salleService->regles()))
 		{
 			return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+		}
+
+		if ($this->salleService->existeDeja($this->request->getPost(), $id))
+		{
+			return redirect()->back()->withInput()->with('errors', ['numero_salle' => 'Ce numéro de salle existe déjà.']);
 		}
 
 		if (! $this->salleService->modifierSalle($id, $this->request->getPost()))
@@ -92,6 +96,11 @@ class SalleController extends BaseController
 		if (! $this->salleService->getSalle($id))
 		{
 			return redirect()->to('salle')->with('error', 'Salle non trouvée.');
+		}
+
+		if ($this->salleService->estUtilisee($id))
+		{
+			return redirect()->to('salle')->with('error', 'Cette salle est utilisée par un rattrapage, elle ne peut pas être supprimée.');
 		}
 
 		if (! $this->salleService->supprimerSalle($id))

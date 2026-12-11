@@ -62,14 +62,12 @@ MySGRDS | Modifier une salle
 
     <div class="form-group">
         <?= form_label('Type de salle', 'type_salle', ['class' => 'mdp-label']); ?>
-        <?= form_input([
-            'name'      => 'type_salle',
-            'id'        => 'type_salle',
-            'value'     => set_value('type_salle', $salle['type_salle']),
-            'class'     => 'mdp-input',
-            'maxlength' => '5',
-            'required'  => 'required'
-        ]); ?>
+        <?= form_dropdown(
+            'type_salle',
+            ['' => 'Choisir un type'] + $types,
+            set_value('type_salle', $salle['type_salle']),
+            ['id' => 'type_salle', 'class' => 'mdp-input', 'required' => 'required']
+        ); ?>
     </div>
 
     <div class="form-group">

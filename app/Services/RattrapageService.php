@@ -8,6 +8,7 @@ use App\Models\AbsenceModel;
 use App\Models\DsModel;
 use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
+use App\Models\SalleModel;
 use CodeIgniter\Pager\Pager;
 use DateInterval;
 use DateTime;
@@ -18,6 +19,7 @@ class RattrapageService extends BaseService
 	private DsModel $dsModel;
 	private AbsenceModel $absenceModel;
 	private EtudiantModel $etudiantModel;
+	private SalleModel    $salleModel;
 
 	public function __construct()
 	{
@@ -27,6 +29,7 @@ class RattrapageService extends BaseService
 		$this->dsModel         = new DsModel        ();
 		$this->absenceModel    = new AbsenceModel   ();
 		$this->etudiantModel   = new EtudiantModel  ();
+		$this->salleModel      = new SalleModel     ();
 	}
 
 	public function getPagines(int $parPage, array $filtres = []): array
@@ -77,6 +80,41 @@ class RattrapageService extends BaseService
 			'students' => $etudiants,
 			'pager'    => $this->etudiantModel->pager,
 		];
+	}
+
+	/*---------------------------------------------------*/
+	/*                       SALLES                      */
+	/*---------------------------------------------------*/
+
+	public function getSallePourSelect() : array
+	{
+		return $this->salleModel->getPourSelect();
+	}
+
+	public function getLibelleTypeSalle(?string $numeroSalle): ?string
+	{
+		if ($numeroSalle === null || $numeroSalle === '') return null;
+
+		$salle = $this->salleModel->getParNumero($numeroSalle);
+
+		return $salle ? TypeExam::from($salle['type_salle'])->libelle() : null;
+	}
+
+	public function verifierTypeSalle(string $numeroSalle, string $typeExam): ?string
+	{
+		$salle = $this->salleModel->getParNumero($numeroSalle);
+		if (! $salle || TypeExam::tryFrom($typeExam) === null)
+		{
+			return null;
+		}
+
+		if ($salle['type_salle'] === $typeExam)
+		{
+			return null;
+		}
+
+		return 'La sallese ' . $salle['numero_salle'] . ' est de type "' . TypeExam::from($salle['type_salle'])->libelle()
+		     . '", alors que l\'évaluation est de type "' . TypeExam::from($typeExam)->libelle() . '".';
 	}
 
 	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle): bool

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TypeExam;
 use CodeIgniter\Model;
 
 class SalleModel extends Model
@@ -32,6 +33,27 @@ class SalleModel extends Model
 	public function getToutesLesSalles() : array
 	{
 		return $this->ordreEtageNumero()->findAll();
+	}
+
+	public function getParNumero(string $numeroSalle): ?array
+	{
+		return $this->where('numero_salle', $numeroSalle)->first();
+	}
+
+	public function getPourSelect(): array
+	{
+		$options = [];
+		foreach ($this->ordreEtageNumero()->findAll() as $salle)
+		{
+			$options[$salle['numero_salle']] = 'Salle ' . $salle['numero_salle'] . ' au ' . $salle['etage'] . ' ème étage (' . TypeExam::from($salle['type_salle'])->libelle() . ')';
+		}
+
+		return $options;
+	}
+
+	public function estUtilisee(string $numeroSalle): bool
+	{
+		return $this->db->table('rattrapage')->where('salle', $numeroSalle)->countAllResults() > 0;
 	}
 
 	/*--------------------------------------------------*/
