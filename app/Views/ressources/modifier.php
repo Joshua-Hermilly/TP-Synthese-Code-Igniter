@@ -25,6 +25,7 @@ MySGRDS | Modifier une ressource
     </div>
 
     <?= form_open('ressources/modifier/' . $ressource['code_ressource'], ['class' => 'form-mdp']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="form-group">
         <?= form_label('Nom', 'nom', ['class' => 'mdp-label']); ?>

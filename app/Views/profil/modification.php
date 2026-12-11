@@ -27,6 +27,7 @@ MySGRDS | Modification Compte
     <?= validation_list_errors() ?>
 
     <?= form_open_multipart('profil/mettre-a-jour', ['class' => 'form-modification']) ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="compte-layout">
 
