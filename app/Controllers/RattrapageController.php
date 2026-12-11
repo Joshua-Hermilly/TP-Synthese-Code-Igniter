@@ -100,7 +100,6 @@ class RattrapageController extends BaseController
 			return redirect()->to(site_url('rattrapage/ajouter/' . $idDs) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
 		}
 
-		/* Bouton "Actualiser les salles" : on réaffiche le formulaire avec les salles du type choisi */
 		if ($this->request->getPost('actualiser_salle') !== null)
 		{
 			$this->alerterTypeSalle();
@@ -265,7 +264,6 @@ class RattrapageController extends BaseController
 			return redirect()->to(site_url('rattrapage/modifier/' . $id) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
 		}
 
-		/* Bouton "Actualiser les salles" : on réaffiche le formulaire avec les salles du type choisi */
 		if ($this->request->getPost('actualiser_salle') !== null)
 		{
 			$this->alerterTypeSalle();
@@ -343,11 +341,6 @@ class RattrapageController extends BaseController
 		] + $this->donneesSalle($rattrapage['type_exam'], $rattrapage['salle']);
 	}
 
-	/**
-	 * Salles proposées (seulement celles du type de l'évaluation) + salle choisie, pour le formulaire.
-	 * Type   : celui envoyé, sinon celui de la saisie précédente (old), sinon celui par défaut (DS ou rattrapage).
-	 * Salle  : celle envoyée, sinon old, sinon celle du rattrapage modifié. Vidée si elle n'est pas du bon type.
-	 */
 	private function donneesSalle(string $typeParDefaut, string $salleParDefaut = ''): array
 	{
 		$type   = (string) ($this->request->getPost('type') ?? old('type') ?? $typeParDefaut);
@@ -360,7 +353,6 @@ class RattrapageController extends BaseController
 		];
 	}
 
-	// Alerte (affichée par le layout) si la salle choisie ne correspond plus au type de l'évaluation
 	private function alerterTypeSalle(): void
 	{
 		$salle = (string) ($this->request->getPost('room') ?? '');
