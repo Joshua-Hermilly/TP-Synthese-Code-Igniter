@@ -48,7 +48,7 @@ class SalleModel extends Model
 		$options = [];
 		foreach ($this->ordreEtageNumero()->findAll() as $salle)
 		{
-			$options[$salle['numero_salle']] = $salle['numero_salle'] . ' à étage ' . $salle['etage'];
+			$options[$salle['numero_salle']] = $salle['numero_salle'] ;
 		}
 
 		return $options;
