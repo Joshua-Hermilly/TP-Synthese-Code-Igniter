@@ -91,12 +91,8 @@ MySGRDS | Ajouter Rattrapage
                         'class="form-select" id="room" required'
                     ); ?>
 
-                    <?php // Pas de JS : le bouton renvoie le formulaire pour afficher le type de la salle choisie ?>
-                    <button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser la salle</button>
-
-                    <?php if ($typeSalle !== null): ?>
-                        <div class="info-value">Type de salle : <?= esc($typeSalle) ?></div>
-                    <?php endif; ?>
+                    <?php // Pas de JS : le bouton renvoie le formulaire pour ne proposer que les salles du type choisi ?>
+                    <button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
 
                     <?= validation_show_error('room') ?>
                 </div>
