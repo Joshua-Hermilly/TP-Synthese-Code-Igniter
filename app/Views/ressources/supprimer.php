@@ -45,6 +45,7 @@ MySGRDS | Supprimer une ressource
     <p class="subtitle">Cette action est définitive.</p>
 
     <?= form_open('ressources/supprimer/' . $ressource['code_ressource'], ['class' => 'form-mdp']) ?>
+    <?= form_hidden('_method', 'DELETE') ?>
 
     <div class="form-buttons">
         <a href="<?= site_url('ressources') ?>" class="btn-action btn-secondary">Annuler</a>

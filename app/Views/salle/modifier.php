@@ -35,6 +35,7 @@ MySGRDS | Modifier une salle
     <?php endif; ?>
 
     <?= form_open('salle/modifier/' . $salle['id_salle'], ['class' => 'form-mdp']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="form-group">
         <?= form_label('Numéro de salle', 'numero_salle', ['class' => 'mdp-label']); ?>

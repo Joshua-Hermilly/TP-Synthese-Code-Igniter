@@ -72,6 +72,7 @@ MySGRDS | Salles
 										'class'    => 'd-inline',
 										'onsubmit' => "return confirm('Supprimer cette salle ?');",
 									]) ?>
+										<?= form_hidden('_method', 'DELETE') ?>
 										<button type="submit"
 												class="btn btn-link btn-sm p-0 text-secondary text-decoration-none action-discrete action-supprimer"
 												title="Supprimer">Supprimer</button>

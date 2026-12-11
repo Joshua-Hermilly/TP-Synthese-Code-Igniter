@@ -23,6 +23,7 @@ MySGRDS | Modifier Rattrapage
 
 <div class="ds-ajout-container">
     <?php echo form_open('rattrapage/modifier/' . $rattrapage['id_rattrapage']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
     
     <div class="ds-ajout-layout">
 
