@@ -86,7 +86,7 @@ class RattrapageService extends BaseService
 	/*                       SALLES                      */
 	/*---------------------------------------------------*/
 
-	public function getSallesPourSelect(string $typeExam): array
+	public function getSallePourSelect(string $typeExam): array
 	{
 		return $this->salleModel->getPourSelect($typeExam);
 	}
