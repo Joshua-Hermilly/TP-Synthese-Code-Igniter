@@ -41,6 +41,7 @@ MySGRDS | Supprimer un élève
     <p class="subtitle">Cette action est définitive.</p>
 
     <?= form_open('eleves/supprimer/' . $etudiant['code_etudiant'], ['class' => 'form-mdp']) ?>
+    <?= form_hidden('_method', 'DELETE') ?>
 
     <div class="form-buttons">
         <a href="<?= site_url('eleves') ?>" class="btn-action btn-secondary">Annuler</a>

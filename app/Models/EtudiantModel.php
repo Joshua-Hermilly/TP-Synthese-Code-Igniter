@@ -38,6 +38,17 @@ class EtudiantModel extends Model
 					->findAll();
 	}
 
+	public function getAbsentsAvecJustifi(int $idDs, ?string $motCle = null): array
+	{
+		return $this->avecIdentite()
+					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
+					->joinAbsence($idDs)
+					->where('a.absence_justifiee', true)
+					->ordreAlphabetique()
+					->findAll();
+	}
+
+
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array
 	{
 		return $this->avecIdentite()
@@ -203,7 +214,6 @@ class EtudiantModel extends Model
 
 	private function avecIdentite(): static
 	{
-		/* Jointure gauche : un élève importé sans semestre reste affiché */
 		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, sem.code AS semestre')
 					->join  ('semestre sem', 'sem.id_semestre = etudiant.id_semestre', 'left');
 	}

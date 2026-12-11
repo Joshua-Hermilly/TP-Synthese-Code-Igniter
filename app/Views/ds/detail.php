@@ -127,15 +127,22 @@ MySGRDS | Visionner DS
 
     <?php $role = session()->get('fonction');?>
     <!-- Boutons d'action -->
-    <?php if ($role === 'ENS'): ?>
+    <?php if ($role === 'ENS' && !empty($nbJustifie) ): ?>
         <div class="action-buttons">
-            <a href="<?= base_url('ds/refuser/' . $ds['id_ds']) ?>" class="btn-action btn-refuse">
-                <span class="btn-icon">✕</span> Refuser le rattrapage
-            </a>
+            <?= form_open('ds/refuser/' . $ds['id_ds'], ['class' => 'd-inline']) ?>
+                <?= form_hidden('_method', 'PATCH') ?>
+                <button type="submit" class="btn-action btn-refuse">
+                    <span class="btn-icon">✕</span> Refuser le rattrapage
+                </button>
+            <?= form_close() ?>
             <a href="<?= base_url('rattrapage/ajouter/' . $ds['id_ds']) ?>" class="btn-action btn-validate">
                 <span class="btn-icon">✓</span> Valider le rattrapage
             </a>
         </div>
+    
+    <?php elseif ($role === 'ENS' && empty($nbJustifie) ): ?>  
+        <div class="alert alert-danger"> Aucun élève a une absence justifié. Pas de rattrapage possible.</div>
+
     <?php endif; ?>
 
     <?php if ($role === 'DE'): ?>

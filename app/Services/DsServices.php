@@ -76,6 +76,11 @@ class DsServices extends BaseService
 			'pager'    => $this->etudiantModel->pager ];
 	}
 
+	public function getAbsentsAvecJustifi(int $idDs, string $motCle): array
+	{
+		return $this->etudiantModel->getAbsentsAvecJustifi($idDs, $motCle);
+	}
+
 	public function getEtudiantsDuSemestre(string $codeSemestre, int $parPage, string $motCle): array
 	{
 		$etudiants = $this->etudiantModel->getEtudiantsDuSemestrePagines($codeSemestre, $parPage, $motCle);

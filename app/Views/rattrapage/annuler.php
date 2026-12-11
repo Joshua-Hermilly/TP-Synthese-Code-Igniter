@@ -31,6 +31,7 @@ MySGRDS | Annuler Rattrapage
     <p>Cette action est définitive.</p>
 
     <?php echo form_open('rattrapage/refuser/' . $rattrapage['id_rattrapage']); ?>
+    <?= form_hidden('_method', 'PATCH') ?>
     <div class="action-buttons">
         <a href="<?= base_url('rattrapage/modifier/' . $rattrapage['id_rattrapage']) ?>" class="btn-action btn-refuse" style="background-color: #6c757d; box-shadow: -4px -4px 0 #495057;">
             <span class="btn-icon">←</span> Non, revenir

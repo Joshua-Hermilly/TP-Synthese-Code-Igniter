@@ -22,6 +22,7 @@ MySGRDS | Modifier DS
 
 <div class="ds-ajout-container">
     <?php echo form_open('ds/modifier/' . $ds['id_ds']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="ds-ajout-layout">
         <div class="evaluation-section">

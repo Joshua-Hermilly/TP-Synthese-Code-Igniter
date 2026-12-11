@@ -316,7 +316,7 @@ class RattrapageController extends BaseController
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $keyword),
+			'students' => $this->service->getAbsentsAvecJustifi((int) $ds['id_ds'], $keyword),
 			'keyword'   => $keyword,
 			'selection' => session()->get($this->cleSelectionAjout((int) $ds['id_ds'])),
 			'types'     => TypeExam::pourSelect(),
