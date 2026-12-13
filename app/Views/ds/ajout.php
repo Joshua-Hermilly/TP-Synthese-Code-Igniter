@@ -9,6 +9,7 @@ Ajout d'un DS
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -19,6 +20,7 @@ MySGRDS | Ajout d'un DS
 
 <div class="ds-ajout-container">
     <?php echo form_open('ds/sauvegarder'); ?>
+    <?php echo form_hidden('semestre_affiche', $semester[0] ?? ''); ?>
     
     <div class="ds-ajout-layout">
         <!-- Colonne gauche: Évaluation -->
@@ -27,14 +29,20 @@ MySGRDS | Ajout d'un DS
             
             <div class="form-group">
                 <label for="semester">Semestre</label>
-                <?php echo form_dropdown('semester', $semesters, set_value('semester', $semester[0] ?? ''), 'class="form-select" id="semester"'); ?>
+                <?php echo form_dropdown('semester', $semesters, $semester[0] ?? '', 'class="form-select" id="semester"'); ?>
                 <?= validation_show_error('semester') ?>
             </div>
 
             <div class="form-group">
                 <label for="resource">Ressource</label>
-                <?php echo form_dropdown('resource', $resources, set_value('resource', $resource[0] ?? ''), 'class="form-select" id="resource"'); ?>
+                <?php echo form_dropdown('resource', $resources, $resource[0] ?? '', 'class="form-select" id="resource"'); ?>
                 <?= validation_show_error('resource') ?>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" formaction="<?= site_url('ds/actualiser') ?>" formnovalidate class="btn-recherche">
+                    Actualiser ressources, professeurs et étudiants
+                </button>
             </div>
 
             <div class="form-group">
@@ -81,14 +89,15 @@ MySGRDS | Ajout d'un DS
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
             
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
-                    onkeyup="filterStudents()"
                 >
+                <button type="submit" formaction="<?= site_url('ds/actualiser') ?>" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -98,7 +107,7 @@ MySGRDS | Ajout d'un DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -110,26 +119,24 @@ MySGRDS | Ajout d'un DS
                                 <td><?= esc($student['id']) ?></td>
                                 <td><?= esc($student['nom']) ?></td>
                                 <td><?= esc($student['prenom']) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
+                                <td><?= esc($student['semestre'] ?? '') ?></td>
                                 <td>
+                                    <?php echo form_hidden('affiche[' . esc($student['id']) . ']', '1'); ?>
                                     <?php echo form_checkbox(
                                         'absent[' . esc($student['id']) . ']',
                                         '1',
-                                        set_checkbox('absent[' . esc($student['id']) . ']', '1', isset($student['absent']) && $student['absent']),
-                                        'id="absent_' . esc($student['id']) . '" onchange="toggleJustified(this)"'
+                                        isset($selection['absent'][$student['id']]),
+                                        'id="absent_' . esc($student['id']) . '"'
                                     ); ?>
                                 </td>
                                 <td>
-                                    <?php 
-                                        $isAbsent = set_checkbox('absent[' . esc($student['id']) . ']', '1', isset($student['absent']) && $student['absent']);
-                                        $isDisabled = !$isAbsent ? 'disabled' : '';
-                                        echo form_checkbox(
-                                            'justifie[' . esc($student['id']) . ']',
-                                            '1',
-                                            set_checkbox('justifie[' . esc($student['id']) . ']', '1', isset($student['justifie']) && $student['justifie']),
-                                            'id="justifie_' . esc($student['id']) . '" ' . $isDisabled
-                                        ); 
-                                    ?>
+                                    <?php // Toujours actif : « justifié » est ignoré côté serveur si l'étudiant n'est pas absent ?>
+                                    <?php echo form_checkbox(
+                                        'justifie[' . esc($student['id']) . ']',
+                                        '1',
+                                        isset($selection['justifie'][$student['id']]),
+                                        'id="justifie_' . esc($student['id']) . '"'
+                                    ); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -151,7 +158,7 @@ MySGRDS | Ajout d'un DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'boutons') ?>
                 </div>
             </div>
         </div>
@@ -165,12 +172,4 @@ MySGRDS | Ajout d'un DS
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script>
-    document.body.setAttribute('data-base-url', '<?= base_url() ?>');
-</script>
-<script src="<?= base_url('assets/js/ds-ajout-common.js') ?>"></script>
-<script src="<?= base_url('assets/js/ds-ajout-dynamic.js') ?>"></script>
 <?= $this->endSection() ?>

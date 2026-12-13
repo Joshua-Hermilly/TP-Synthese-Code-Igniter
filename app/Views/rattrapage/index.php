@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>rattrapage<?= $this->endSection(); ?>
 
@@ -46,15 +47,14 @@ MySGRDS | Rattrapage
                         <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
                     <?php endforeach; ?>
                 </select>
-                
-                <select name="teacher" class="filter-select">
-                    <option value="">Enseignant</option>
-                    <?php foreach ($teachers as $nom => $fullname): ?>
-                        <option value="<?= esc($nom) ?>" <?= ($filters['teacher'] ?? '') === $nom ? 'selected' : '' ?>><?= esc($fullname) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            
+
+                <?= form_dropdown(
+                    'teacher',
+                    ['' => 'Enseignant'] + array_column($teachers, 'nom_complet', 'code'),
+                    $filters['teacher'] ?? '',
+                    ['class' => 'filter-select']
+                ) ?>
+                </div>
             <div class="date-filters">
                 <label>Fin :</label>
                 <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">
@@ -89,14 +89,14 @@ MySGRDS | Rattrapage
                 <?php if (!empty($rattrapagesList)): ?>
                     <?php foreach ($rattrapagesList as $rattrapage): ?>
                         <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($rattrapage['coderessource']) ?></td>
+                            <td><?= esc($rattrapage['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_ds']))) ?></td>
                             <td><?= esc(date('d/m/Y', strtotime($rattrapage['date_rattrapage']))) ?></td>
                             <td><?= esc(substr($rattrapage['heure_debut'], 0, 5)) ?></td>
                             <td><?= esc($rattrapage['duree_formatee']) ?></td>
                             <td><?= esc($rattrapage['salle']) ?></td>
-                            <td><?= esc(ucfirst(strtolower($rattrapage['type_exam']))) ?></td>
+                            <td><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></td>
                             <td>
                                 <?php
                                 switch ($rattrapage['etat']) {
@@ -128,14 +128,14 @@ MySGRDS | Rattrapage
 
                     <?php for ($i = count($rattrapagesList ?? []); $i < 10; $i++): ?>
                         <tr class="empty-row">
-                            <?php for ($j = 0; $j < 8; $j++): ?>
+                            <?php for ($j = 0; $j < 9; $j++): ?>
                                 <td></td>
                             <?php endfor; ?>
                         </tr>
                     <?php endfor; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="8" class="no-data">Aucun rattrapage trouvé</td>
+                        <td colspan="9" class="no-data">Aucun rattrapage trouvé</td>
                     </tr>
                 <?php endif; ?>
                 
@@ -146,13 +146,9 @@ MySGRDS | Rattrapage
 
     <!-- Pagination -->
     <div class="pagination-container">
-        <?= $pager->links('default', 'default_full') ?>
+        <?= $pager->links('default', 'liens') ?>
     </div>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/rattrapage-index.js') ?>"></script>
 <?= $this->endSection() ?>
 

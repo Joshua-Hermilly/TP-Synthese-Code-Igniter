@@ -18,28 +18,26 @@ MySGRDS | Modification Compte
 <div class="auth-container compte-card">
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger"><?= session()->getFlashdata('error') ?></div>
-    <?php endif; ?>
+        <div class="alert alert-danger"><?= esc( session()->getFlashdata('error') ) ?></div>
+    <?php endif; ?> 
     <?php if (session()->getFlashdata('message')): ?>
-        <div class="alert alert-success"><?= session()->getFlashdata('message') ?></div>
+        <div class="alert alert-success"><?= esc( session()->getFlashdata('message') ) ?></div>
     <?php endif; ?>
 
     <?= validation_list_errors() ?>
 
     <?= form_open_multipart('profil/mettre-a-jour', ['class' => 'form-modification']) ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="compte-layout">
 
         <div class="compte-left">
             <div class="profile-photo-block">
-                <?php if (!empty($user['photo'])) : ?>
-                    <img src="<?= base_url($user['photo']); ?>" alt="Profil" class="profile-photo-round">
-                <?php else : ?>
-                    <img src="https://via.placeholder.com/180" alt="Profil" class="profile-photo-round">
-                <?php endif; ?>
+                <?php helper('profil'); ?>
+                <img src="<?= url_photo_profil($user['photo'] ?? null) ?>" alt="Profil" class="profile-photo-round" id="apercu-photo">
 
                 <div class="photo-input-group">
-                    <?php echo form_upload('photo', '', 'id="photo"'); ?>
+                    <?php echo form_upload('photo', '', 'id="photo" accept="image/jpeg,image/png,image/webp"'); ?>
 
                     <?php
                     echo form_label('Changer la photo', 'photo', [
@@ -97,4 +95,10 @@ MySGRDS | Modification Compte
 
     <?= form_close() ?>
 </div>
+
 <?= $this->endSection(); ?>
+
+
+<?= $this->section("scripts") ?>
+    <script src="<?= base_url('assets/js/profil-pp.js') ?>"></script>
+<?= $this->endSection() ?>

@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>ds<?= $this->endSection(); ?>
 
@@ -7,6 +8,7 @@ Liste des DS
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-index.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -16,50 +18,7 @@ MySGRDS | DS
 <?= $this->section('content') ?>
 
 <div class="ds-index-container">
-    <!-- Section Filtres -->
-    <div class="filters-section">
-        <?php echo form_open('ds', ['method' => 'get', 'class' => 'filters-form']); ?>
-        <div class="filters-row">
-            <div class="search-box">
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($filters['keyword'] ?? '') ?>">
-            </div>
-            <div class="date-filters">
-                <label>Debut :</label>
-                <input type="date" name="date_debut" value="<?= esc($filters['date_debut'] ?? '') ?>">
-            </div>
-        </div>
-        <div class="filters-row">
-            <div class="dropdown-filters">
-                <select name="resource" class="filter-select">
-                    <option value="">Ressource</option>
-                    <?php foreach ($resources as $code => $nom): ?>
-                        <option value="<?= esc($code) ?>" <?= ($filters['resource'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nom) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <select name="semester" class="filter-select">
-                    <option value="">Semestre</option>
-                    <?php foreach ($semesters as $code => $label): ?>
-                        <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <select name="teacher" class="filter-select">
-                    <option value="">Enseignant</option>
-                    <?php foreach ($teachers as $nom => $fullname): ?>
-                        <option value="<?= esc($nom) ?>" <?= ($filters['teacher'] ?? '') === $nom ? 'selected' : '' ?>><?= esc($fullname) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="date-filters">
-                <label>Fin :</label>
-                <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">
-            </div>
-            <div class="filter-buttons">
-                <a href="<?= base_url('ds') ?>" class="btn-filter btn-reset">Retirer les filtres</a>
-                <button type="submit" class="btn-filter btn-search">Rechercher</button>
-            </div>
-        </div>
-        <?php echo form_close(); ?>
-    </div>
+    <?= view('layouts/filters', ['action' => 'ds']) ?>
 
     <!-- Section Tableau -->
     <div class="table-section">
@@ -78,39 +37,21 @@ MySGRDS | DS
             <tbody>
                 <?php if (!empty($dsList)): ?>
                     <?php foreach ($dsList as $ds): ?>
-                        <tr onclick="window.location='<?= base_url('ds/detail/' . $ds['id_ds']) ?>'" style="cursor: pointer;">
-                            <td><?= esc($ds['coderessource']) ?></td>
-                            <td><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></td>
-                            <td><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></td>
-                            <td><?= esc($ds['duree_formatee']) ?></td>
-                            <td><?= esc(ucfirst(strtolower($ds['type_exam']))) ?></td>
-                            <td><?= esc($ds['nb_absences']) ?></td>
+                        <?php
+                        $lien = base_url('ds/detail/' . $ds['id_ds']);
+                        $etat = Etat::tryFrom($ds['etat'] ?? '') ?? Etat::EN_ATTENTE;
+                        ?>
+                        <tr class="ligne-cliquable">
+                            <td><a href="<?= $lien ?>"><?= esc($ds['code_ressource']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(strtoupper($ds['enseignant_nom']) . ' ' . ucfirst($ds['enseignant_prenom'])) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(date('d/m/Y', strtotime($ds['date_ds']))) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($ds['duree_formatee']) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></a></td>
+                            <td><a href="<?= $lien ?>"><?= esc($ds['nb_absences']) ?></a></td>
                             <td>
-                                <?php
-                                // Traduire l'état pour afficher un texte compréhensible et associer une classe CSS
-                                switch ($ds['etat']) {
-                                    case 'PREVU':
-                                        $etatTexte = 'Rattrapage organisé';
-                                        $etatClass = 'etat-prevu';
-                                        break;
-                                    case 'REFUSE':
-                                        $etatTexte = 'Non-rattrapé';
-                                        $etatClass = 'etat-refuse';
-                                        break;
-                                    case 'TERMINE':
-                                        $etatTexte = 'Rattrapé';
-                                        $etatClass = 'etat-termine';
-                                        break;
-                                    case 'EN ATTENTE':
-                                    default:
-                                        $etatTexte = 'En attente';
-                                        $etatClass = 'etat-en-attente';
-                                        break;
-                                }
-                                ?>
-                                <span class="etat-badge <?= $etatClass ?>">
-                                    <?= esc($etatTexte) ?>
-                                </span>
+                                <a href="<?= $lien ?>">
+                                    <span class="etat-badge <?= $etat->classeCss() ?>"><?= esc($etat->libelle()) ?></span>
+                                </a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -131,16 +72,11 @@ MySGRDS | DS
             </tbody>
         </table>
 
-        <!-- Pagination -->
         <div class="pagination-container">
-            <?= $pager->links('default', 'default_full') ?>
+            <?= $pager->links('default', 'liens') ?>
         </div>
     </div>
 
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/ds-index.js') ?>"></script>
 <?= $this->endSection() ?>

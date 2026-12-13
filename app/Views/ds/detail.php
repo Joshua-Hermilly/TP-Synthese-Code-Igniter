@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>ds<?= $this->endSection(); ?>
 
@@ -13,6 +14,7 @@ MySGRDS | Visionner DS
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -27,7 +29,6 @@ MySGRDS | Visionner DS
 
 <div class="ds-detail-container">
     <div class="ds-detail-layout">
-        <!-- Colonne gauche: Évaluation -->
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
@@ -38,7 +39,7 @@ MySGRDS | Visionner DS
 
             <div class="info-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($ds['coderessource']) ?> <?= esc($ds['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($ds['code_ressource']) ?> <?= esc($ds['nom_ressource']) ?></div>
             </div>
 
             <div class="info-group">
@@ -53,7 +54,7 @@ MySGRDS | Visionner DS
 
             <div class="info-group">
                 <label>Type</label>
-                <div class="info-value"><?= esc(ucfirst(strtolower($ds['type_exam']))) ?></div>
+                <div class="info-value"><?= esc(TypeExam::from($ds['type_exam'])->libelle()) ?></div>
             </div>
 
             <div class="info-group">
@@ -62,13 +63,13 @@ MySGRDS | Visionner DS
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Etudiants</h2>
             
             <div class="search-input-group">
-                <?php echo form_open('ds/detail/' . $ds['id_ds'], ['method' => 'get']); ?>
-                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>" onchange="this.form.submit()">
+                <?php echo form_open('ds/detail/' . $ds['id_ds'], ['method' => 'get', 'class' => 'form-recherche']); ?>
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($keyword) ?>">
+                <button type="submit" class="btn-recherche">Rechercher</button>
                 <?php echo form_close(); ?>
             </div>
 
@@ -79,7 +80,7 @@ MySGRDS | Visionner DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -87,13 +88,13 @@ MySGRDS | Visionner DS
                     <tbody>
                         <?php if (!empty($students)): ?>
                             <?php foreach ($students as $student): ?>
-                                <tr>
+                                <tr class="<?= $student['justifie'] ? '' : 'absence-non-justifiee' ?>">
                                     <td><?= esc($student['id']) ?></td>
                                     <td><?= esc(strtoupper($student['nom'])) ?></td>
                                     <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                    <td><?= esc($student['classe']) ?></td>
+                                    <td><?= esc($student['semestre'] ?? '') ?></td>
                                     <td>
-                                        <input type="checkbox" <?= $student['absent'] ? 'checked' : '' ?> disabled>
+                                        <input type="checkbox" checked disabled>
                                     </td>
                                     <td>
                                         <input type="checkbox" <?= $student['justifie'] ? 'checked' : '' ?> disabled>
@@ -118,7 +119,7 @@ MySGRDS | Visionner DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'liens') ?>
                 </div>
             </div>
         </div>
@@ -126,15 +127,22 @@ MySGRDS | Visionner DS
 
     <?php $role = session()->get('fonction');?>
     <!-- Boutons d'action -->
-    <?php if ($role === 'ENS'): ?>
+    <?php if ($role === 'ENS' && !empty($nbJustifie) ): ?>
         <div class="action-buttons">
-            <a href="<?= base_url('ds/refuser/' . $ds['id_ds']) ?>" class="btn-action btn-refuse">
-                <span class="btn-icon">✕</span> Refuser le rattrapage
-            </a>
+            <?= form_open('ds/refuser/' . $ds['id_ds'], ['class' => 'd-inline']) ?>
+                <?= form_hidden('_method', 'PATCH') ?>
+                <button type="submit" class="btn-action btn-refuse">
+                    <span class="btn-icon">✕</span> Refuser le rattrapage
+                </button>
+            <?= form_close() ?>
             <a href="<?= base_url('rattrapage/ajouter/' . $ds['id_ds']) ?>" class="btn-action btn-validate">
                 <span class="btn-icon">✓</span> Valider le rattrapage
             </a>
         </div>
+    
+    <?php elseif ($role === 'ENS' && empty($nbJustifie) ): ?>  
+        <div class="alert alert-danger"> Aucun élève a une absence justifié. Pas de rattrapage possible.</div>
+
     <?php endif; ?>
 
     <?php if ($role === 'DE'): ?>
@@ -146,8 +154,4 @@ MySGRDS | Visionner DS
     <?php endif; ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/ds-detail.js') ?>"></script>
 <?= $this->endSection() ?>

@@ -24,24 +24,25 @@ MySGRDS | Modification mot de passe
 
     <?php if (session()->getFlashdata('error')): ?>
         <div class="alert alert-danger">
-            <?= session()->getFlashdata('error') ?>
+            <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('errors')): ?>
         <div class="alert alert-danger">
-            <?= implode('<br>', session()->getFlashdata('errors')) ?>
+            <?= implode('<br>', esc(session()->getFlashdata('errors'))) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('message')): ?>
         <div class="alert alert-success">
-            <?= session()->getFlashdata('message') ?>
+            <?= esc(session()->getFlashdata('message')) ?>
         </div>
     <?php endif; ?>
 
     <?php helper('form'); ?>
     <?= form_open('profil/sauvegarder', ['class' => 'form-mdp']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="form-group">
         <?= form_label('Mot de passe actuel', 'current_password', ['class' => 'mdp-label']); ?>

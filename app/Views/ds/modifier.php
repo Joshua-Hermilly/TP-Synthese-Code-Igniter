@@ -1,3 +1,4 @@
+<?php use App\Enums\Etat; use App\Enums\TypeExam; ?>
 <?= $this->extend('layouts/default') ?>
 <?= $this->section('pageType'); ?>ds<?= $this->endSection(); ?>
 
@@ -10,6 +11,7 @@ Modifier DS
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
 <link href="<?= base_url('assets/css/ds-detail.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/ds.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -20,9 +22,9 @@ MySGRDS | Modifier DS
 
 <div class="ds-ajout-container">
     <?php echo form_open('ds/modifier/' . $ds['id_ds']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
         <div class="evaluation-section">
             <h2 class="section-title">Modifier le DS</h2>
 
@@ -33,7 +35,7 @@ MySGRDS | Modifier DS
 
             <div class="form-group">
                 <label>Ressource</label>
-                <div class="info-value info-value-long"><?= esc($ds['coderessource']) ?> <?= esc($ds['nomressource']) ?></div>
+                <div class="info-value info-value-long"><?= esc($ds['code_ressource']) ?> <?= esc($ds['nom_ressource']) ?></div>
             </div>
 
             <div class="form-group">
@@ -63,7 +65,6 @@ MySGRDS | Modifier DS
             <div class="form-group">
                 <label for="duration">Durée de l'évaluation</label>
                 <?php 
-                    // Convertir les minutes en format HH:MM
                     $heures = floor($ds['duree_minutes'] / 60);
                     $mins = $ds['duree_minutes'] % 60;
                     $dureeFormatee = sprintf('%02d:%02d', $heures, $mins);
@@ -80,18 +81,19 @@ MySGRDS | Modifier DS
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
 
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword) ?>"
-                    onkeyup="filterStudents()"
                 >
+                <?php // Recherche = retour en page 1 : le contrôleur mémorise d'abord les cases cochées ?>
+                <button type="submit" name="page" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -101,7 +103,7 @@ MySGRDS | Modifier DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -112,26 +114,23 @@ MySGRDS | Modifier DS
                             <td><?= esc($student['id']) ?></td>
                             <td><?= esc(strtoupper($student['nom'])) ?></td>
                             <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                            <td><?= esc($student['classe']) ?></td>
+                            <td><?= esc($student['semestre'] ?? '') ?></td>
                             <td>
+                                <?php echo form_hidden('affiche[' . esc($student['id']) . ']', '1'); ?>
                                 <?php echo form_checkbox(
                                     'absent[' . esc($student['id']) . ']',
                                     '1',
-                                    set_checkbox('absent[' . esc($student['id']) . ']', '1', $student['absent']),
-                                    'id="absent_' . esc($student['id']) . '" onchange="toggleJustified(this)"'
+                                    isset($selection['absent'][$student['id']]),
+                                    'id="absent_' . esc($student['id']) . '"'
                                 ); ?>
                             </td>
                             <td>
-                                <?php 
-                                    $isAbsent = $student['absent'];
-                                    $isDisabled = !$isAbsent ? 'disabled' : '';
-                                    echo form_checkbox(
-                                        'justifie[' . esc($student['id']) . ']',
-                                        '1',
-                                        set_checkbox('justifie[' . esc($student['id']) . ']', '1', $student['justifie']),
-                                        'id="justifie_' . esc($student['id']) . '" ' . $isDisabled
-                                    ); 
-                                ?>
+                                <?php echo form_checkbox(
+                                    'justifie[' . esc($student['id']) . ']',
+                                    '1',
+                                    isset($selection['justifie'][$student['id']]),
+                                    'id="justifie_' . esc($student['id']) . '"'
+                                ); ?>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -139,7 +138,7 @@ MySGRDS | Modifier DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'boutons') ?>
                 </div>
             </div>
         </div>
@@ -156,11 +155,4 @@ MySGRDS | Modifier DS
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script>
-    document.body.setAttribute('data-base-url', '<?= base_url() ?>');
-</script>
-<script src="<?= base_url('assets/js/ds-ajout-common.js') ?>"></script>
 <?= $this->endSection() ?>

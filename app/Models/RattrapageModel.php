@@ -2,176 +2,195 @@
 
 namespace App\Models;
 
+use App\Enums\Etat;
 use CodeIgniter\Model;
+use DateTime;
 
 class RattrapageModel extends Model
 {
-    protected $table = 'rattrapage';
-    protected $primaryKey = 'id_rattrapage';
+	/*----------------------------------*/
+	/* ATTRIBUTS                        */
+	/*----------------------------------*/
+	protected $table            = 'rattrapage';
+	protected $primaryKey       = 'id_rattrapage';
+	protected $useAutoIncrement = true;
+	protected $returnType       = 'array';
+	protected $useTimestamps    = false;
+	protected $allowedFields    = [ 'id_ds', 'code_enseignant', 'date_rattrapage', 'heure_debut', 'duree_minutes', 'salle', 'type_exam', 'etat', 'mail_envoye', 'date_creation'];
+	protected array $casts      = [ 'mail_envoye' => '?boolean' ];
 
-    protected $returnType = 'array';
-    protected $useSoftDeletes = false;
+	/*----------------------------------*/
+	/* ATTRIBUTS                        */
+	/*----------------------------------*/
+	public function getPagines(int $parPage, array $filtres = []): array
+	{
+		$rattrapages = $this->select('rattrapage.id_rattrapage,
+								      rattrapage.id_ds,
+								      rattrapage.date_rattrapage,
+								      rattrapage.heure_debut,
+								      rattrapage.duree_minutes,
+								      rattrapage.salle,
+								      rattrapage.type_exam,
+								      rattrapage.etat,
+								      ressource.code_ressource,
+								      ressource.nom_ressource,
+								      rattrapage.code_enseignant   AS enseignant_code,
+								      enseignant.nom    AS enseignant_nom,
+								      enseignant.prenom AS enseignant_prenom,
+								      semestre.code     AS semestre_code,
+								      ds.date_ds')
+							->avecDetails()
+							->appliquerFiltres($filtres)
+							->orderBy('rattrapage.date_rattrapage', 'DESC')
+							->paginate($parPage, 'default');
 
-    protected $allowedFields = [
-        'id_ds',
-        'code',
-        'date_rattrapage',
-        'duree_minutes',
-        'heure_debut',
-        'etat',
-        'mail_envoye',
-        'date_creation',
-        'salle',
-        'type_exam'
-    ];
+		foreach ($rattrapages as &$rattrapage)
+		{
+			$rattrapage['duree_formatee'] = $this->formaterDuree((int) $rattrapage['duree_minutes']);
+		}
 
-    protected $useTimestamps = false;
+		return $rattrapages;
+	}
 
-    /**
-     * Récupère la liste des rattrapages avec pagination et filtres
-     */
-    public function getPaginatedRattrapages(int $perPage, array $filters = [])
-    {
-        $this->select('
-            rattrapage.id_rattrapage,
-            rattrapage.date_rattrapage,
-            rattrapage.duree_minutes,
-            rattrapage.heure_debut,
-            rattrapage.salle,
-            rattrapage.etat,
-            rattrapage.type_exam,
-            ressource.coderessource,
-            ressource.nomressource,
-            enseignant.nom as enseignant_nom,
-            enseignant.prenom as enseignant_prenom,
-            semestre.code as semestre_code,
-            ds.date_ds
-        ');
-        
-        $this->join('ds', 'ds.id_ds = rattrapage.id_ds');
-        $this->join('ressource', 'ressource.coderessource = ds.coderessource');
-        $this->join('enseignant', 'enseignant.code = rattrapage.code');
-        $this->join('semestre', 'semestre.id_semestre = ds.id_semestre');
+	public function getAvecDetails(int $idRattrapage): ?array
+	{
+		$rattrapage = $this->select('rattrapage.*,
+								     ds.date_ds,
+								     ds.type_exam      AS ds_type_exam,
+								     ressource.code_ressource,
+								     ressource.nom_ressource,
+								     rattrapage.code_enseignant   AS enseignant_code,
+								     enseignant.nom    AS enseignant_nom,
+								     enseignant.prenom AS enseignant_prenom,
+								     enseignant.email  AS enseignant_email,
+								     semestre.id_semestre,
+								     semestre.code     AS semestre_code')
+						   ->avecDetails()
+						   ->where('rattrapage.id_rattrapage', $idRattrapage)
+						   ->first();
 
-        if (!empty($filters['keyword'])) {
-            $this->groupStart()
-                 ->like('ressource.nomressource', $filters['keyword'])
-                 ->orLike('enseignant.nom', $filters['keyword'])
-                 ->orLike('ressource.coderessource', $filters['keyword'])
-                 ->groupEnd();
-        }
+		if ($rattrapage === null) return null;
 
-        if (!empty($filters['resource'])) {
-            $this->where('ds.coderessource', $filters['resource']);
-        }
+		$rattrapage['duree_formatee'    ] = $this->formaterDuree((int) $rattrapage['duree_minutes']);
+		$rattrapage['enseignant_complet'] = $rattrapage['enseignant_prenom'] . ' ' . $rattrapage['enseignant_nom'];
 
-        if (!empty($filters['semester'])) {
-            $this->where('semestre.code', $filters['semester']);
-        }
+		return $rattrapage;
+	}
 
-        if (!empty($filters['teacher'])) {
-            $this->where('enseignant.nom', $filters['teacher']);
-        }
+	public function getByDs(int $idDs): array
+	{
+		return $this->where  ('id_ds', $idDs)
+					->orderBy('date_rattrapage', 'ASC')
+					->findAll();
+	}
 
-        if (!empty($filters['date_debut'])) {
-            $this->where('rattrapage.date_rattrapage >=', $filters['date_debut']);
-        }
+	public function aDejaRattrapage(DateTime $debut, DateTime $fin, string $salle, ?int $idRattrapageExclu = null): bool
+	{
+		$this->where('etat !=', Etat::REFUSE->value)
+		     ->where('(date_rattrapage + heure_debut) < '                                         . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
+		     ->where('(date_rattrapage + heure_debut + duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false)
+		     ->where('salle', $salle);
 
-        if (!empty($filters['date_fin'])) {
-            $this->where('rattrapage.date_rattrapage <=', $filters['date_fin']);
-        }
+		if($idRattrapageExclu !== null)
+		{
+			$this->where('id_rattrapage !=', $idRattrapageExclu);
+		}
+		            
+		return $this->countAllResults() > 0;
+	}
 
-        $this->orderBy('rattrapage.date_rattrapage', 'DESC');
+	public function estEnseignentRattrapage(string $enseignantCode, int $idRattrapage) : bool
+	{
+		$rattrapageId = $this->select('id_rattrapage')
+		                     ->where('id_rattrapage'  , $idRattrapage  )
+					         ->where('code_enseignant', $enseignantCode)
+							 ->countAllResults();
+		return $rattrapageId > 0;
+	}
 
-        $results = $this->paginate($perPage, 'default');
+	/*----------------------------------*/
+	/* SET                              */
+	/*----------------------------------*/
+	public function creer(array $donnees): int|false
+	{
+		$id = $this->insert($this->versBooleen($donnees));
 
-        foreach ($results as &$row) {
-            $row['duree_formatee'] = $this->formatDuree($row['duree_minutes']);
-        }
+		if ($id === false) return false;
 
-        return $results;
-    }
+		return (int) $id;
+	}
 
-    /**
-     * Récupère un rattrapage avec tous ses détails
-     */
-    public function getRattrapageWithDetails(int $id)
-    {
-        $this->select('
-            rattrapage.*,
-            ds.date_ds,
-            ds.type_exam as ds_type_exam,
-            ressource.coderessource,
-            ressource.nomressource,
-            enseignant.code as enseignant_code,
-            enseignant.nom as enseignant_nom,
-            enseignant.prenom as enseignant_prenom,
-            semestre.id_semestre,
-            semestre.code as semestre_code
-        ');
-        
-        $this->join('ds', 'ds.id_ds = rattrapage.id_ds');
-        $this->join('ressource', 'ressource.coderessource = ds.coderessource');
-        $this->join('enseignant', 'enseignant.code = rattrapage.code');
-        $this->join('semestre', 'semestre.id_semestre = ds.id_semestre');
+	public function modifier(int $idRattrapage, array $donnees): bool
+	{
+		return $this->update($idRattrapage, $this->versBooleen($donnees));
+	}
 
-        $result = $this->where('rattrapage.id_rattrapage', $id)->first();
+	public function modifierEtat(int $idRattrapage, Etat $etat): bool
+	{
+		return $this->update($idRattrapage, ['etat' => $etat->value]);
+	}
 
-        if ($result) {
-            $result['duree_formatee'] = $this->formatDuree($result['duree_minutes']);
-            $result['enseignant_complet'] = $result['enseignant_prenom'] . ' ' . $result['enseignant_nom'];
-        }
+	public function marquerMailEnvoye(int $idRattrapage): bool
+	{
+		return $this->update($idRattrapage, ['mail_envoye' => true]);
+	}
 
-        return $result;
-    }
+	public function majEtats(): void
+	{
+		$this->where('etat', Etat::PREVU->value)
+			 ->where('date_rattrapage <', date('Y-m-d'))
+			 ->set  ('etat', Etat::TERMINE->value)
+			 ->update();
+	}
 
-    /**
-     * Insère un nouveau rattrapage
-     */
-    public function insertRattrapage(array $data)
-    {
-        return $this->insert($data);
-    }
+	/*----------------------------------*/
+	/* UTILITAIRES                      */
+	/*----------------------------------*/
+	private function avecDetails(): static
+	{
+		return $this->join('ds'        , 'ds.id_ds = rattrapage.id_ds')
+					->join('ressource' , 'ressource.code_ressource = ds.code_ressource')
+					->join('enseignant', 'enseignant.code = rattrapage.code_enseignant')
+					->join('semestre'  , 'semestre.id_semestre = ds.id_semestre');
+	}
 
-    /**
-     * Met à jour l'état d'un rattrapage
-     */
-    public function updateEtat(int $id, string $etat)
-    {
-        return $this->update($id, ['etat' => $etat]);
-    }
+	private function appliquerFiltres(array $filtres): static
+	{
+		if (! empty($filtres['keyword']))
+		{
+			$this->groupStart()
+				 ->like  ('ressource.nom_ressource' , $filtres['keyword'])
+				 ->orLike('ressource.code_ressource', $filtres['keyword'])
+				 ->orLike('enseignant.nom'         , $filtres['keyword'])
+				 ->orLike('enseignant.prenom'       , $filtres['keyword'])
+				 ->groupEnd();
+		}
 
-    /**
-     * Met à jour un rattrapage
-     */
-    public function updateRattrapage(int $id, array $data)
-    {
-        return $this->update($id, $data);
-    }
+		if (! empty($filtres['resource'  ])) $this->where('ds.code_ressource'            , $filtres['resource'  ]);
+		if (! empty($filtres['semester'  ])) $this->where('semestre.code'                , $filtres['semester'  ]);
+		if (! empty($filtres['teacher'   ])) $this->where('rattrapage.code_enseignant'   , $filtres['teacher'   ]);
+		if (! empty($filtres['etat'      ])) $this->where('rattrapage.etat'              , $filtres['etat'      ]);
+		if (! empty($filtres['date_debut'])) $this->where('rattrapage.date_rattrapage >=', $filtres['date_debut']);
+		if (! empty($filtres['date_fin'  ])) $this->where('rattrapage.date_rattrapage <=', $filtres['date_fin'  ]);
 
-    /**
-     * Formate la durée en HH:MM ou 1h30
-     */
-    private function formatDuree(int $minutes): string
-    {
-        $heures = floor($minutes / 60);
-        $mins = $minutes % 60;
-        return $heures . 'h' . sprintf('%02d', $mins);
-    }
+		return $this;
+	}
 
-    public function updateEtatByDate()
-    {
-        $now = date('Y-m-d');
+	private function formaterDuree(int $minutes): string
+	{
+		$heures = intdiv($minutes, 60);
+		$reste  = $minutes % 60;
 
-        $sql = "SELECT id_rattrapage 
-                FROM rattrapage 
-                WHERE date_rattrapage < ? AND etat != 'TERMINE'";
+		return $heures . 'h' . sprintf('%02d', $reste);
+	}
 
-        $query = $this->db->query($sql, [$now]);
-        $rattrapages = $query->getResultArray();
+	private function versBooleen(array $donnees): array
+	{
+		if (array_key_exists('mail_envoye', $donnees))
+		{
+			$donnees['mail_envoye'] = (bool) $donnees['mail_envoye'];
+		}
 
-        foreach ($rattrapages as $rattrapage) {
-            $this->updateEtat($rattrapage['id_rattrapage'], 'TERMINE');
-        }
-    }
+		return $donnees;
+	}
 }

@@ -9,6 +9,7 @@ Ajouter Rattrapage
 
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/ds-ajout.css') ?>" rel="stylesheet" />
+<link href="<?= base_url('assets/css/rattrapage.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>
 
 <?= $this->section('navbarTitle') ?>
@@ -19,29 +20,25 @@ MySGRDS | Ajouter Rattrapage
 
 <div class="ds-ajout-container">
     <?php echo form_open('rattrapage/sauvegarder/' . $DSInformation['idDs']); ?>
-    <?php echo form_hidden('codeEnseignant', $DSInformation['codeEnseignant']); ?>
     
     <div class="ds-ajout-layout">
-        <!-- Colonne gauche: Évaluation -->
+
         <div class="evaluation-section">
             <h2 class="section-title">Évaluation</h2>
             
             <div class="form-group">
                 <label>Semestre</label>
                 <div class="info-value"><?= esc($DSInformation['semester']) ?></div>
-                <?php echo form_hidden('semester', $DSInformation['semester']); ?>
             </div>
 
             <div class="form-group">
                 <label>Ressource</label>
                 <div class="info-value info-value-long"><?= esc($DSInformation['resource']) ?></div>
-                <?php echo form_hidden('resource', $DSInformation['resource']); ?>
             </div>
 
             <div class="form-group">
                 <label>Professeur</label>
                 <div class="info-value"><?= esc($DSInformation['teacher']) ?></div>
-                <?php echo form_hidden('teacher', $DSInformation['teacher']); ?>
             </div>
 
             <div class="form-group">
@@ -87,16 +84,17 @@ MySGRDS | Ajouter Rattrapage
 
                 <div class="form-group half">
                     <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room'),
-                        'required' => true,
-                        'placeholder' => '707',
-                        'maxlength' => 3
-                    ]); ?>
+                    <?php echo form_dropdown(
+                        'room',
+                        ['' => 'Choisir une salle'] + $salles,
+                        $salleChoisie ?? '',
+                        'class="form-select" id="room" required'
+                    ); ?>
+
+                    <div class="mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
+
                     <?= validation_show_error('room') ?>
                 </div>
             </div>
@@ -116,18 +114,20 @@ MySGRDS | Ajouter Rattrapage
             </div>
         </div>
 
-        <!-- Colonne droite: Étudiants -->
+
         <div class="students-section">
             <h2 class="section-title">Étudiants</h2>
             
-            <div class="search-input-group">
-                <input 
-                    type="text" 
-                    placeholder="Rechercher un étudiant..." 
+            <div class="search-input-group form-recherche">
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Rechercher un étudiant..."
                     id="student-search"
                     value="<?= esc($keyword ?? '') ?>"
-                    onkeyup="filterStudents()"
                 >
+                <?php // La recherche passe par le formulaire principal : le contrôleur mémorise d'abord les cases cochées ?>
+                <button type="submit" name="rechercher" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 
             <div class="students-table-container">
@@ -137,7 +137,7 @@ MySGRDS | Ajouter Rattrapage
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absence</th>
                             <th>Rattrapage</th>
                         </tr>
@@ -146,20 +146,23 @@ MySGRDS | Ajouter Rattrapage
                         <?php if (!empty($students)): ?>
 
                             <?php 
-                            $oldJustify = $old_justify ?? [];
                             foreach ($students as $student): 
                                 $sid = esc($student['id']);
-                                $checked = isset($oldJustify[$sid]) && $oldJustify[$sid] === 'on';
                             ?>
                             <tr>
                                 <td><?= esc($student['id']) ?></td>
                                 <td><?= esc(strtoupper($student['nom'])) ?></td>
                                 <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
+                                <td><?= esc($student['semestre'] ?? '') ?></td>
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
-                                    <?php echo form_hidden("justify[{$sid}]", 'off'); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', $checked); ?>
+                                    <?php echo form_hidden('affiches[]', $student['id']); ?>
+                                    <?php echo form_checkbox(
+                                        "justify[{$sid}]",
+                                        'on',
+                                        $student['justifie'] && isset($selection[$student['id']]),
+                                        $student['justifie'] ? '' : 'disabled'
+                                    ); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -181,16 +184,10 @@ MySGRDS | Ajouter Rattrapage
 
                     </tbody>
                 </table>
-                <div class="pagination-container">
-                    <?php if (isset($pager)): ?>
-                        <?= $pager->links('default', 'default_full') ?>
-                    <?php endif; ?>
-                </div>
             </div>
         </div>
     </div>
 
-    <!-- Bouton Submit -->
     <div class="submit-container">
         <?php echo form_submit('submit', '+ Ajouter le Rattrapage', 'class="btn-submit"'); ?>
     </div>
@@ -198,8 +195,4 @@ MySGRDS | Ajouter Rattrapage
     <?php echo form_close(); ?>
 </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/rattrapage-ajout.js') ?>"></script>
 <?= $this->endSection() ?>
