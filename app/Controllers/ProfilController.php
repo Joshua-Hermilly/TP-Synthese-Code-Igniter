@@ -161,30 +161,51 @@ class ProfilController extends BaseController
 
 	public function gererRessources()
 	{
+		$semestres = $this->profilService->getSemestres();
+		$semestre  = (string) ($this->request->getGet('semester') ?? '');
+		if (! \array_key_exists($semestre, $semestres))
+		{
+			$semestre = (string) (array_key_first($semestres) ?? '');
+		}
+
 		return view('profil/gestion_ressources', [
 			'enseignantRessource' => $this->profilService->getCodesRessources(session()->get('code')),
+			'semestres'           => $semestres,
+			'semestre'            => $semestre,
+			'ressources'          => $semestre === '' ? [] : $this->profilService->getRessourcesDuSemestre($semestre),
 		]);
 	}
 
 	public function mettreAJourRessources()
 	{
+		$semestre   = (string) ($this->request->getPost('semester') ?? '');
+		$semestres  = $this->profilService->getSemestres();
 		$ressources = $this->request->getPost('resources') ?? [];
 
-		if (! $this->profilService->remplacerRessources(session()->get('code'), $ressources))
+		if (! \array_key_exists($semestre, $semestres) || ! \is_array($ressources))
 		{
 			return redirect()->to(site_url('profil/gestion-ressources'))
+			                 ->with('error', 'Les ressources transmises sont invalides.');
+		}
+		foreach ($ressources as $ressource)
+		{
+			if (! \is_string($ressource))
+			{
+				return redirect()->to(site_url('profil/gestion-ressources'))
+				                 ->with('error', 'Les ressources transmises sont invalides.');
+			}
+		}
+
+		$destination = site_url('profil/gestion-ressources') . '?' . http_build_query(['semester' => $semestre]);
+		if (! $this->profilService->remplacerRessourcesDuSemestre(session()->get('code'), $semestre, $ressources))
+		{
+			return redirect()->to($destination)
+			                 ->withInput()
 			                 ->with('error', 'Erreur lors de la mise à jour des ressources.');
 		}
 
-		return redirect()->to(site_url('profil/gestion-ressources'))
+		return redirect()->to($destination)
 		                 ->with('message', 'Ressources mises à jour avec succès.');
-	}
-
-	public function getRessourcesParSemestre()
-	{
-		$semestre = $this->request->getGet('semester') ?? '';
-
-		return $this->response->setJSON($this->profilService->getRessourcesDuSemestre($semestre));
 	}
 
 	/*----------------------------------*/

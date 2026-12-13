@@ -16,25 +16,34 @@
 </div>
 <?php endif; ?>
 
+<?= form_open('profil/gestion-ressources', ['method' => 'get']) ?>
 <div class="form-group">
-    <label for="semester-select">Sélectionnez un semestre</label>
-    <select id="semester-select" class="form-select">
-        <option value="S1">S1</option>
-        <option value="S2">S2</option>
-        <option value="S3">S3</option>
-        <option value="S4">S4</option>
-        <option value="S5">S5</option>
-        <option value="S6">S6</option>
-    </select>
+    <?= form_label('Sélectionnez un semestre', 'semester-select') ?>
+    <?= form_dropdown('semester', $semestres, $semestre, ['id' => 'semester-select', 'class' => 'form-select']) ?>
+    <button type="submit" class="btn btn-secondary mt-2">Afficher les ressources</button>
 </div>
+<?= form_close() ?>
 
-<form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form"
-      data-url-ressources="<?= site_url('profil/getResourcesBySemester') ?>"
-      data-ressources="<?= esc(json_encode($enseignantRessource), 'attr') ?>">
-    <?= csrf_field() ?>
-    <input type="hidden" name="_method" value="PUT">
+<?= form_open('profil/update-ressources') ?>
+    <?= form_hidden('_method', 'PUT') ?>
+    <?= form_hidden('semester', $semestre) ?>
 
-    <ul id="resources-list"></ul>
+    <ul id="resources-list">
+        <?php if (empty($ressources)): ?>
+            <li>Aucune ressource disponible pour ce semestre.</li>
+        <?php else: ?>
+            <?php $selection = (array) old('resources', $enseignantRessource); ?>
+            <?php foreach ($ressources as $ressource): ?>
+                <?php $code = $ressource['code_ressource']; ?>
+                <li>
+                    <label for="ressource_<?= esc($code, 'attr') ?>">
+                        <?= form_checkbox('resources[]', $code, in_array($code, $selection, true), ['id' => 'ressource_' . $code]) ?>
+                        <?= esc($code . ' - ' . $ressource['nom_ressource']) ?>
+                    </label>
+                </li>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </ul>
 
     <button type="submit" class="btn btn-primary">Enregistrer</button>
 </form>

@@ -36,7 +36,6 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 
 		$routes->get ('gestion-ressources'    , 'ProfilController::gererRessources');
 		$routes->put ('update-ressources'     , 'ProfilController::mettreAJourRessources');
-		$routes->get ('getResourcesBySemester', 'ProfilController::getRessourcesParSemestre');
 	});
 
 	$routes->group('ds', function ($routes)
