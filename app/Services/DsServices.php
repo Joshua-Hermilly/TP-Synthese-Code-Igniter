@@ -17,8 +17,6 @@ class DsServices extends BaseService
 	/*----------------------------------*/
 	/*              ATTRIBUTS           */
 	/*----------------------------------*/
-	private const REGEX_HEURE = '/^(?:[01]\d|2[0-3]):[0-5]\d$/';
-
 	private SemestreModel   $semestreModel;
 	private RessourceModel  $ressourceModel;
 	private EnseignantModel $enseignantModel;
@@ -144,7 +142,7 @@ class DsServices extends BaseService
 		return [
 			'date'     => 'required|valid_date',
 			'type'     => 'required|in_list[' . TypeExam::pourInList() . ']',
-			'duration' => 'required|regex_match[' . self::REGEX_HEURE . ']' ];
+			'duration' => 'required|regex_match[/^(?=.*[1-9])(?:[01]\d|2[0-3]):[0-5]\d$/]' ];
 	}
 
 	/*------------------------------------------------------*/

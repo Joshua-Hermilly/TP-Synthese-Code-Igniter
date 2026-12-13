@@ -104,7 +104,7 @@ class RattrapageController extends BaseController
 			'date'      => 'required|valid_date',
 			'hour'      => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'      => 'required|in_list[' . TypeExam::pourInList() . ']',
-			'duration'  => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'duration'  => 'required|regex_match[/^(?=.*[1-9])(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'room'      => 'required|alpha_numeric|max_length[10]',
 			'justify.*' => 'in_list[on,off]',
 		];
@@ -227,7 +227,7 @@ class RattrapageController extends BaseController
 			'date'     => 'required|valid_date',
 			'hour'     => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'type'     => 'required|in_list[' . TypeExam::pourInList() . ']',
-			'duration' => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
+			'duration' => 'required|regex_match[/^(?=.*[1-9])(?:[01]\d|2[0-3]):[0-5]\d$/]',
 			'room'     => 'required|alpha_numeric|max_length[10]',
 		];
 
