@@ -3,6 +3,7 @@
 <?= $this->section('title') ?>Ajouter une salle<?= $this->endSection() ?>
 
 <?= $this->section('pageType'); ?>salle<?= $this->endSection(); ?>
+<?= $this->section('hideAddButton') ?>true<?= $this->endSection() ?>
 
 <?= $this->section('backUrl') ?><?= base_url('salle') ?><?= $this->endSection() ?>
 
