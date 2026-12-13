@@ -1,13 +1,5 @@
 <?php
 
-use CodeIgniter\Pager\PagerRenderer;
-
-/**
- * Pagination en liens : les numéros de page entourés de « << » (première page)
- * et « >> » (dernière page), affichés seulement quand ces pages ne sont pas déjà visibles.
- *
- * @var PagerRenderer $pager
- */
 $pager->setSurroundCount(2);
 ?>
 
