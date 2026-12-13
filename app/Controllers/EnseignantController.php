@@ -31,6 +31,23 @@ class EnseignantController extends BaseController
 		]);
 	}
 
+	public function ajout()
+	{
+		return view('gestion/ajout', [
+			'title'       => 'Ajouter un enseignant',
+			'pageType'    => 'enseignants',
+			'backUrl'     => 'enseignants',
+			'action'      => 'enseignants/ajouter',
+			'description' => 'L’enseignant recevra un email pour définir son mot de passe.',
+			'fields'      => [
+				['name' => 'username', 'label' => 'Code enseignant', 'maxlength' => 10],
+				['name' => 'nom',      'label' => 'Nom',             'maxlength' => 100],
+				['name' => 'prenom',   'label' => 'Prénom',          'maxlength' => 100],
+				['name' => 'email',    'label' => 'Email',           'type' => 'email', 'maxlength' => 100],
+			],
+		]);
+	}
+
 	public function ajouter()
 	{
 		$rules = [

@@ -99,6 +99,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 	{
 		// Eleves
 		$routes->get   (''                    , 'ElevesController::index');
+		$routes->get   ('ajouter'             , 'ElevesController::ajout');
 		$routes->post  ('importer'            , 'ElevesController::importer');
 		$routes->post  ('ajouter'             , 'ElevesController::ajouter');
 		$routes->get   ('modifier/(:segment)' , 'ElevesController::modifier/$1');
@@ -111,6 +112,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 	{
 		// Ressources
 		$routes->get   (''                    , 'RessourcesController::index'         );
+		$routes->get   ('ajouter'             , 'RessourcesController::ajout'          );
 		$routes->post  ('ajouter'             , 'RessourcesController::ajouter'       );
 		$routes->get   ('modifier/(:segment)' , 'RessourcesController::modifier/$1'   );
 		$routes->put   ('modifier/(:segment)' , 'RessourcesController::mettreAJour/$1');
@@ -122,6 +124,7 @@ $routes->group('', ['filter' => 'connexion'], function ($routes)
 	{
 		// Enseignants
 		$routes->get   (''                    , 'EnseignantController::index'         );
+		$routes->get   ('ajouter'             , 'EnseignantController::ajout'          );
 		$routes->post  ('ajouter'             , 'EnseignantController::ajouter'       );
 		$routes->get   ('modifier/(:segment)' , 'EnseignantController::modifier/$1'   );
 		$routes->put   ('modifier/(:segment)' , 'EnseignantController::mettreAJour/$1');

@@ -96,12 +96,19 @@
 			</div>
 			<?php $pageType = $this->renderSection('pageType'); ?>
 			<div class="d-flex align-items-center" style="gap: 15px;">
-				<?php if ($pageType === 'ds' && $role == 'DE'): ?>
-					<a class="btn btn-custom me-2" href="<?= base_url('ds/ajouter') ?>">+ Ajouter un DS</a>
-				<?php endif; ?>
-
-				<?php if ($pageType === 'salle' && $role == 'DE'): ?>
-					<a class="btn btn-custom me-2" href="<?= base_url('salle/ajouter') ?>">+ Ajouter une salle</a>
+				<?php
+					$actionsAjout = [
+						'ds'         => ['url' => 'ds/ajouter'         , 'libelle' => 'un DS'],
+						'salle'      => ['url' => 'salle/ajouter'      , 'libelle' => 'une salle'],
+						'enseignants'=> ['url' => 'enseignants/ajouter', 'libelle' => 'un enseignant'],
+						'eleves'     => ['url' => 'eleves/ajouter'     , 'libelle' => 'un élève'],
+						'ressources' => ['url' => 'ressources/ajouter' , 'libelle' => 'une ressource'],
+					];
+				?>
+				<?php if ($role === 'DE' && isset($actionsAjout[$pageType])): ?>
+					<a class="btn btn-custom me-2" href="<?= base_url($actionsAjout[$pageType]['url']) ?>">
+						+ Ajouter <?= esc($actionsAjout[$pageType]['libelle']) ?>
+					</a>
 				<?php endif; ?>
 
 				<?php if ($userFirstName && $userName): ?>

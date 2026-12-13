@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TypeExam;
 use App\Models\SalleModel;
+use CodeIgniter\Pager\Pager;
 use Override;
 
 class SalleService extends BaseService
@@ -25,9 +26,14 @@ class SalleService extends BaseService
 	/*                     ACCESSEURS                    */
 	/*---------------------------------------------------*/
 
-	public function getSalles() : array
+	public function getPagines(int $parPage): array
 	{
-		return $this->salleModel->getToutesLesSalles();
+		return $this->salleModel->getPagines($parPage);
+	}
+
+	public function getPager(): Pager
+	{
+		return $this->salleModel->pager;
 	}
 
 	public function getSalle(int $idSalle): ?array
