@@ -111,6 +111,11 @@
     z-index: 2;
 }
 
+.my-navbar .btn-custom-profile.active
+{
+    background-color: #009371;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 .my-navbar .dropdown-toggle::after
 {
     margin-left: 10px;

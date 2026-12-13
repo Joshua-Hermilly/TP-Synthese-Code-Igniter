@@ -252,6 +252,7 @@
     background-color: #009371;
 }
 
+.pagination-container .pagination li.active a,
 .pagination-container .pagination li.active span
 {
     background-color: #009371;

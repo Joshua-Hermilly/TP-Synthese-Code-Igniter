@@ -2,6 +2,12 @@
 
 <?= $this->section('title') ?>Gestion des ressources associées<?= $this->endSection() ?>
 
+<?= $this->section('pageType'); ?>profil<?= $this->endSection(); ?>
+
+<?= $this->section('navbarTitle') ?>
+MySGRDS | Gestion des ressources
+<?= $this->endSection() ?>
+
 <?= $this->section('styles') ?>
 <link href="<?= base_url('assets/css/gestion-ressources.css') ?>" rel="stylesheet" />
 <?= $this->endSection() ?>

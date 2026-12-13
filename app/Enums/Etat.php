@@ -20,6 +20,18 @@ enum Etat: string
         };
     }
 
+    /** Libellé affiché pour un rattrapage (libelle() décrit l'état d'un DS). */
+    public function libelleRattrapage(): string
+    {
+        return match ($this)
+        {
+            self::PREVU      => 'Prévu',
+            self::REFUSE     => 'Annulé',
+            self::TERMINE    => 'Terminé',
+            self::EN_ATTENTE => 'En attente',
+        };
+    }
+
     public function classeCss(): string
     {
         return match ($this)
