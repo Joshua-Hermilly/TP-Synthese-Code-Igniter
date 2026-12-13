@@ -57,7 +57,7 @@ class DsController extends BaseController
 		$perPage    = max((int) ($this->request->getGet('perPage') ?? 10), 1);
 		$keyword    = $this->request->getGet('keyword') ?? '';
 		$etudiants  = $this->dsService->getAbsentsDuDs((int) $id, $perPage, $keyword);
-		$nbJustifie =  $this->dsService->getAbsentsAvecJustifi($id, $keyword);
+		$nbJustifie = $this->dsService->getAbsentsAvecJustifi((int) $id);
 
 		return view('ds/detail', [
 			'students'   => $etudiants['students'],

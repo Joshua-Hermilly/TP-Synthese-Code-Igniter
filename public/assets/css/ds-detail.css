@@ -171,6 +171,12 @@
     background-color: #f9f9f9;
 }
 
+.students-table tbody tr.absence-non-justifiee
+{
+    color: #6c757d;
+    background-color: #e9ecef;
+}
+
 .students-table input[type="checkbox"]
 {
     width: 18px;

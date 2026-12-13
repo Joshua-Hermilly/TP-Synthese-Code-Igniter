@@ -31,15 +31,12 @@
 <form method="post" action="<?= site_url('profil/update-ressources') ?>" id="resources-form"
       data-url-ressources="<?= site_url('profil/getResourcesBySemester') ?>"
       data-ressources="<?= esc(json_encode($enseignantRessource), 'attr') ?>">
+    <?= csrf_field() ?>
+    <input type="hidden" name="_method" value="PUT">
 
     <ul id="resources-list"></ul>
 
     <button type="submit" class="btn btn-primary">Enregistrer</button>
 </form>
 
-<?= $this->endSection() ?>
-
-
-<?= $this->section('scripts') ?>
-    <script src="<?= base_url('assets/js/gestion-ressources.js') ?>"></script>
 <?= $this->endSection() ?>

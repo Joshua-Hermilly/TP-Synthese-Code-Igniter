@@ -23,6 +23,7 @@ MySGRDS | Modifier Rattrapage
 
 <div class="ds-ajout-container">
     <?php echo form_open('rattrapage/modifier/' . $rattrapage['id_rattrapage']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
     
     <div class="ds-ajout-layout">
 
@@ -86,15 +87,17 @@ MySGRDS | Modifier Rattrapage
 
                 <div class="form-group half">
                     <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room', $rattrapage['salle']),
-                        'required' => true,
-                        'maxlength' => 10
-                    ]); ?>
+                    <?php echo form_dropdown(
+                        'room',
+                        ['' => 'Choisir une salle'] + $salles,
+                        $salleChoisie ?? '',
+                        'class="form-select" id="room" required'
+                    ); ?>
+
+                    <div class= "mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
+
                     <?= validation_show_error('room') ?>
                 </div>
             </div>
@@ -129,7 +132,7 @@ MySGRDS | Modifier Rattrapage
                     id="student-search"
                     value="<?= esc($keyword) ?>"
                 >
-                <?php // La recherche passe par le formulaire principal : le contrôleur mémorise d'abord les cases cochées ?>
+
                 <button type="submit" name="rechercher" value="1" formnovalidate class="btn-recherche">Rechercher</button>
             </div>
 

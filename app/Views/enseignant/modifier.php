@@ -25,6 +25,7 @@ MySGRDS | Modifier un enseignant
     </div>
 
     <?= form_open('enseignants/modifier/' . rawurlencode($enseignant['code']), ['class' => 'form-mdp']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="form-group">
         <?= form_label('Nom', 'nom', ['class' => 'mdp-label']); ?>

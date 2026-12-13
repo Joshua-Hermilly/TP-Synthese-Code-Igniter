@@ -45,6 +45,7 @@ MySGRDS | Supprimer un enseignant
     <p class="subtitle">Cette action est définitive.</p>
 
     <?= form_open('enseignants/supprimer/' . rawurlencode($enseignant['code']), ['class' => 'form-mdp']) ?>
+    <?= form_hidden('_method', 'DELETE') ?>
 
     <div class="form-buttons">
         <a href="<?= site_url('enseignants') ?>" class="btn-action btn-secondary">Annuler</a>

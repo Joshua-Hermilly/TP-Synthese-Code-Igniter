@@ -100,6 +100,14 @@ class RattrapageController extends BaseController
 			return redirect()->to(site_url('rattrapage/ajouter/' . $idDs) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
 		}
 
+		if ($this->request->getPost('actualiser_salle') !== null)
+		{
+			$this->alerterTypeSalle();
+			session()->setFlashdata('garderSelection', true);
+
+			return redirect()->to(site_url('rattrapage/ajouter/' . $idDs) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
+		}
+
 		$rules = [
 			'date'      => 'required|valid_date',
 			'hour'      => 'required|regex_match[/^(?:[01]\d|2[0-3]):[0-5]\d$/]',
@@ -109,21 +117,24 @@ class RattrapageController extends BaseController
 			'justify.*' => 'in_list[on,off]',
 		];
 
-		$date     = $this->request->getPost("date"    );
-		$hour     = $this->request->getPost("hour"    );
-		$duration = $this->request->getPost("duration");
-		$salle    = $this->request->getPost("room"    );
-		if( $this->service->aDejaRattrapage($date, $hour, $duration, $salle) )
-		{
-			session()->setFlashdata('garderSelection', true);
-			return redirect()->back()->withInput()->with('error', 'Une rattrapage existe déjà à ce moment, la salle, un éleve ou enseignant est disponible.');
-		}
-
 		if (! $this->validate($rules)) 
 		{
 			$keyword = $this->request->getPost('keyword') ?? '';
 
 			return view('rattrapage/ajout', $this->donneesAjout($ds, $keyword, $this->validator));
+		}
+
+		if ($this->salleDejaPrise())
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
+		}
+
+		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
+		if ($messageType !== null)
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', $messageType);
 		}
 
 		$idRattrapage = $this->service->creer($ds, $this->request->getPost(), array_fill_keys(array_keys($selection), 'on'));
@@ -248,6 +259,14 @@ class RattrapageController extends BaseController
 			return redirect()->to(site_url('rattrapage/modifier/' . $id) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
 		}
 
+		if ($this->request->getPost('actualiser_salle') !== null)
+		{
+			$this->alerterTypeSalle();
+			session()->setFlashdata('garderSelection', true);
+
+			return redirect()->to(site_url('rattrapage/modifier/' . $id) . '?' . http_build_query(['keyword' => $this->request->getPost('keyword') ?? '']))->withInput();
+		}
+
 		if (! $this->validate($rules))
 		{
 			$keyword = $this->request->getPost('keyword') ?? '';
@@ -257,6 +276,19 @@ class RattrapageController extends BaseController
 				$keyword,
 				$this->validator
 			));
+		}
+
+		if ($this->salleDejaPrise($id))
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
+		}
+
+		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
+		if ($messageType !== null)
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', $messageType);
 		}
 
 		$tousLesAbsents = array_column($this->service->getAbsentsAvecConvocation((int) $rattrapage['id_ds'], ''), 'id');
@@ -283,11 +315,11 @@ class RattrapageController extends BaseController
 				'type'           => $ds['type_exam'],
 				'duration'       => $ds['duree_minutes'],
 			],
-			'students' => $this->service->getAbsentsAvecJustifi((int) $ds['id_ds'], $keyword),
+			'students' => $this->service->getAbsentsAvecConvocation((int) $ds['id_ds'], $keyword),
 			'keyword'   => $keyword,
 			'selection' => session()->get($this->cleSelectionAjout((int) $ds['id_ds'])),
 			'types'     => TypeExam::pourSelect(),
-		];
+		] + $this->donneesSalle($ds['type_exam']);
 
 		if ($validation !== null) 
 		{
@@ -306,7 +338,31 @@ class RattrapageController extends BaseController
 			'rattrapage' => $rattrapage,
 			'types'      => TypeExam::pourSelect(),
 			'validation' => $validation,
+		] + $this->donneesSalle($rattrapage['type_exam'], $rattrapage['salle']);
+	}
+
+	private function donneesSalle(string $typeParDefaut, string $salleParDefaut = ''): array
+	{
+		$type   = (string) ($this->request->getPost('type') ?? old('type') ?? $typeParDefaut);
+		$salle  = (string) ($this->request->getPost('room') ?? old('room') ?? $salleParDefaut);
+		$salles = $this->service->getSallePourSelect($type);
+
+		return [
+			'salles'       => $salles,
+			'salleChoisie' => isset($salles[$salle]) ? $salle : '',
 		];
+	}
+
+	private function alerterTypeSalle(): void
+	{
+		$salle = (string) ($this->request->getPost('room') ?? '');
+		if ($salle === '') return;
+
+		$message = $this->service->verifierTypeSalle($salle, (string) ($this->request->getPost('type') ?? ''));
+		if ($message !== null)
+		{
+			session()->setFlashdata('error', $message);
+		}
 	}
 
 	private function cleSelectionAjout(int $idDs): string
@@ -338,5 +394,16 @@ class RattrapageController extends BaseController
 		session()->set($cle, $selection);
 
 		return $selection;
+	}
+
+	private function salleDejaPrise(?int $idRattrapageExclu = null): bool
+	{
+		return $this->service->aDejaRattrapage(
+			(string) $this->request->getPost('date'),
+			(string) $this->request->getPost('hour'),
+			(string) $this->request->getPost('duration'),
+			(string) $this->request->getPost('room'),
+			$idRattrapageExclu
+		);
 	}
 }

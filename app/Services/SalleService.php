@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\TypeExam;
 use App\Models\SalleModel;
 use Override;
 
@@ -29,7 +30,7 @@ class SalleService extends BaseService
 		return $this->salleModel->getToutesLesSalles();
 	}
 
-	function getSalle(int $idSalle): ?array
+	public function getSalle(int $idSalle): ?array
 	{
 		return $this->salleModel->find($idSalle);
 	}
@@ -37,6 +38,18 @@ class SalleService extends BaseService
 	public function getNumerosSalles(): array
 	{
 		return $this->salleModel->getNumeros();
+	}
+
+	public function getTypesSalle(): array
+	{
+		return TypeExam::pourSelect();
+	}
+
+	public function estUtilisee(int $idSalle): bool
+	{
+		$salle = $this->salleModel->find($idSalle);
+
+		return $salle !== null && $this->salleModel->estUtilisee($salle['numero_salle']);
 	}
 
 	/*---------------------------------------------------*/
@@ -55,6 +68,11 @@ class SalleService extends BaseService
 
 	public function supprimerSalle(int $idSalle): bool
 	{
+		if ($this->estUtilisee($idSalle))
+		{
+			return false;
+		}
+
 		return $this->salleModel->supprimerSalle($idSalle);
 	}
 
@@ -67,7 +85,7 @@ class SalleService extends BaseService
 		return [
 			'numero_salle' => 'required|alpha_numeric|max_length[10]',
 			'etage'        => 'required|integer',
-			'type_salle'   => 'required|max_length[5]',
+			'type_salle'   => 'required|in_list[' . TypeExam::pourInList() . ']',
 			'a_machine'    => 'permit_empty|in_list[0,1]',
 		];
 	}
@@ -76,7 +94,7 @@ class SalleService extends BaseService
 	{
 		$donnees = $this->donneesSalle($post);
 
-		return $this->salleModel->existe($donnees['numero_salle'], $donnees['etage'], $idExclu);
+		return $this->salleModel->existe($donnees['numero_salle'], $idExclu);
 	}
 
 	/*---------------------------------------------------*/
@@ -88,7 +106,7 @@ class SalleService extends BaseService
 		return [
 			'numero_salle' => strtoupper(trim($post['numero_salle'])),
 			'etage'        => (int) $post['etage'],
-			'type_salle'   => strtoupper(trim($post['type_salle'])),
+			'type_salle'   => $post['type_salle'],
 			'a_machine'    => ! empty($post['a_machine']),
 		];
 	}

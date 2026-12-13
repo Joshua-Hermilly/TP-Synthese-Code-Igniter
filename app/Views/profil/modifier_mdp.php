@@ -42,6 +42,7 @@ MySGRDS | Modification mot de passe
 
     <?php helper('form'); ?>
     <?= form_open('profil/sauvegarder', ['class' => 'form-mdp']); ?>
+    <?= form_hidden('_method', 'PUT') ?>
 
     <div class="form-group">
         <?= form_label('Mot de passe actuel', 'current_password', ['class' => 'mdp-label']); ?>
