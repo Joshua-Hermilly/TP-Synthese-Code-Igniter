@@ -224,7 +224,7 @@
     background-color: #009371;
 }
 
-/* La page en cours : <a> dans les gabarits de liens, <span> dans le gabarit à boutons */
+
 .pagination-container .pagination li.active a,
 .pagination-container .pagination li.active span
 {
