@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EnseignantModel;
 use App\Models\RessourceModel;
+use App\Models\SemestreModel;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\I18n\Time;
 
@@ -37,9 +38,14 @@ class ProfilService
 		return array_column($this->enseignantModel->getRessources($code), 'code_ressource');
 	}
 
+	public function getSemestres(): array
+	{
+		return model(SemestreModel::class)->getPourSelect();
+	}
+
 	public function getRessourcesDuSemestre(string $codeSemestre): array
 	{
-		return $this->ressourceModel->getParSemestrePourAjax($codeSemestre);
+		return $this->ressourceModel->getParSemestre($codeSemestre);
 	}
 
 	/*----------------------------------*/
@@ -118,6 +124,20 @@ class ProfilService
 		$codesValides = array_intersect($codesRessources, $this->ressourceModel->getCodes());
 
 		return $this->enseignantModel->remplacerRessources($code, $codesValides);
+	}
+
+	public function remplacerRessourcesDuSemestre(string $code, string $codeSemestre, array $codesRessources): bool
+	{
+		if (! \array_key_exists($codeSemestre, $this->getSemestres()))
+		{
+			return false;
+		}
+
+		$codesSemestre = array_column($this->getRessourcesDuSemestre($codeSemestre), 'code_ressource');
+		$codesAutres   = array_diff($this->getCodesRessources($code), $codesSemestre);
+		$codesChoisis  = array_intersect($codesRessources, $codesSemestre);
+
+		return $this->remplacerRessources($code, array_merge($codesAutres, $codesChoisis));
 	}
 
 	/*----------------------------------*/
