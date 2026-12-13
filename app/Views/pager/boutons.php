@@ -13,12 +13,9 @@ $pager->setSurroundCount(2);
 
 <nav aria-label="<?= lang('Pager.pageNavigation') ?>">
 	<ul class="pagination">
-		<?php if ($pager->hasPreviousPage()) : ?>
+		<?php if ($pager->hasPrevious()) : ?>
 			<li>
-				<button type="submit" name="page" value="<?= $pager->getFirstPageNumber() ?>" formnovalidate><?= lang('Pager.first') ?></button>
-			</li>
-			<li>
-				<button type="submit" name="page" value="<?= $pager->getPreviousPageNumber() ?>" formnovalidate><?= lang('Pager.previous') ?></button>
+				<button type="submit" name="page" value="<?= $pager->getFirstPageNumber() ?>" formnovalidate title="<?= lang('Pager.first') ?>">&lt;&lt;</button>
 			</li>
 		<?php endif ?>
 
@@ -32,12 +29,9 @@ $pager->setSurroundCount(2);
 			<?php endif ?>
 		<?php endforeach ?>
 
-		<?php if ($pager->hasNextPage()) : ?>
+		<?php if ($pager->hasNext()) : ?>
 			<li>
-				<button type="submit" name="page" value="<?= $pager->getNextPageNumber() ?>" formnovalidate><?= lang('Pager.next') ?></button>
-			</li>
-			<li>
-				<button type="submit" name="page" value="<?= $pager->getLastPageNumber() ?>" formnovalidate><?= lang('Pager.last') ?></button>
+				<button type="submit" name="page" value="<?= $pager->getLastPageNumber() ?>" formnovalidate title="<?= lang('Pager.last') ?>">&gt;&gt;</button>
 			</li>
 		<?php endif ?>
 	</ul>
