@@ -40,22 +40,17 @@ class EtudiantModel extends Model
 
 	public function getAbsentsAvecJustifi(int $idDs, ?string $motCle = null): array
 	{
-		return $this->avecIdentite()
-					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
-					->joinAbsence($idDs)
+		return $this->absentsDuDsQuery($idDs, $motCle)
 					->where('a.absence_justifiee', true)
-					->ordreAlphabetique()
+					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
 					->findAll();
 	}
 
 
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array
 	{
-		return $this->avecIdentite()
+		return $this->absentsDuDsQuery($idDs, $motCle)
 					->select('a.absence_justifiee AS justifie')
-					->joinAbsence($idDs)
-					->appliquerFiltres(['keyword' => $motCle])
-					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
 
@@ -216,6 +211,14 @@ class EtudiantModel extends Model
 	{
 		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, sem.code AS semestre')
 					->join  ('semestre sem', 'sem.id_semestre = etudiant.id_semestre', 'left');
+	}
+
+	private function absentsDuDsQuery(int $idDs, ?string $motCle): static
+	{
+		return $this->avecIdentite()
+					->joinAbsence($idDs)
+					->appliquerFiltres(['keyword' => $motCle])
+					->ordreAlphabetique();
 	}
 
 	private function avecAbsence(int $idDs): static

@@ -88,7 +88,7 @@ MySGRDS | Visionner DS
                     <tbody>
                         <?php if (!empty($students)): ?>
                             <?php foreach ($students as $student): ?>
-                                <tr>
+                                <tr class="<?= $student['justifie'] ? '' : 'absence-non-justifiee' ?>">
                                     <td><?= esc($student['id']) ?></td>
                                     <td><?= esc(strtoupper($student['nom'])) ?></td>
                                     <td><?= esc(ucfirst($student['prenom'])) ?></td>

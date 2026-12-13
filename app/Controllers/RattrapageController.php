@@ -137,7 +137,6 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', $messageType);
 		}
 
-		/* Toute la sélection (y compris les élèves masqués par la recherche) */
 		$idRattrapage = $this->service->creer($ds, $this->request->getPost(), array_fill_keys(array_keys($selection), 'on'));
 		if ($idRattrapage === false) 
 		{

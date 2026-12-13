@@ -129,6 +129,10 @@ class RattrapageService extends BaseService
 
 	public function creer(array $ds, array $donnees, array $justifications): int|false
 	{
+		$codesEligibles = array_fill_keys(
+			array_column($this->etudiantModel->getAbsentsAvecJustifi((int) $ds['id_ds']), 'id'),
+			true
+		);
 		$idRattrapage = $this->rattrapageModel->creer([
 			'id_ds'           => (int) $ds['id_ds'],
 			'code_enseignant' => $ds['enseignant_code'],
@@ -146,7 +150,7 @@ class RattrapageService extends BaseService
 		$codesConvoques = [];
 		foreach ($justifications as $code => $valeur) 
 		{
-			if ($valeur === 'on') 
+			if ($valeur === 'on' && isset($codesEligibles[$code]))
 			{
 				$codesConvoques[] = $code;
 			}

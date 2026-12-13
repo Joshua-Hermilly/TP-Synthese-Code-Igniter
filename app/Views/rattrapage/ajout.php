@@ -157,7 +157,12 @@ MySGRDS | Ajouter Rattrapage
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
                                     <?php echo form_hidden('affiches[]', $student['id']); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', isset($selection[$student['id']])); ?>
+                                    <?php echo form_checkbox(
+                                        "justify[{$sid}]",
+                                        'on',
+                                        $student['justifie'] && isset($selection[$student['id']]),
+                                        $student['justifie'] ? '' : 'disabled'
+                                    ); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
