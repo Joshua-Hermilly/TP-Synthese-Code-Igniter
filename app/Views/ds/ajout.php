@@ -107,7 +107,7 @@ MySGRDS | Ajout d'un DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -119,7 +119,7 @@ MySGRDS | Ajout d'un DS
                                 <td><?= esc($student['id']) ?></td>
                                 <td><?= esc($student['nom']) ?></td>
                                 <td><?= esc($student['prenom']) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
+                                <td><?= esc($student['semestre'] ?? '') ?></td>
                                 <td>
                                     <?php echo form_hidden('affiche[' . esc($student['id']) . ']', '1'); ?>
                                     <?php echo form_checkbox(

@@ -17,8 +17,6 @@ class DsServices extends BaseService
 	/*----------------------------------*/
 	/*              ATTRIBUTS           */
 	/*----------------------------------*/
-	private const REGEX_HEURE = '/^(?:[01]\d|2[0-3]):[0-5]\d$/';
-
 	private SemestreModel   $semestreModel;
 	private RessourceModel  $ressourceModel;
 	private EnseignantModel $enseignantModel;
@@ -74,6 +72,11 @@ class DsServices extends BaseService
 		return [
 			'students' => $etudiants,
 			'pager'    => $this->etudiantModel->pager ];
+	}
+
+	public function getAbsentsAvecJustifi(int $idDs, ?string $motCle = null): array
+	{
+		return $this->etudiantModel->getAbsentsAvecJustifi($idDs, $motCle);
 	}
 
 	public function getEtudiantsDuSemestre(string $codeSemestre, int $parPage, string $motCle): array
@@ -139,7 +142,7 @@ class DsServices extends BaseService
 		return [
 			'date'     => 'required|valid_date',
 			'type'     => 'required|in_list[' . TypeExam::pourInList() . ']',
-			'duration' => 'required|regex_match[' . self::REGEX_HEURE . ']' ];
+			'duration' => 'required|regex_match[/^(?=.*[1-9])(?:[01]\d|2[0-3]):[0-5]\d$/]' ];
 	}
 
 	/*------------------------------------------------------*/

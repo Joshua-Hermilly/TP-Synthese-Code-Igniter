@@ -12,9 +12,9 @@ class CreateTableEtudiant extends Migration
 			'code_etudiant' => ['type' =>   'VARCHAR', 'constraint' => '10' ],
 			'nom'           => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
 			'prenom'        => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false],
-			'email'         => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => false , 'unique' => true],
-			'classe'        => ['type' =>   'VARCHAR', 'constraint' =>   '2', 'null' => false],
-			'id_semestre'   => ['type' => 'INT' , 'null' => false]
+			'email'         => ['type' =>   'VARCHAR', 'constraint' => '100', 'null' => true , 'unique' => true],
+			'classe'        => ['type' =>   'VARCHAR', 'constraint' =>   '2', 'null' => true],
+			'id_semestre'   => ['type' => 'INT' , 'null' => true]
 
 		]);
 

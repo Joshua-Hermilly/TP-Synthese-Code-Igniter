@@ -72,48 +72,13 @@ MySGRDS | Élèves
         </div>
     <?php endif; ?>
 
-    <!-- Section Ajout -->
-    <div class="filters-section">
-        <h2>Ajouter un élève</h2>
-
-        <?= form_open('eleves/ajouter', ['class' => 'filters-form']) ?>
-
-        <div class="filters-row">
-            <div class="search-box">
-                <?= form_input('code', set_value('code'), 'placeholder="Identifiant" maxlength="10" required') ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input('nom', set_value('nom'), 'placeholder="Nom" maxlength="100" required') ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input('prenom', set_value('prenom'), 'placeholder="Prénom" maxlength="100" required') ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input(['type' => 'email', 'name' => 'email', 'value' => set_value('email'), 'placeholder' => 'Email', 'maxlength' => '100', 'required' => 'required']) ?>
-            </div>
-
-            <div class="dropdown-filters">
-                <?= form_dropdown('semestre', ['' => 'Semestre'] + $semestres, set_value('semestre'), ['class' => 'filter-select', 'required' => 'required']) ?>
-            </div>
-
-            <div class="filter-buttons">
-                <button type="submit" class="btn-filter btn-search">Ajouter</button>
-            </div>
-        </div>
-
-        <?= form_close() ?>
-    </div>
-
         <!-- Section Filtres -->
         <div class="filters-section">
             <?= form_open('eleves', ['method' => 'get', 'class' => 'filters-form']) ?>
 
             <div class="filters-row">
                 <div class="search-box">
-                    <input type="text" name="keyword" placeholder="Rechercher (nom, prénom, classe)" value="<?= esc($filters['keyword'] ?? '') ?>">
+                    <input type="text" name="keyword" placeholder="Rechercher (nom, prénom, semestre)" value="<?= esc($filters['keyword'] ?? '') ?>">
                 </div>
 
                 <div class="filter-buttons">

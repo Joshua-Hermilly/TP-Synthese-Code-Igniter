@@ -8,6 +8,7 @@ use App\Models\AbsenceModel;
 use App\Models\DsModel;
 use App\Models\EtudiantModel;
 use App\Models\RattrapageModel;
+use App\Models\SalleModel;
 use CodeIgniter\Pager\Pager;
 use DateInterval;
 use DateTime;
@@ -18,6 +19,7 @@ class RattrapageService extends BaseService
 	private DsModel $dsModel;
 	private AbsenceModel $absenceModel;
 	private EtudiantModel $etudiantModel;
+	private SalleModel $salleModel;
 
 	public function __construct()
 	{
@@ -27,6 +29,7 @@ class RattrapageService extends BaseService
 		$this->dsModel         = new DsModel        ();
 		$this->absenceModel    = new AbsenceModel   ();
 		$this->etudiantModel   = new EtudiantModel  ();
+		$this->salleModel      = new SalleModel     ();
 	}
 
 	public function getPagines(int $parPage, array $filtres = []): array
@@ -79,7 +82,29 @@ class RattrapageService extends BaseService
 		];
 	}
 
-	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle): bool
+	/*---------------------------------------------------*/
+	/*                       SALLES                      */
+	/*---------------------------------------------------*/
+
+	public function getSallePourSelect(string $typeExam): array
+	{
+		return $this->salleModel->getPourSelect($typeExam);
+	}
+
+	public function verifierTypeSalle(string $numeroSalle, string $typeExam): ?string
+	{
+		$salle = $this->salleModel->getParNumero($numeroSalle);
+		if (! $salle || TypeExam::tryFrom($typeExam) === null)
+		{
+			return null;
+		}
+
+		if ($salle['type_salle'] === $typeExam) return null;
+
+		return 'La salleest ' . $salle['numero_salle'] . ' est de type "' . TypeExam::from($salle['type_salle'])->libelle() . '", alors que l\'évaluation est de type "' . TypeExam::from($typeExam)->libelle() . '".';
+	}
+
+	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle, ?int $idRattrapageExclu = null): bool
 	{
 		$debut = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $heure);
 		if ($debut === false) return false;
@@ -89,7 +114,7 @@ class RattrapageService extends BaseService
 		$fin = clone $debut;
 		$fin->add(new DateInterval('PT' . (int) $h . 'H' . (int) $m . 'M'));
 
-		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
+		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle , $idRattrapageExclu);
 	} 
 
 	public function estEnseignentDs(string $enseignantCode, int $idDs) : bool
@@ -104,6 +129,10 @@ class RattrapageService extends BaseService
 
 	public function creer(array $ds, array $donnees, array $justifications): int|false
 	{
+		$codesEligibles = array_fill_keys(
+			array_column($this->etudiantModel->getAbsentsAvecJustifi((int) $ds['id_ds']), 'id'),
+			true
+		);
 		$idRattrapage = $this->rattrapageModel->creer([
 			'id_ds'           => (int) $ds['id_ds'],
 			'code_enseignant' => $ds['enseignant_code'],
@@ -121,7 +150,7 @@ class RattrapageService extends BaseService
 		$codesConvoques = [];
 		foreach ($justifications as $code => $valeur) 
 		{
-			if ($valeur === 'on') 
+			if ($valeur === 'on' && isset($codesEligibles[$code]))
 			{
 				$codesConvoques[] = $code;
 			}
@@ -152,10 +181,6 @@ class RattrapageService extends BaseService
 		}
 	}
 
-	/**
-	 * $codesAffiches : étudiants affichés dans le formulaire (la recherche peut en masquer).
-	 * Seuls ceux-là sont convoqués / déconvoqués, les autres gardent leur convocation.
-	 */
 	public function modifier(int $idRattrapage, array $rattrapage, array $donnees, array $codesAffiches, array $codesConvoques): bool
 	{
 		$success = $this->rattrapageModel->modifier($idRattrapage, [

@@ -116,4 +116,53 @@
     background-color: #009371;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+.my-navbar .dropdown-toggle::after
+{
+    margin-left: 10px;
+    vertical-align: 0.2em;
+}
+
+.my-navbar .menu-gestion
+{
+    min-width: 100%;
+    margin-top: 10px !important;
+    padding: 8px;
+    border: none;
+    border-radius: 10px;
+    background-color: #5ABD89;
+    box-shadow: -4px -4px 0 0 #009371, 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.my-navbar .menu-gestion .dropdown-item
+{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    color: #EFEFEF;
+    font-weight: 600;
+    font-size: 1.3rem;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.my-navbar .menu-gestion .dropdown-item:hover,
+.my-navbar .menu-gestion .dropdown-item:focus
+{
+    background-color: #009371;
+    color: #EFEFEF;
+    transform: translateX(4px);
+}
+
+.my-navbar .menu-gestion .dropdown-item.active
+{
+    background-color: #009371;
+    color: #EFEFEF;
+}
+
+.my-navbar .menu-gestion-icone
+{
+    font-size: 1.4rem;
+    width: 28px;
+    text-align: center;
 }

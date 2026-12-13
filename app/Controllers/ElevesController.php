@@ -35,10 +35,31 @@ class ElevesController extends BaseController
 			'filters'   => $filters,
 			'resultat'  => session()->getFlashdata('resultat'),
 			'succes'    => session()->getFlashdata('success'),
-			'semestres' => $this->service->getSemestres(),
 		];
 
-		return view('eleves/index', array_merge($data, $this->service->getSelects()));
+		return view('eleves/index', $data);
+	}
+
+	public function ajout()
+	{
+		return view('gestion/ajout', [
+			'title'    => 'Ajouter un élève',
+			'pageType' => 'eleves',
+			'backUrl'  => 'eleves',
+			'action'   => 'eleves/ajouter',
+			'fields'   => [
+				['name' => 'code',    'label' => 'Identifiant', 'maxlength' => 10],
+				['name' => 'nom',     'label' => 'Nom',         'maxlength' => 100],
+				['name' => 'prenom',  'label' => 'Prénom',      'maxlength' => 100],
+				['name' => 'email',   'label' => 'Email',       'type' => 'email', 'maxlength' => 100],
+				[
+					'name'    => 'semestre',
+					'label'   => 'Semestre',
+					'type'    => 'select',
+					'options' => ['' => 'Choisir un semestre'] + $this->service->getSemestres(),
+				],
+			],
+		]);
 	}
 
 	/*----------------------------------*/

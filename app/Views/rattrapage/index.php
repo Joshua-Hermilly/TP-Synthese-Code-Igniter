@@ -17,7 +17,57 @@ MySGRDS | Rattrapage
 <?= $this->section('content') ?>
 
 <div class="ds-index-container">
-    <?= view('layouts/filters', ['action' => 'rattrapage']) ?>
+    <!-- Section Filtres -->
+    <div class="filters-section">
+        <?php echo form_open('rattrapage', ['method' => 'get', 'class' => 'filters-form']); ?>
+        
+        <div class="filters-row">
+            <div class="search-box">
+                <input type="text" name="keyword" placeholder="Rechercher" value="<?= esc($filters['keyword'] ?? '') ?>">
+            </div>
+            
+            <div class="date-filters">
+                <label>Debut :</label>
+                <input type="date" name="date_debut" value="<?= esc($filters['date_debut'] ?? '') ?>">
+            </div>
+        </div>
+        
+        <div class="filters-row">
+            <div class="dropdown-filters">
+                <select name="resource" class="filter-select">
+                    <option value="">Ressource</option>
+                    <?php foreach ($resources as $code => $nom): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['resource'] ?? '') === $code ? 'selected' : '' ?>><?= esc($nom) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                
+                <select name="semester" class="filter-select">
+                    <option value="">Semestre</option>
+                    <?php foreach ($semesters as $code => $label): ?>
+                        <option value="<?= esc($code) ?>" <?= ($filters['semester'] ?? '') === $code ? 'selected' : '' ?>><?= esc($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <?= form_dropdown(
+                    'teacher',
+                    ['' => 'Enseignant'] + array_column($teachers, 'nom_complet', 'code'),
+                    $filters['teacher'] ?? '',
+                    ['class' => 'filter-select']
+                ) ?>
+                </div>
+            <div class="date-filters">
+                <label>Fin :</label>
+                <input type="date" name="date_fin" value="<?= esc($filters['date_fin'] ?? '') ?>">
+            </div>
+            
+            <div class="filter-buttons">
+                <a href="<?= base_url('rattrapage') ?>" class="btn-filter btn-reset">Retirer les filtres</a>
+                <button type="submit" class="btn-filter btn-search">Rechercher</button>
+            </div>
+        </div>
+        
+        <?php echo form_close(); ?>
+    </div>
 
     <!-- Section Tableau -->
     <div class="table-section">
@@ -38,7 +88,6 @@ MySGRDS | Rattrapage
             <tbody>
                 <?php if (!empty($rattrapagesList)): ?>
                     <?php foreach ($rattrapagesList as $rattrapage): ?>
-                        <?php $etat = Etat::tryFrom($rattrapage['etat'] ?? '') ?? Etat::EN_ATTENTE; ?>
                         <tr onclick="window.location='<?= base_url('rattrapage/detail/' . $rattrapage['id_rattrapage']) ?>'" style="cursor: pointer;">
                             <td><?= esc($rattrapage['code_ressource']) ?></td>
                             <td><?= esc(strtoupper($rattrapage['enseignant_nom']) . ' ' . ucfirst($rattrapage['enseignant_prenom'])) ?></td>
@@ -49,7 +98,30 @@ MySGRDS | Rattrapage
                             <td><?= esc($rattrapage['salle']) ?></td>
                             <td><?= esc(TypeExam::from($rattrapage['type_exam'])->libelle()) ?></td>
                             <td>
-                                <span class="etat-badge <?= $etat->classeCss() ?>"><?= esc($etat->libelleRattrapage()) ?></span>
+                                <?php
+                                switch ($rattrapage['etat']) {
+                                    case 'PREVU':
+                                        $etatTexte = 'Prévu';
+                                        $etatClass = 'etat-prevu';
+                                        break;
+                                    case 'REFUSE':
+                                        $etatTexte = 'Annulé';
+                                        $etatClass = 'etat-refuse';
+                                        break;
+                                    case 'TERMINE':
+                                        $etatTexte = 'Terminé';
+                                        $etatClass = 'etat-termine';
+                                        break;
+                                    case 'EN ATTENTE':
+                                    default:
+                                        $etatTexte = 'En attente';
+                                        $etatClass = 'etat-en-attente';
+                                        break;
+                                }
+                                ?>
+                                <span class="etat-badge <?= $etatClass ?>">
+                                    <?= esc($etatTexte) ?>
+                                </span>
                             </td>
                         </tr>
                     <?php endforeach; ?>

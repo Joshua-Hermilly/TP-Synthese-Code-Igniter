@@ -5,7 +5,7 @@
                 <th>Identifiant</th>
                 <th>Nom</th>
                 <th>Prénom</th>
-                <th>Classe</th>
+                <th>Semestre</th>
                 <?php foreach ($colonnes as $colonne): ?>
                     <th><?= esc(ucfirst($colonne)) ?></th>
                 <?php endforeach; ?>
@@ -18,7 +18,7 @@
                         <td><?= esc($etudiant['id']) ?></td>
                         <td><?= esc(strtoupper($etudiant['nom'])) ?></td>
                         <td><?= esc(ucfirst($etudiant['prenom'])) ?></td>
-                        <td><?= esc($etudiant['classe'] ?? '') ?></td>
+                        <td><?= esc($etudiant['semestre'] ?? '') ?></td>
 
                         <?php foreach ($colonnes as $colonne): ?>
                             <?php if ($colonne === 'email'): ?>
@@ -53,6 +53,6 @@
     </table>
 
     <div class="pagination-container">
-        <?= $pager->links('default', 'default_full') ?>
+        <?= $pager->links('default', 'liens') ?>
     </div>
 </div>

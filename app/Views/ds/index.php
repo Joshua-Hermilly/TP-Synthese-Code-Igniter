@@ -73,7 +73,7 @@ MySGRDS | DS
         </table>
 
         <div class="pagination-container">
-            <?= $pager->links('default', 'default_full') ?>
+            <?= $pager->links('default', 'liens') ?>
         </div>
     </div>
 

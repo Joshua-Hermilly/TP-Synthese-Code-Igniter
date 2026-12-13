@@ -65,17 +65,51 @@
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'rattrapage') ? 'active' : '' ?>" href="<?= base_url('rattrapage') ?>">Rattrapage</a>
 				<a class="btn btn-custom me-2 <?= ($segment1 == 'ds') ? 'active' : '' ?>" href="<?= base_url('ds') ?>">DS</a>
 				<?php if ($role === 'DE'): ?>
-					<a class="btn btn-custom me-2 <?= ($segment1 == 'eleves') ? 'active' : '' ?>" href="<?= base_url('eleves') ?>">Élèves</a>
-					<a class="btn btn-custom me-2 <?= ($segment1 == 'ressources') ? 'active' : '' ?>" href="<?= base_url('ressources') ?>">Ressources</a>
+					<?php
+						$pagesGestion = [
+							'eleves'      => ['libelle' => 'Élèves'     ],
+							'ressources'  => ['libelle' => 'Ressources' ],
+							'enseignants' => ['libelle' => 'Enseignants'],
+							'salle'       => ['libelle' => 'Salles'     ],
+						];
+						$gestionActive = isset($pagesGestion[$segment1]);
+					?>
+					<!-- Menu Gestion : regroupe les pages réservées au directeur des études -->
+					<div class="dropdown">
+						<button class="btn btn-custom me-2 dropdown-toggle <?= $gestionActive ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+							Gestion<?= $gestionActive ? ' · ' . esc($pagesGestion[$segment1]['libelle']) : '' ?>
+						</button>
+						<ul class="dropdown-menu menu-gestion">
+							<?php foreach ($pagesGestion as $page => $infos): ?>
+								<li>
+									<a class="dropdown-item <?= ($segment1 === $page) ? 'active' : '' ?>" href="<?= base_url($page) ?>">
+										<?= esc($infos['libelle']) ?>
+									</a>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
 				<?php endif; ?>
 			</div>
 			<div class="navbar-title">
 				<?= $this->renderSection('navbarTitle') ?>
 			</div>
 			<?php $pageType = $this->renderSection('pageType'); ?>
+			<?php $masquerBoutonAjout = trim((string) $this->renderSection('hideAddButton')) === 'true'; ?>
 			<div class="d-flex align-items-center" style="gap: 15px;">
-				<?php if ($pageType === 'ds' && $role == 'DE'): ?>
-					<a class="btn btn-custom me-2" href="<?= base_url('ds/ajouter') ?>">+ Ajouter un DS</a>
+				<?php
+					$actionsAjout = [
+						'ds'         => ['url' => 'ds/ajouter'         , 'libelle' => 'un DS'],
+						'salle'      => ['url' => 'salle/ajouter'      , 'libelle' => 'une salle'],
+						'enseignants'=> ['url' => 'enseignants/ajouter', 'libelle' => 'un enseignant'],
+						'eleves'     => ['url' => 'eleves/ajouter'     , 'libelle' => 'un élève'],
+						'ressources' => ['url' => 'ressources/ajouter' , 'libelle' => 'une ressource'],
+					];
+				?>
+				<?php if ($role === 'DE' && ! $masquerBoutonAjout && isset($actionsAjout[$pageType])): ?>
+					<a class="btn btn-custom me-2" href="<?= base_url($actionsAjout[$pageType]['url']) ?>">
+						+ Ajouter <?= esc($actionsAjout[$pageType]['libelle']) ?>
+					</a>
 				<?php endif; ?>
 
 				<?php if ($userFirstName && $userName): ?>

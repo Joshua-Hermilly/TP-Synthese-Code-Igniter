@@ -38,13 +38,19 @@ class EtudiantModel extends Model
 					->findAll();
 	}
 
+	public function getAbsentsAvecJustifi(int $idDs, ?string $motCle = null): array
+	{
+		return $this->absentsDuDsQuery($idDs, $motCle)
+					->where('a.absence_justifiee', true)
+					->select('a.absence_justifiee AS justifie, a.id_rattrapage')
+					->findAll();
+	}
+
+
 	public function getAbsentsDuDs(int $idDs, int $parPage, ?string $motCle = null): array
 	{
-		return $this->avecIdentite()
+		return $this->absentsDuDsQuery($idDs, $motCle)
 					->select('a.absence_justifiee AS justifie')
-					->joinAbsence($idDs)
-					->appliquerFiltres(['keyword' => $motCle])
-					->ordreAlphabetique()
 					->paginate($parPage, 'default');
 	}
 
@@ -166,7 +172,6 @@ class EtudiantModel extends Model
 		return $this->update($code, $donnees);
 	}
 
-	/* Ce qui sera supprimé en cascade avec l'élève */
 	public function compterDependances(string $code): array
 	{
 		return [
@@ -195,7 +200,7 @@ class EtudiantModel extends Model
 			$this->groupStart()
 				   ->like  ('etudiant.nom'   , $filtres['keyword'], 'both', null, true)
 				   ->orLike('etudiant.prenom', $filtres['keyword'], 'both', null, true)
-				   ->orLike('etudiant.classe', $filtres['keyword'], 'both', null, true)
+				   ->orLike('sem.code'       , $filtres['keyword'], 'both', null, true)
 				 ->groupEnd();
 		}
 
@@ -204,7 +209,16 @@ class EtudiantModel extends Model
 
 	private function avecIdentite(): static
 	{
-		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, etudiant.classe');
+		return $this->select('etudiant.code_etudiant AS id, etudiant.nom, etudiant.prenom, etudiant.email, sem.code AS semestre')
+					->join  ('semestre sem', 'sem.id_semestre = etudiant.id_semestre', 'left');
+	}
+
+	private function absentsDuDsQuery(int $idDs, ?string $motCle): static
+	{
+		return $this->avecIdentite()
+					->joinAbsence($idDs)
+					->appliquerFiltres(['keyword' => $motCle])
+					->ordreAlphabetique();
 	}
 
 	private function avecAbsence(int $idDs): static

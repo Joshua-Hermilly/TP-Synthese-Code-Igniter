@@ -55,14 +55,6 @@ class RessourceModel extends Model
 		return array_column($ressources, 'libelle', 'code_ressource');
 	}
 
-	public function getParSemestrePourAjax(string $codeSemestre): array
-	{
-		return $this->select ('ressource.code_ressource AS code, ressource.nom_ressource AS nom')
-					->joinSemestre($codeSemestre)
-					->orderBy('ressource.code_ressource', 'ASC')
-					->findAll();
-	}
-
 	public function getCodes(): array
 	{
 		return array_column($this->select('code_ressource')->findAll(), 'code_ressource');

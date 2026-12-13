@@ -48,4 +48,5 @@ class SemestreModel extends Model
 
 		return $semestre ? (int) $semestre['id_semestre'] : null;
 	}
+
 }

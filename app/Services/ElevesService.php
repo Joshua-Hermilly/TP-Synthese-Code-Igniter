@@ -111,7 +111,7 @@ class ElevesService extends BaseService
 			$prenom   = $this->getCol($ligne, 'prenom'  ) ?? '';
 			$nom      = $this->getCol($ligne, 'nom'     ) ?? '';
 			$semestre = $this->getCol($ligne, 'semestre') ?? '';
-			$email    = strtolower(trim($prenom)) . '.' . strtolower(trim($nom)) . '@etu.univ-lehavre.fr';
+			$email    = $this->creerMail($prenom, $nom);
 
 			if ($email === '@etu.univ-lehavre.fr') $email = null;
 			$donnees = [
@@ -229,5 +229,12 @@ class ElevesService extends BaseService
 		}
 
 		return 'erreur lors de l\'insertion en base';
+	}
+
+	private function creerMail(string $prenom, string $nom) : string
+	{
+		$prenomStr = str_replace(' ', '-', strtolower(trim($prenom)));
+		$nomStr    = str_replace(' ', '-', strtolower(trim($nom   )));
+		return $prenom . $nom . '@etu.univ-lehavre.fr';
 	}
 }

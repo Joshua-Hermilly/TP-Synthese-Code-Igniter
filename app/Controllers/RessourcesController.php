@@ -34,10 +34,29 @@ class RessourcesController extends BaseController
 			'pager'      => $this->service->getPager(),
 			'filters'    => $filters,
 			'succes'     => session()->getFlashdata('success'),
-			'semestres'  => $this->service->getSemestres(),
 		];
 
 		return view('ressources/index', $data);
+	}
+
+	public function ajout()
+	{
+		return view('gestion/ajout', [
+			'title'    => 'Ajouter une ressource',
+			'pageType' => 'ressources',
+			'backUrl'  => 'ressources',
+			'action'   => 'ressources/ajouter',
+			'fields'   => [
+				['name' => 'code',    'label' => 'Code',               'maxlength' => 10, 'placeholder' => 'Ex. R1.01'],
+				['name' => 'nom',     'label' => 'Nom de la ressource', 'maxlength' => 100],
+				[
+					'name'    => 'semestre',
+					'label'   => 'Semestre',
+					'type'    => 'select',
+					'options' => ['' => 'Choisir un semestre'] + $this->service->getSemestres(),
+				],
+			],
+		]);
 	}
 
 	/*----------------------------------*/

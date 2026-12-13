@@ -80,7 +80,7 @@ MySGRDS | Visionner DS
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absent</th>
                             <th>Justifié</th>
                         </tr>
@@ -88,11 +88,11 @@ MySGRDS | Visionner DS
                     <tbody>
                         <?php if (!empty($students)): ?>
                             <?php foreach ($students as $student): ?>
-                                <tr>
+                                <tr class="<?= $student['justifie'] ? '' : 'absence-non-justifiee' ?>">
                                     <td><?= esc($student['id']) ?></td>
                                     <td><?= esc(strtoupper($student['nom'])) ?></td>
                                     <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                    <td><?= esc($student['classe']) ?></td>
+                                    <td><?= esc($student['semestre'] ?? '') ?></td>
                                     <td>
                                         <input type="checkbox" checked disabled>
                                     </td>
@@ -119,7 +119,7 @@ MySGRDS | Visionner DS
                 </table>
 
                 <div class="pagination-container">
-                    <?= $pager->links('default', 'default_full') ?>
+                    <?= $pager->links('default', 'liens') ?>
                 </div>
             </div>
         </div>
@@ -127,15 +127,22 @@ MySGRDS | Visionner DS
 
     <?php $role = session()->get('fonction');?>
     <!-- Boutons d'action -->
-    <?php if ($role === 'ENS'): ?>
+    <?php if ($role === 'ENS' && !empty($nbJustifie) ): ?>
         <div class="action-buttons">
-            <a href="<?= base_url('ds/refuser/' . $ds['id_ds']) ?>" class="btn-action btn-refuse">
-                <span class="btn-icon">✕</span> Refuser le rattrapage
-            </a>
+            <?= form_open('ds/refuser/' . $ds['id_ds'], ['class' => 'd-inline']) ?>
+                <?= form_hidden('_method', 'PATCH') ?>
+                <button type="submit" class="btn-action btn-refuse">
+                    <span class="btn-icon">✕</span> Refuser le rattrapage
+                </button>
+            <?= form_close() ?>
             <a href="<?= base_url('rattrapage/ajouter/' . $ds['id_ds']) ?>" class="btn-action btn-validate">
                 <span class="btn-icon">✓</span> Valider le rattrapage
             </a>
         </div>
+    
+    <?php elseif ($role === 'ENS' && empty($nbJustifie) ): ?>  
+        <div class="alert alert-danger"> Aucun élève a une absence justifié. Pas de rattrapage possible.</div>
+
     <?php endif; ?>
 
     <?php if ($role === 'DE'): ?>

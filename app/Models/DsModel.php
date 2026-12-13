@@ -106,7 +106,6 @@ class DsModel extends Model
 		return $this->update($idDs, ['etat' => $etat->value]);
 	}
 
-	// À appeler après chaque modification des absences ou des rattrapages de ce DS
 	public function recalculerEtat(int $idDs): bool
 	{
 		$ds = $this->find($idDs);
@@ -114,10 +113,8 @@ class DsModel extends Model
 
 		$nbAbsents = model(AbsenceModel::class)->compterParDs($idDs);
 
-		// Refus du DE : on ne touche pas à sa décision
 		if ($ds['etat'] === Etat::REFUSE->value && $nbAbsents > 0) return true;
 
-		// Rattrapages non annulés de ce DS
 		$rattrapages = $this->db->table('rattrapage')
 								->where('id_ds', $idDs)
 								->where('etat !=', Etat::REFUSE->value)

@@ -84,16 +84,17 @@ MySGRDS | Ajouter Rattrapage
 
                 <div class="form-group half">
                     <label for="room">Salle</label>
-                    <?php echo form_input([
-                        'name' => 'room',
-                        'id' => 'room',
-                        'type' => 'text',
-                        'class' => 'form-input',
-                        'value' => set_value('room'),
-                        'required' => true,
-                        'placeholder' => '707',
-                        'maxlength' => 10
-                    ]); ?>
+                    <?php echo form_dropdown(
+                        'room',
+                        ['' => 'Choisir une salle'] + $salles,
+                        $salleChoisie ?? '',
+                        'class="form-select" id="room" required'
+                    ); ?>
+
+                    <div class="mt-3">
+						<button type="submit" name="actualiser_salle" value="1" formnovalidate class="btn-recherche">Actualiser les salles</button>
+					</div>
+
                     <?= validation_show_error('room') ?>
                 </div>
             </div>
@@ -136,7 +137,7 @@ MySGRDS | Ajouter Rattrapage
                             <th>Identifiant</th>
                             <th>Nom</th>
                             <th>Prénom</th>
-                            <th>Classe</th>
+                            <th>Semestre</th>
                             <th>Absence</th>
                             <th>Rattrapage</th>
                         </tr>
@@ -152,11 +153,16 @@ MySGRDS | Ajouter Rattrapage
                                 <td><?= esc($student['id']) ?></td>
                                 <td><?= esc(strtoupper($student['nom'])) ?></td>
                                 <td><?= esc(ucfirst($student['prenom'])) ?></td>
-                                <td><?= esc($student['classe']) ?></td>
+                                <td><?= esc($student['semestre'] ?? '') ?></td>
                                 <td><?= $student['justifie'] ? 'Justifié' : 'Non justifié' ?></td>
                                 <td>
                                     <?php echo form_hidden('affiches[]', $student['id']); ?>
-                                    <?php echo form_checkbox("justify[{$sid}]", 'on', isset($selection[$student['id']])); ?>
+                                    <?php echo form_checkbox(
+                                        "justify[{$sid}]",
+                                        'on',
+                                        $student['justifie'] && isset($selection[$student['id']]),
+                                        $student['justifie'] ? '' : 'disabled'
+                                    ); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
