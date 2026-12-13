@@ -104,7 +104,7 @@ class RattrapageService extends BaseService
 		return 'La salleest ' . $salle['numero_salle'] . ' est de type "' . TypeExam::from($salle['type_salle'])->libelle() . '", alors que l\'évaluation est de type "' . TypeExam::from($typeExam)->libelle() . '".';
 	}
 
-	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle): bool
+	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle, ?int $idRattrapageExclu = null): bool
 	{
 		$debut = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $heure);
 		if ($debut === false) return false;
@@ -114,7 +114,7 @@ class RattrapageService extends BaseService
 		$fin = clone $debut;
 		$fin->add(new DateInterval('PT' . (int) $h . 'H' . (int) $m . 'M'));
 
-		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle);
+		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle , $idRattrapageExclu);
 	} 
 
 	public function estEnseignentDs(string $enseignantCode, int $idDs) : bool

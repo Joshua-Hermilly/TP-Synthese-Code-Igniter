@@ -84,14 +84,19 @@ class RattrapageModel extends Model
 					->findAll();
 	}
 
-	public function aDejaRattrapage(DateTime $debut, DateTime $fin, string $salle): bool
+	public function aDejaRattrapage(DateTime $debut, DateTime $fin, string $salle, ?int $idRattrapageExclu = null): bool
 	{
-		$result = $this->where('etat !=', Etat::REFUSE->value)
-		               ->where('(date_rattrapage + heure_debut) < '                                       . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
-		               ->where('(date_rattrapage + heure_debut + duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false)
-		               ->where('salle', $salle)
-		               ->countAllResults();
-		return $result > 0;
+		$this->where('etat !=', Etat::REFUSE->value)
+		     ->where('(date_rattrapage + heure_debut) < '                                         . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
+		     ->where('(date_rattrapage + heure_debut + duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false)
+		     ->where('salle', $salle);
+
+		if($idRattrapageExclu !== null)
+		{
+			$this->where('id_rattrapage !=', $idRattrapageExclu);
+		}
+		            
+		return $this->countAllResults() > 0;
 	}
 
 	public function estEnseignentRattrapage(string $enseignantCode, int $idRattrapage) : bool
