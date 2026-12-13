@@ -2,6 +2,7 @@
 
 <?= $this->section('title') ?><?= esc($title) ?><?= $this->endSection() ?>
 <?= $this->section('pageType') ?><?= esc($pageType) ?><?= $this->endSection() ?>
+<?= $this->section('hideAddButton') ?>true<?= $this->endSection() ?>
 <?= $this->section('backUrl') ?><?= site_url($backUrl) ?><?= $this->endSection() ?>
 
 <?= $this->section('styles') ?>

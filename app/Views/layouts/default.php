@@ -95,6 +95,7 @@
 				<?= $this->renderSection('navbarTitle') ?>
 			</div>
 			<?php $pageType = $this->renderSection('pageType'); ?>
+			<?php $masquerBoutonAjout = trim((string) $this->renderSection('hideAddButton')) === 'true'; ?>
 			<div class="d-flex align-items-center" style="gap: 15px;">
 				<?php
 					$actionsAjout = [
@@ -105,7 +106,7 @@
 						'ressources' => ['url' => 'ressources/ajouter' , 'libelle' => 'une ressource'],
 					];
 				?>
-				<?php if ($role === 'DE' && isset($actionsAjout[$pageType])): ?>
+				<?php if ($role === 'DE' && ! $masquerBoutonAjout && isset($actionsAjout[$pageType])): ?>
 					<a class="btn btn-custom me-2" href="<?= base_url($actionsAjout[$pageType]['url']) ?>">
 						+ Ajouter <?= esc($actionsAjout[$pageType]['libelle']) ?>
 					</a>
