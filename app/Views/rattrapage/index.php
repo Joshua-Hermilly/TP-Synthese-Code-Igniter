@@ -128,14 +128,14 @@ MySGRDS | Rattrapage
 
                     <?php for ($i = count($rattrapagesList ?? []); $i < 10; $i++): ?>
                         <tr class="empty-row">
-                            <?php for ($j = 0; $j < 8; $j++): ?>
+                            <?php for ($j = 0; $j < 9; $j++): ?>
                                 <td></td>
                             <?php endfor; ?>
                         </tr>
                     <?php endfor; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="8" class="no-data">Aucun rattrapage trouvé</td>
+                        <td colspan="9" class="no-data">Aucun rattrapage trouvé</td>
                     </tr>
                 <?php endif; ?>
                 
@@ -146,7 +146,7 @@ MySGRDS | Rattrapage
 
     <!-- Pagination -->
     <div class="pagination-container">
-        <?= $pager->links('default', 'default_full') ?>
+        <?= $pager->links('default', 'liens') ?>
     </div>
 </div>
 
