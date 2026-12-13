@@ -110,3 +110,11 @@
     position: relative;
     z-index: 2;
 }
+
+/* Bouton du profil plus foncé sur les pages du profil, comme les boutons Rattrapage et DS */
+.my-navbar .btn-custom-profile.active
+{
+    background-color: #009371;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}

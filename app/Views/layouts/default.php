@@ -85,7 +85,7 @@
 					</div>
 				<?php endif; ?>
 
-				<a class="btn btn-custom-profile" href="<?= base_url('profil') ?>">
+				<a class="btn btn-custom-profile <?= ($segment1 == 'profil') ? 'active' : '' ?>" href="<?= base_url('profil') ?>">
 					<img class="navbar-profile-img" src="<?= esc($finalUrl, 'attr') ?>" alt="Profil" />
 				</a>
 			</div>
