@@ -18,7 +18,12 @@ class SalleController extends BaseController
 
 	public function index()
 	{
-		return view('salle/index', ['salles' => $this->salleService->getSalles()]);
+		$perPage = max((int) ($this->request->getGet('perPage') ?? 10), 1);
+
+		return view('salle/index', [
+			'salles' => $this->salleService->getPagines($perPage),
+			'pager'  => $this->salleService->getPager(),
+		]);
 	}
 
 	public function ajout()

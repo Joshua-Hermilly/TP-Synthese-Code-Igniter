@@ -20,33 +20,6 @@ MySGRDS | Ressources
         <p><?= esc($succes) ?></p>
     <?php endif; ?>
 
-    <!-- Section Ajout -->
-    <div class="filters-section">
-        <h2>Ajouter une ressource</h2>
-
-        <?= form_open('ressources/ajouter', ['class' => 'filters-form']) ?>
-
-        <div class="filters-row">
-            <div class="search-box">
-                <?= form_input('code', set_value('code'), 'placeholder="Code (ex : R1.01)" maxlength="10" required') ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input('nom', set_value('nom'), 'placeholder="Nom de la ressource" maxlength="100" required') ?>
-            </div>
-
-            <div class="dropdown-filters">
-                <?= form_dropdown('semestre', ['' => 'Semestre'] + $semestres, set_value('semestre'), ['class' => 'filter-select', 'required' => 'required']) ?>
-            </div>
-
-            <div class="filter-buttons">
-                <button type="submit" class="btn-filter btn-search">Ajouter</button>
-            </div>
-        </div>
-
-        <?= form_close() ?>
-    </div>
-
     <!-- Section Filtres -->
     <div class="filters-section">
         <?= form_open('ressources', ['method' => 'get', 'class' => 'filters-form']) ?>

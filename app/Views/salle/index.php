@@ -99,6 +99,10 @@ MySGRDS | Salles
                 <?php endif; ?>
             </tbody>
         </table>
+
+        <div class="pagination-container">
+            <?= $pager->links('default', 'default_full') ?>
+        </div>
     </div>
 
 </div>

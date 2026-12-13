@@ -28,9 +28,9 @@ class SalleModel extends Model
 		return array_column($this->select('numero_salle')->ordreEtageNumero()->findAll(), 'numero_salle');
 	}
 
-	public function getToutesLesSalles(): array
+	public function getPagines(int $parPage): array
 	{
-		return $this->ordreEtageNumero()->findAll();
+		return $this->ordreEtageNumero()->paginate($parPage, 'default');
 	}
 
 	public function getParNumero(string $numeroSalle): ?array

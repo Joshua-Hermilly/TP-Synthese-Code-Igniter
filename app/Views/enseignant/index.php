@@ -21,62 +21,6 @@ MySGRDS | Enseignants
     <?php endif; ?>
 
     <div class="filters-section">
-        <h2>Ajouter un enseignant</h2>
-        <p>L'enseignant recevra un email pour définir son mot de passe.</p>
-
-        <?= form_open('enseignants/ajouter', ['class' => 'filters-form']) ?>
-
-        <div class="filters-row">
-            <div class="search-box">
-                <?= form_input([
-                    'name'        => 'username',
-                    'value'       => set_value('username'),
-                    'placeholder' => 'Code enseignant',
-                    'maxlength'   => '10',
-                    'required'    => 'required',
-                ]) ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input([
-                    'name'        => 'nom',
-                    'value'       => set_value('nom'),
-                    'placeholder' => 'Nom',
-                    'maxlength'   => '100',
-                    'required'    => 'required',
-                ]) ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input([
-                    'name'        => 'prenom',
-                    'value'       => set_value('prenom'),
-                    'placeholder' => 'Prénom',
-                    'maxlength'   => '100',
-                    'required'    => 'required',
-                ]) ?>
-            </div>
-
-            <div class="search-box">
-                <?= form_input([
-                    'type'        => 'email',
-                    'name'        => 'email',
-                    'value'       => set_value('email'),
-                    'placeholder' => 'Adresse email',
-                    'maxlength'   => '100',
-                    'required'    => 'required',
-                ]) ?>
-            </div>
-
-            <div class="filter-buttons">
-                <button type="submit" class="btn-filter btn-search">Ajouter</button>
-            </div>
-        </div>
-
-        <?= form_close() ?>
-    </div>
-
-    <div class="filters-section">
         <?= form_open('enseignants', ['method' => 'get', 'class' => 'filters-form']) ?>
 
         <div class="filters-row">
