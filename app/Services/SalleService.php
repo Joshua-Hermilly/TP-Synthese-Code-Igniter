@@ -94,7 +94,7 @@ class SalleService extends BaseService
 	{
 		$donnees = $this->donneesSalle($post);
 
-		return $this->salleModel->existe($donnees['numero_salle'], $donnees['etage'], $idExclu);
+		return $this->salleModel->existe($donnees['numero_salle'], $idExclu);
 	}
 
 	/*---------------------------------------------------*/

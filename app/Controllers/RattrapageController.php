@@ -117,21 +117,17 @@ class RattrapageController extends BaseController
 			'justify.*' => 'in_list[on,off]',
 		];
 
-		$date     = $this->request->getPost("date"    );
-		$hour     = $this->request->getPost("hour"    );
-		$duration = $this->request->getPost("duration");
-		$salle    = $this->request->getPost("room"    );
-		if( $this->service->aDejaRattrapage($date, $hour, $duration, $salle) )
-		{
-			session()->setFlashdata('garderSelection', true);
-			return redirect()->back()->withInput()->with('error', 'Une rattrapage existe déjà à ce moment, la salle, un éleve ou enseignant est disponible.');
-		}
-
 		if (! $this->validate($rules)) 
 		{
 			$keyword = $this->request->getPost('keyword') ?? '';
 
 			return view('rattrapage/ajout', $this->donneesAjout($ds, $keyword, $this->validator));
+		}
+
+		if ($this->salleDejaPrise())
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
 		}
 
 		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
@@ -283,6 +279,12 @@ class RattrapageController extends BaseController
 			));
 		}
 
+		if ($this->salleDejaPrise($id))
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
+		}
+
 		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
 		if ($messageType !== null)
 		{
@@ -393,5 +395,16 @@ class RattrapageController extends BaseController
 		session()->set($cle, $selection);
 
 		return $selection;
+	}
+
+	private function salleDejaPrise(?int $idRattrapageExclu = null): bool
+	{
+		return $this->service->aDejaRattrapage(
+			(string) $this->request->getPost('date'),
+			(string) $this->request->getPost('hour'),
+			(string) $this->request->getPost('duration'),
+			(string) $this->request->getPost('room'),
+			$idRattrapageExclu
+		);
 	}
 }
