@@ -106,16 +106,22 @@ class RattrapageService extends BaseService
 
 	public function aDejaRattrapage(string $date, string $heure, string $duree, string $salle, ?int $idRattrapageExclu = null): bool
 	{
-		$debut = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $heure);
-		if ($debut === false) return false;
+		$creneau = $this->creneau($date, $heure, $duree);
+		if ($creneau === null) return false;
 
-		[$h, $m] = explode(':', $duree);
+		return $this->rattrapageModel->aDejaRattrapage($creneau[0], $creneau[1], $salle, $idRattrapageExclu);
+	}
 
-		$fin = clone $debut;
-		$fin->add(new DateInterval('PT' . (int) $h . 'H' . (int) $m . 'M'));
+	/* Noms des élèves sélectionnés déjà convoqués à un autre rattrapage sur ce créneau (vide si aucun conflit) */
+	public function getElevesDejaConvoques(string $date, string $heure, string $duree, array $codesEtudiants, ?int $idRattrapageExclu = null): array
+	{
+		$creneau = $this->creneau($date, $heure, $duree);
+		if ($creneau === null) return [];
 
-		return $this->rattrapageModel->aDejaRattrapage($debut, $fin, $salle , $idRattrapageExclu);
-	} 
+		$codes = $this->rattrapageModel->getElevesDejaConvoques($creneau[0], $creneau[1], $codesEtudiants, $idRattrapageExclu);
+
+		return $this->etudiantModel->getNomsComplets($codes);
+	}
 
 	public function estEnseignentDs(string $enseignantCode, int $idDs) : bool
 	{
@@ -200,6 +206,20 @@ class RattrapageService extends BaseService
 		$this->notifierModification($idRattrapage, $rattrapage, $donnees);
 
 		return true;
+	}
+
+	/* [début, fin] du rattrapage, ou null si la date ou l'heure est invalide */
+	private function creneau(string $date, string $heure, string $duree): ?array
+	{
+		$debut = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $heure);
+		if ($debut === false) return null;
+
+		[$h, $m] = explode(':', $duree);
+
+		$fin = clone $debut;
+		$fin->add(new DateInterval('PT' . (int) $h . 'H' . (int) $m . 'M'));
+
+		return [$debut, $fin];
 	}
 
 	private function notifierCreation(int $idRattrapage, array $ds, array $donnees): void
