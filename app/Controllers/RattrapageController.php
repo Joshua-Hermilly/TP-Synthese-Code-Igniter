@@ -130,6 +130,13 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
 		}
 
+		$enConflit = $this->elevesDejaConvoques(array_keys($selection), null);
+		if ($enConflit !== [])
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Déjà convoqué(s) à un autre rattrapage sur ce créneau : ' . implode(', ', $enConflit) . '.');
+		}
+
 		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
 		if ($messageType !== null)
 		{
@@ -284,6 +291,13 @@ class RattrapageController extends BaseController
 			return redirect()->back()->withInput()->with('error', 'Cette salle est déjà réservée pour un autre rattrapage sur ce créneau.');
 		}
 
+		$enConflit = $this->elevesDejaConvoques(array_keys($selection), $id);
+		if ($enConflit !== [])
+		{
+			session()->setFlashdata('garderSelection', true);
+			return redirect()->back()->withInput()->with('error', 'Déjà convoqué(s) à un autre rattrapage sur ce créneau : ' . implode(', ', $enConflit) . '.');
+		}
+
 		$messageType = $this->service->verifierTypeSalle((string) $this->request->getPost('room'), (string) $this->request->getPost('type'));
 		if ($messageType !== null)
 		{
@@ -394,6 +408,17 @@ class RattrapageController extends BaseController
 		session()->set($cle, $selection);
 
 		return $selection;
+	}
+
+	private function elevesDejaConvoques(array $codesEtudiants, ?int $idRattrapageExclu = null): array
+	{
+		return $this->service->getElevesDejaConvoques(
+			(string) $this->request->getPost('date'),
+			(string) $this->request->getPost('hour'),
+			(string) $this->request->getPost('duration'),
+			$codesEtudiants,
+			$idRattrapageExclu
+		);
 	}
 
 	private function salleDejaPrise(?int $idRattrapageExclu = null): bool

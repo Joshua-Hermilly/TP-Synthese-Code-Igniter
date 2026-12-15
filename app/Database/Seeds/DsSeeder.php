@@ -65,6 +65,15 @@ class DsSeeder extends Seeder
 				'code_enseignant'=> 'gq000006',
 				'etat'           => 'EN ATTENTE',
 			],
+			[
+				'id_semestre'    => $idsSemestres['S1'],
+				'date_ds'        => '2026-12-16',
+				'duree_minutes'  => 120,
+				'type_exam'      => 'PAPIER',
+				'code_ressource' => 'R1.01',
+				'code_enseignant'=> 'lp000001',
+				'etat'           => 'EN ATTENTE',
+			],
 		];
 
 		$this->db->table('ds')->insertBatch($ds);
