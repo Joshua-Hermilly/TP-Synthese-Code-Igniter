@@ -86,9 +86,7 @@ class RattrapageModel extends Model
 
 	public function aDejaRattrapage(DateTime $debut, DateTime $fin, string $salle, ?int $idRattrapageExclu = null): bool
 	{
-		$this->where('etat !=', Etat::REFUSE->value)
-		     ->where('(date_rattrapage + heure_debut) < '                                         . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
-		     ->where('(date_rattrapage + heure_debut + duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false)
+		$this->surCreneau($debut, $fin)
 		     ->where('salle', $salle);
 
 		if($idRattrapageExclu !== null)
@@ -97,6 +95,24 @@ class RattrapageModel extends Model
 		}
 		            
 		return $this->countAllResults() > 0;
+	}
+
+	/* Élèves parmi $codesEtudiants déjà convoqués à un autre rattrapage qui chevauche le créneau */
+	public function getElevesDejaConvoques(DateTime $debut, DateTime $fin, array $codesEtudiants, ?int $idRattrapageExclu = null): array
+	{
+		if ($codesEtudiants === []) return [];
+
+		$this->select ('a.code_etudiant')
+			 ->join   ('absence a', 'a.id_rattrapage = rattrapage.id_rattrapage')
+			 ->surCreneau($debut, $fin)
+			 ->whereIn('a.code_etudiant', $codesEtudiants);
+
+		if ($idRattrapageExclu !== null)
+		{
+			$this->where('rattrapage.id_rattrapage !=', $idRattrapageExclu);
+		}
+
+		return array_unique(array_column($this->findAll(), 'code_etudiant'));
 	}
 
 	public function estEnseignentRattrapage(string $enseignantCode, int $idRattrapage) : bool
@@ -146,6 +162,14 @@ class RattrapageModel extends Model
 	/*----------------------------------*/
 	/* UTILITAIRES                      */
 	/*----------------------------------*/
+	/* Rattrapages non refusés dont l'horaire chevauche [$debut, $fin[ */
+	private function surCreneau(DateTime $debut, DateTime $fin): static
+	{
+		return $this->where('rattrapage.etat !=', Etat::REFUSE->value)
+					->where('(rattrapage.date_rattrapage + rattrapage.heure_debut) < '                                                    . $this->db->escape($fin  ->format('Y-m-d H:i')), null, false)
+					->where('(rattrapage.date_rattrapage + rattrapage.heure_debut + rattrapage.duree_minutes * INTERVAL \'1 minute\') > ' . $this->db->escape($debut->format('Y-m-d H:i')), null, false);
+	}
+
 	private function avecDetails(): static
 	{
 		return $this->join('ds'        , 'ds.id_ds = rattrapage.id_ds')
